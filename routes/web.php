@@ -25,6 +25,7 @@ use Illuminate\Support\Facades\Route;
 /* Public marketing & auth */
 Route::get('/home', [LandingController::class, 'index'])->name('home');
 Route::get('/pricing', [LandingController::class, 'pricing'])->name('pricing');
+Route::view('/privacy', 'landing.privacy')->name('privacy');
 Route::get('/signup', [TenantRegistrationController::class, 'create'])->name('tenant.register');
 Route::post('/signup', [TenantRegistrationController::class, 'store'])->name('tenant.register.store');
 

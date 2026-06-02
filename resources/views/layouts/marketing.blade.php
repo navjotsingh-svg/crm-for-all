@@ -49,6 +49,9 @@
     <footer class="bg-dark text-white-50 py-5 mt-5">
         <div class="container text-center">
             <p class="mb-1">&copy; {{ date('Y') }} {{ config('saas.name') }}. Real estate CRM for agencies.</p>
+            <div class="small mb-2">
+                <a href="{{ route('privacy') }}" class="text-white-50 text-decoration-none">Privacy Policy</a>
+            </div>
             <small>{{ config('saas.support_email') }}</small>
         </div>
     </footer>
