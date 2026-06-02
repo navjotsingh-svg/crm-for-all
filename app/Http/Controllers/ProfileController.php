@@ -1,0 +1,178 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Http\Requests\ProfileUpdateRequest;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Redirect;
+use Illuminate\View\View;
+use App\Models\Lead;
+use App\Models\FollowUp;
+use App\Models\DumpLead;
+use App\Models\Project;
+use App\Models\Status;
+use App\Models\User;
+use App\Services\ReportService;
+use Carbon\Carbon;
+
+class ProfileController extends Controller
+{
+    /**
+     * Display the user's profile form.
+     */
+    public function edit(Request $request): View
+    {
+        return view('profile.edit', [
+            'user' => $request->user(),
+        ]);
+    }
+
+    public function companyDashboard(Request $request){
+        $dumpIds = DumpLead::pluck('lead_id');
+        if(auth()->user()->role != 'admin'){
+            $totalLeads = Lead::where('user_id', Auth::id())->whereNotIn('id', function ($q) {
+                $q->select('lead_id')->from('dump_leads');
+            })->count();
+
+            $todayLeads = Lead::where('user_id', Auth::id())->whereDate('created_at', Carbon::today())
+                ->whereNotIn('id', function ($q) {
+                $q->select('lead_id')->from('dump_leads');
+            })->count();
+
+            $todayFollowUps = FollowUp::whereDate('follow_up_date', '<=', today())
+            ->where('complete', 0)
+            ->whereHas('lead', function ($q) {
+                $q->where('user_id', auth()->id())
+                ->whereNotIn('id', function ($sub) {
+                    $sub->select('lead_id')->from('dump_leads');
+                });
+            })->count();
+
+            $projects = Project::withCount(['leads as leads_count' => function ($q) {
+                $q->where('user_id', Auth::id())
+                ->whereNotIn('id', function ($sub) {
+                    $sub->select('lead_id')->from('dump_leads');
+                });
+            }])->get();
+
+            $status = Status::withCount(['leads as leads_count' => function ($q) {
+                $q->where('user_id', Auth::id())
+                ->whereNotIn('id', function ($sub) {
+                    $sub->select('lead_id')->from('dump_leads');
+                });
+            }])->get();
+            $activity = app(ReportService::class)->myActivity(auth()->user());
+
+            return view('staff.dashboard', compact(
+                'totalLeads',
+                'todayLeads',
+                'todayFollowUps',
+                'projects',
+                'status',
+                'activity'
+            ));
+        } else {
+            //$todayFollowUps = FollowUp::whereDate('follow_up_date', today())->count();
+            $todayFollowUps = FollowUp::whereDate('follow_up_date', '<=', today())
+                ->where('complete', 0)
+                ->whereHas('lead', function ($q) use ($dumpIds) {
+                    $q->whereNotIn('id', $dumpIds);
+                })->count();
+            $totalLeads = Lead::whereNotIn('id', $dumpIds)->count();
+            $todayLeads = Lead::whereDate('created_at', Carbon::today())
+                ->whereNotIn('id', $dumpIds)
+                ->count();
+            $totalDump = DumpLead::count();
+            $projects = Project::withCount(['leads as leads_count' => function ($q) use ($dumpIds) {
+                $q->whereNotIn('id', $dumpIds);
+            }])->get();
+            $status = Status::withCount(['leads as leads_count' => function ($q) use ($dumpIds) {
+                $q->whereNotIn('id', $dumpIds);
+            }])->get();
+
+            $staffCount = User::where('company_id', auth()->user()->company_id)
+                ->where('role', 'staff')
+                ->where('is_active', true)
+                ->count();
+
+            $companyId = auth()->user()->company_id;
+            $reportService = app(ReportService::class);
+            $leadStats = $reportService->leadReport($companyId);
+            $staffStats = $reportService->staffPerformance($companyId, today()->startOfWeek(), today());
+            $todayMetrics = $reportService->companyTodayMetrics($companyId);
+            $teamToday = [
+                'calls' => $todayMetrics['calls'],
+                'whatsapp' => $todayMetrics['whatsapp'],
+                'follow_ups' => $staffStats->sum('follow_ups_today'),
+                'visits' => $todayMetrics['visits'],
+            ];
+            $reportTotals = [
+                'calls_today' => $todayMetrics['calls'],
+                'whatsapp_today' => $todayMetrics['whatsapp'],
+                'follow_ups_today' => $staffStats->sum('follow_ups_today'),
+                'follow_ups_tomorrow' => $staffStats->sum('follow_ups_tomorrow'),
+                'follow_ups_overdue' => $staffStats->sum('follow_ups_overdue'),
+                'visits_today' => $todayMetrics['visits'],
+                'visits_tomorrow' => $staffStats->sum('visits_tomorrow'),
+            ];
+            $unassignedLeads = Lead::whereNotIn('id', $dumpIds)->whereNull('user_id')->count();
+            $statusMax = $status->max('leads_count') ?: 1;
+
+            return view('admin.dashboard', compact(
+                'totalLeads',
+                'todayLeads',
+                'todayFollowUps',
+                'totalDump',
+                'projects',
+                'status',
+                'staffCount',
+                'teamToday',
+                'todayMetrics',
+                'leadStats',
+                'staffStats',
+                'reportTotals',
+                'unassignedLeads',
+                'statusMax'
+            ));
+        }
+    }
+
+    /**
+     * Update the user's profile information.
+     */
+    public function update(ProfileUpdateRequest $request): RedirectResponse
+    {
+        $request->user()->fill($request->validated());
+
+        if ($request->user()->isDirty('email')) {
+            $request->user()->email_verified_at = null;
+        }
+
+        $request->user()->save();
+
+        return Redirect::route('profile.edit')->with('status', 'profile-updated');
+    }
+
+    /**
+     * Delete the user's account.
+     */
+    public function destroy(Request $request): RedirectResponse
+    {
+        $request->validateWithBag('userDeletion', [
+            'password' => ['required', 'current_password'],
+        ]);
+
+        $user = $request->user();
+
+        Auth::logout();
+
+        $user->delete();
+
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
+
+        return Redirect::to('/');
+    }
+}

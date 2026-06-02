@@ -1,0 +1,207 @@
+<?php
+
+namespace App\Services;
+
+use App\Models\FollowUp;
+use App\Models\Lead;
+use App\Models\User;
+use Illuminate\Support\Facades\Auth;
+
+class LeadService
+{
+    public function __construct(
+        private PlanLimitService $planLimits
+    ) {}
+
+    public function sources(): array
+    {
+        return config('lead_sources.sources', []);
+    }
+
+    public function stages(): array
+    {
+        return config('lead_stages.stages', []);
+    }
+
+    public function propertyTypes(): array
+    {
+        return [
+            'Residential',
+            'Commercial',
+            'Plot / Land',
+            'Villa',
+            'Apartment',
+            'Office',
+            'Retail',
+            'Warehouse',
+            'Mixed use',
+        ];
+    }
+
+    public function states(): array
+    {
+        return config('lead_options.states', []);
+    }
+
+    public function budgets(): array
+    {
+        return config('lead_options.budgets', []);
+    }
+
+    public function canAddLead(?User $user = null): bool
+    {
+        $user = $user ?? Auth::user();
+        $company = $user?->company;
+
+        return ! $company || $this->planLimits->canAddLead($company);
+    }
+
+    public function create(array $data, string $syncSource = 'manual'): Lead
+    {
+        $user = Auth::user();
+        $companyId = $user?->company_id;
+
+        $phone = $this->normalizePhone($data['phone'] ?? '');
+        if ($phone && $this->phoneExists($phone, $companyId, $data['meta_lead_id'] ?? null)) {
+            throw new \InvalidArgumentException('A lead with this phone number already exists.');
+        }
+
+        $assigneeId = $data['user_id'] ?? null;
+        if ($user?->isStaff() && ! $user->canManageAllLeads()) {
+            $assigneeId = $user->id;
+        }
+
+        $lead = Lead::create([
+            'name' => $data['name'],
+            'email' => $data['email'] ?? null,
+            'phone' => $phone,
+            'alternate_phone' => $this->normalizePhone($data['alternate_phone'] ?? '') ?: null,
+            'business_name' => $data['business_name'] ?? null,
+            'location' => $data['location'] ?? null,
+            'city' => $data['city'] ?? null,
+            'state' => $data['state'] ?? null,
+            'pincode' => $data['pincode'] ?? null,
+            'status' => $data['status'] ?? config('meta.default_status', 'New'),
+            'stage' => $data['stage'] ?? null,
+            'notes' => $data['notes'] ?? null,
+            'project' => $this->nullIfEmpty($data['project'] ?? null),
+            'budget' => $data['budget'] ?? null,
+            'property_type' => $data['property_type'] ?? null,
+            'source' => $data['source'] ?? 'Website',
+            'utm_source' => $data['utm_source'] ?? null,
+            'utm_medium' => $data['utm_medium'] ?? null,
+            'utm_campaign' => $data['utm_campaign'] ?? null,
+            'user_id' => $assigneeId,
+            'created_by' => $user?->id,
+            'company_id' => $companyId,
+            'meta_lead_id' => $data['meta_lead_id'] ?? null,
+            'meta_form_id' => $data['meta_form_id'] ?? null,
+            'meta_ad_name' => $data['meta_ad_name'] ?? null,
+            'meta_campaign_name' => $data['meta_campaign_name'] ?? null,
+            'meta_payload' => $data['meta_payload'] ?? null,
+            'sync_source' => $syncSource,
+            'last_synced_at' => $syncSource === 'meta' ? now() : null,
+        ]);
+
+        if (! empty($data['follow_up_date'])) {
+            FollowUp::create([
+                'lead_id' => $lead->id,
+                'user_id' => $assigneeId ?? $user?->id,
+                'company_id' => $lead->company_id,
+                'follow_up_date' => $data['follow_up_date'],
+                'remark' => $data['remark'] ?? null,
+            ]);
+        }
+
+        return $lead;
+    }
+
+    public function update(Lead $lead, array $data): Lead
+    {
+        $phone = isset($data['phone']) ? $this->normalizePhone($data['phone']) : $lead->phone;
+        if ($phone && $this->phoneExists($phone, $lead->company_id, $lead->meta_lead_id, $lead->id)) {
+            throw new \InvalidArgumentException('A lead with this phone number already exists.');
+        }
+
+        $lead->update([
+            'name' => $data['name'] ?? $lead->name,
+            'email' => $data['email'] ?? $lead->email,
+            'phone' => $phone,
+            'alternate_phone' => array_key_exists('alternate_phone', $data)
+                ? ($this->normalizePhone($data['alternate_phone'] ?? '') ?: null)
+                : $lead->alternate_phone,
+            'business_name' => $data['business_name'] ?? $lead->business_name,
+            'location' => $data['location'] ?? $lead->location,
+            'city' => $data['city'] ?? $lead->city,
+            'state' => $data['state'] ?? $lead->state,
+            'pincode' => $data['pincode'] ?? $lead->pincode,
+            'status' => $data['status'] ?? $lead->status,
+            'stage' => $data['stage'] ?? $lead->stage,
+            'notes' => $data['notes'] ?? $lead->notes,
+            'project' => array_key_exists('project', $data) ? $this->nullIfEmpty($data['project']) : $lead->project,
+            'budget' => $data['budget'] ?? $lead->budget,
+            'property_type' => $data['property_type'] ?? $lead->property_type,
+            'source' => $data['source'] ?? $lead->source,
+            'utm_source' => $data['utm_source'] ?? $lead->utm_source,
+            'utm_medium' => $data['utm_medium'] ?? $lead->utm_medium,
+            'utm_campaign' => $data['utm_campaign'] ?? $lead->utm_campaign,
+            'user_id' => array_key_exists('user_id', $data) ? $data['user_id'] : $lead->user_id,
+        ]);
+
+        return $lead->fresh();
+    }
+
+    public function phoneExists(string $phone, ?int $companyId, ?string $metaLeadId = null, ?int $exceptLeadId = null): bool
+    {
+        $query = Lead::withoutGlobalScopes()->where('phone', $phone);
+
+        if ($companyId) {
+            $query->where('company_id', $companyId);
+        }
+        if ($exceptLeadId) {
+            $query->where('id', '!=', $exceptLeadId);
+        }
+        if ($metaLeadId) {
+            $query->where(function ($q) use ($metaLeadId) {
+                $q->whereNull('meta_lead_id')->orWhere('meta_lead_id', '!=', $metaLeadId);
+            });
+        }
+
+        return $query->exists();
+    }
+
+    public function normalizePhone(string $phone): string
+    {
+        return preg_replace('/\D+/', '', $phone) ?? '';
+    }
+
+    public function whatsappIntlNumber(?string $phone, ?string $countryCode = null): ?string
+    {
+        if ($phone === null || $phone === '') {
+            return null;
+        }
+
+        $digits = $this->normalizePhone($phone);
+        if ($digits === '') {
+            return null;
+        }
+
+        $digits = ltrim($digits, '0');
+        $cc = ltrim($countryCode ?? config('lead_options.whatsapp_country_code', '91'), '+');
+
+        if (strlen($digits) <= 10 && $cc !== '' && ! str_starts_with($digits, $cc)) {
+            return $cc.$digits;
+        }
+
+        return $digits;
+    }
+
+    private function nullIfEmpty(?string $value): ?string
+    {
+        if ($value === null || $value === '' || $value === 'None specified') {
+            return null;
+        }
+
+        return $value;
+    }
+}

@@ -1,0 +1,142 @@
+<?php
+
+use App\Http\Controllers\Auth\AuthenticatedSessionController;
+use App\Http\Controllers\LandingController;
+use App\Http\Controllers\LeadController;
+use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\ProjectController;
+use App\Http\Controllers\StatusController;
+use App\Http\Controllers\SubscriptionController;
+use App\Http\Controllers\SuperAdmin\DashboardController as SuperAdminDashboardController;
+use App\Http\Controllers\SuperAdmin\PlanController as SuperAdminPlanController;
+use App\Http\Controllers\Admin\LeadIntegrationController;
+use App\Http\Controllers\Admin\ReportController;
+use App\Http\Controllers\Admin\StaffController as AdminStaffController;
+use App\Http\Controllers\LeadActivityController;
+use App\Http\Controllers\Staff\ActivityController as StaffActivityController;
+use App\Http\Controllers\Organization\CompanyController as OrganizationCompanyController;
+use App\Http\Controllers\Organization\DashboardController as OrganizationDashboardController;
+use App\Http\Controllers\Organization\MetaIntegrationController as OrganizationMetaIntegrationController;
+use App\Http\Controllers\Organization\StaffController as OrganizationStaffController;
+use App\Http\Controllers\SuperAdmin\TenantController as SuperAdminTenantController;
+use App\Http\Controllers\TenantRegistrationController;
+use Illuminate\Support\Facades\Route;
+
+/* Public marketing & auth */
+Route::get('/home', [LandingController::class, 'index'])->name('home');
+Route::get('/pricing', [LandingController::class, 'pricing'])->name('pricing');
+Route::get('/signup', [TenantRegistrationController::class, 'create'])->name('tenant.register');
+Route::post('/signup', [TenantRegistrationController::class, 'store'])->name('tenant.register.store');
+
+Route::get('/', [AuthenticatedSessionController::class, 'create'])->name('login');
+Route::post('login', [AuthenticatedSessionController::class, 'store'])->name('loginUser');
+Route::get('/webhooks/meta/{company:slug}', [LeadController::class, 'verify']);
+Route::post('/webhooks/meta/{company:slug}', [LeadController::class, 'receive']);
+Route::get('/webhooks/meta', [LeadController::class, 'verify']);
+Route::post('/webhooks/meta', [LeadController::class, 'receive']);
+Route::get('/meta-namia/webhook', [LeadController::class, 'verify']);
+Route::post('/meta-namia/webhook', [LeadController::class, 'receive']);
+
+Route::middleware('auth')->group(function () {
+    Route::get('/subscription/expired', [SubscriptionController::class, 'expired'])
+        ->name('subscription.expired');
+});
+
+/* Organization — channel partner */
+Route::middleware(['auth', 'organization'])->prefix('organization')->name('organization.')->group(function () {
+    Route::get('/dashboard', [OrganizationDashboardController::class, 'index'])->name('dashboard');
+    Route::get('/companies', [OrganizationCompanyController::class, 'index'])->name('companies.index');
+    Route::get('/companies/create', [OrganizationCompanyController::class, 'create'])->name('companies.create');
+    Route::post('/companies', [OrganizationCompanyController::class, 'store'])->name('companies.store');
+    Route::get('/companies/{company}', [OrganizationCompanyController::class, 'show'])->name('companies.show');
+    Route::get('/companies/{company}/staff', [OrganizationStaffController::class, 'index'])->name('companies.staff.index');
+    Route::get('/companies/{company}/staff/create', [OrganizationStaffController::class, 'create'])->name('companies.staff.create');
+    Route::post('/companies/{company}/staff', [OrganizationStaffController::class, 'store'])->name('companies.staff.store');
+    Route::get('/companies/{company}/staff/{staff}/edit', [OrganizationStaffController::class, 'edit'])->name('companies.staff.edit');
+    Route::put('/companies/{company}/staff/{staff}', [OrganizationStaffController::class, 'update'])->name('companies.staff.update');
+    Route::get('/billing', [SubscriptionController::class, 'organizationBillingIndex'])->name('billing.index');
+    Route::get('/companies/{company}/billing', [SubscriptionController::class, 'organizationCompanyBilling'])->name('companies.billing');
+    Route::get('/integrations/meta', [OrganizationMetaIntegrationController::class, 'index'])->name('integrations.meta.index');
+    Route::get('/companies/{company}/integrations/meta', [OrganizationMetaIntegrationController::class, 'edit'])->name('integrations.meta.edit');
+    Route::put('/companies/{company}/integrations/meta', [OrganizationMetaIntegrationController::class, 'update'])->name('integrations.meta.update');
+});
+
+/* Super Admin — platform owner */
+Route::middleware(['auth', 'super_admin'])->prefix('superadmin')->name('superadmin.')->group(function () {
+    Route::get('/dashboard', [SuperAdminDashboardController::class, 'index'])->name('dashboard');
+    Route::get('/tenants', [SuperAdminTenantController::class, 'index'])->name('tenants.index');
+    Route::get('/tenants/{tenant}', [SuperAdminTenantController::class, 'show'])->name('tenants.show');
+    Route::get('/tenants/{tenant}/edit', [SuperAdminTenantController::class, 'edit'])->name('tenants.edit');
+    Route::put('/tenants/{tenant}', [SuperAdminTenantController::class, 'update'])->name('tenants.update');
+    Route::get('/plans', [SuperAdminPlanController::class, 'index'])->name('plans.index');
+    Route::get('/plans/{plan}/edit', [SuperAdminPlanController::class, 'edit'])->name('plans.edit');
+    Route::put('/plans/{plan}', [SuperAdminPlanController::class, 'update'])->name('plans.update');
+});
+
+/* Tenant CRM — agency admin */
+Route::middleware(['auth', 'admin', 'tenant'])->group(function () {
+    Route::get('/admin/dashboard', [ProfileController::class, 'companyDashboard'])->name('dashboard');
+    Route::get('/admin/integrations', [LeadIntegrationController::class, 'index'])->name('integrations.index');
+    Route::get('/admin/integrations/meta/connect', [\App\Http\Controllers\Admin\MetaOAuthController::class, 'redirect'])->name('integrations.meta.connect');
+    Route::get('/admin/integrations/meta/connect/callback', [\App\Http\Controllers\Admin\MetaOAuthController::class, 'callback'])->name('integrations.meta.connect.callback');
+    Route::get('/admin/integrations/meta', [LeadIntegrationController::class, 'meta'])->name('integrations.meta');
+    Route::put('/admin/integrations/meta', [LeadIntegrationController::class, 'metaUpdate'])->name('integrations.meta.update');
+    Route::get('/admin/integrations/{integration}', [LeadIntegrationController::class, 'show'])->name('integrations.show');
+    Route::put('/admin/integrations/{integration}', [LeadIntegrationController::class, 'update'])->name('integrations.update');
+    Route::get('all-follow-up', [LeadController::class, 'followUp'])->name('all-follow-up');
+    Route::resource('all-leads', LeadController::class);
+    Route::resource('projects', ProjectController::class);
+    Route::resource('status', StatusController::class);
+    Route::post('admin/all-leads/{id}/status', [LeadController::class, 'updateStatus'])->name('all-leads.update-status');
+    Route::post('admin/all-leads/{id}/follow-up', [LeadController::class, 'storeFollowUp'])->name('all-leads.followup');
+    Route::post('/all-leads-import', [LeadController::class, 'import'])->name('all-leads.import');
+    Route::post('/leads-paste-import', [LeadController::class, 'pasteImport'])->name('leads.pasteImport');
+    Route::post('/leads-bulk-assign', [LeadController::class, 'bulkAssign'])->name('leads.bulkAssign');
+    Route::get('dump-leads', [LeadController::class, 'dumpLeads'])->name('dump-leads');
+    Route::get('project-leads/{id}', [LeadController::class, 'projectLeads'])->name('project-leads');
+    Route::get('status-leads/{id}', [LeadController::class, 'statusLeads'])->name('status-leads');
+    Route::get('all-new-leads', [LeadController::class, 'allNewLeads'])->name('all-new-leads');
+    Route::get('/admin-complete-follow-up/{id}', [LeadController::class, 'completeFollowUp'])->name('admin-complete-follow-up');
+    Route::get('/staff', [AdminStaffController::class, 'index'])->name('staff.index');
+    Route::get('/staff/create', [AdminStaffController::class, 'create'])->name('staff.create');
+    Route::post('/staff', [AdminStaffController::class, 'store'])->name('staff.store');
+    Route::get('/staff/{staff}/edit', [AdminStaffController::class, 'edit'])->name('staff.edit');
+    Route::put('/staff/{staff}', [AdminStaffController::class, 'update'])->name('staff.update');
+    Route::get('/reports', [ReportController::class, 'index'])->name('reports.index');
+    Route::get('/reports/leads', [ReportController::class, 'leads'])->name('reports.leads');
+    Route::get('/reports/staff', [ReportController::class, 'staff'])->name('reports.staff');
+    Route::get('/reports/staff/{staff}', [ReportController::class, 'staffShow'])->name('reports.staff.show');
+    Route::post('admin/all-leads/{id}/calls', [LeadActivityController::class, 'storeCall'])->name('all-leads.calls.store');
+    Route::post('admin/all-leads/{id}/whatsapp', [LeadActivityController::class, 'logWhatsapp'])->name('all-leads.whatsapp.log');
+    Route::post('admin/all-leads/{id}/visits', [LeadActivityController::class, 'storeVisit'])->name('all-leads.visits.store');
+    Route::post('admin/visits/{visit}/update', [LeadActivityController::class, 'updateVisit'])->name('all-leads.visits.update');
+    Route::post('admin/visits/{visit}/complete', [LeadActivityController::class, 'completeVisit'])->name('all-leads.visits.complete');
+});
+
+/* Tenant CRM — agents */
+Route::middleware(['auth', 'staff', 'tenant'])->group(function () {
+    Route::get('/staff/dashboard', [ProfileController::class, 'companyDashboard'])->name('company-dashboard');
+    Route::resource('leads', LeadController::class);
+    Route::post('staff/leads/{id}/status', [LeadController::class, 'updateStatus'])->name('leads.update-status');
+    Route::post('staff/leads/{id}/follow-up', [LeadController::class, 'storeFollowUp'])->name('leads.followup');
+    Route::post('staff/leads/{id}/dump', [LeadController::class, 'storeDump'])->name('leads.dump');
+    Route::get('follow-up', [LeadController::class, 'followUp'])->name('follow-up');
+    Route::post('/leads-import', [LeadController::class, 'import'])->name('leads.import');
+    Route::post('/staff-leads-paste-import', [LeadController::class, 'pasteImport'])->name('staff.paste-import');
+    Route::post('/staff-leads-bulk-assign', [LeadController::class, 'bulkAssign'])->name('staff.bulk-assign');
+    Route::get('new-leads', [LeadController::class, 'allNewLeads'])->name('new-leads');
+    Route::get('staff-project-leads/{id}', [LeadController::class, 'projectLeads'])->name('staff-project-leads');
+    Route::get('staff-status-leads/{id}', [LeadController::class, 'statusLeads'])->name('staff-status-leads');
+    Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
+    Route::get('/complete-follow-up/{id}', [LeadController::class, 'completeFollowUp'])->name('complete-follow-up');
+    Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
+    Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+    Route::get('/my-activity', [StaffActivityController::class, 'index'])->name('my-activity');
+    Route::post('staff/leads/{id}/calls', [LeadActivityController::class, 'storeCall'])->name('leads.calls.store');
+    Route::post('staff/leads/{id}/whatsapp', [LeadActivityController::class, 'logWhatsapp'])->name('leads.whatsapp.log');
+    Route::post('staff/leads/{id}/visits', [LeadActivityController::class, 'storeVisit'])->name('leads.visits.store');
+    Route::post('staff/visits/{visit}/update', [LeadActivityController::class, 'updateVisit'])->name('leads.visits.update');
+    Route::post('staff/visits/{visit}/complete', [LeadActivityController::class, 'completeVisit'])->name('leads.visits.complete');
+});
+
+require __DIR__.'/auth.php';

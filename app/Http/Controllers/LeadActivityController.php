@@ -1,0 +1,165 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\FollowUp;
+use App\Models\Lead;
+use App\Models\LeadCall;
+use App\Models\SiteVisit;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+
+class LeadActivityController extends Controller
+{
+    public function storeCall(Request $request, $leadId): RedirectResponse
+    {
+        $lead = $this->findLead($leadId);
+        $this->authorizeLead($lead);
+
+        $request->validate([
+            'call_type' => 'required|in:outbound,inbound,whatsapp',
+            'duration_minutes' => 'nullable|integer|min:0',
+            'outcome' => 'nullable|string|max:100',
+            'notes' => 'nullable|string',
+            'called_at' => 'nullable|date',
+        ]);
+
+        LeadCall::create([
+            'lead_id' => $lead->id,
+            'user_id' => auth()->id(),
+            'company_id' => $lead->company_id ?? auth()->user()->company_id,
+            'call_type' => $request->call_type,
+            'duration_minutes' => $request->duration_minutes,
+            'outcome' => $request->outcome,
+            'notes' => $request->notes,
+            'called_at' => $request->called_at ?? now(),
+        ]);
+
+        return $this->backToLead($lead)->with('success', 'Call logged successfully.');
+    }
+
+    public function logWhatsapp($leadId): RedirectResponse
+    {
+        $lead = $this->findLead($leadId);
+        $this->authorizeLead($lead);
+
+        LeadCall::create([
+            'lead_id' => $lead->id,
+            'user_id' => auth()->id(),
+            'company_id' => $lead->company_id ?? auth()->user()->company_id,
+            'call_type' => 'whatsapp',
+            'outcome' => 'whatsapp',
+            'called_at' => now(),
+        ]);
+
+        return $this->backToLead($lead)->with('success', 'WhatsApp contact logged.');
+    }
+
+    public function storeVisit(Request $request, $leadId): RedirectResponse
+    {
+        $lead = $this->findLead($leadId);
+        $this->authorizeLead($lead);
+
+        $request->validate([
+            'visit_date' => 'required|date',
+            'visit_time' => 'nullable',
+            'location' => 'nullable|string|max:255',
+            'status' => 'required|in:scheduled,completed,cancelled',
+            'notes' => 'nullable|string',
+        ]);
+
+        SiteVisit::create([
+            'lead_id' => $lead->id,
+            'user_id' => auth()->id(),
+            'company_id' => $lead->company_id ?? auth()->user()->company_id,
+            'visit_date' => $request->visit_date,
+            'visit_time' => $request->visit_time,
+            'location' => $request->location ?? $lead->location,
+            'status' => $request->status,
+            'notes' => $request->notes,
+            'completed_at' => $request->status === 'completed' ? now() : null,
+        ]);
+
+        return $this->backToLead($lead)->with('success', 'Site visit saved.');
+    }
+
+    public function updateVisit(Request $request, SiteVisit $visit): RedirectResponse
+    {
+        $visit->load('lead');
+        $this->authorizeLead($visit->lead);
+        $this->authorizeVisit($visit);
+
+        $request->validate([
+            'status' => 'required|in:scheduled,completed,cancelled',
+            'notes' => 'nullable|string|max:5000',
+        ]);
+
+        $visit->update([
+            'status' => $request->status,
+            'notes' => $request->notes,
+            'completed_at' => $request->status === 'completed'
+                ? ($visit->completed_at ?? now())
+                : null,
+        ]);
+
+        return redirect()->back()->with('success', 'Site visit updated.');
+    }
+
+    public function completeVisit(Request $request, SiteVisit $visit): RedirectResponse
+    {
+        $request->merge([
+            'status' => 'completed',
+            'notes' => $request->input('notes', $visit->notes ?? ''),
+        ]);
+
+        return $this->updateVisit($request, $visit);
+    }
+
+    private function findLead($id): Lead
+    {
+        return Lead::findOrFail($id);
+    }
+
+    private function authorizeLead(Lead $lead): void
+    {
+        $user = auth()->user();
+
+        if ($user->canManageAllLeads()) {
+            if ($lead->company_id && $user->company_id && (int) $lead->company_id !== (int) $user->company_id) {
+                abort(403);
+            }
+
+            return;
+        }
+
+        if ((int) $lead->user_id === (int) $user->id) {
+            return;
+        }
+
+        abort(403);
+    }
+
+    private function authorizeVisit(SiteVisit $visit): void
+    {
+        $user = auth()->user();
+
+        if ($user->canManageAllLeads()) {
+            return;
+        }
+
+        if ($visit->user_id === $user->id) {
+            return;
+        }
+
+        abort(403);
+    }
+
+    private function backToLead(Lead $lead): RedirectResponse
+    {
+        if (auth()->user()->role === 'admin') {
+            return redirect()->route('all-leads.show', $lead->id);
+        }
+
+        return redirect()->route('leads.show', $lead->id);
+    }
+}

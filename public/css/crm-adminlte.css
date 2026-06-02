@@ -1,0 +1,331 @@
+/* RealEstate CRM — AdminLTE sidebar & header theme */
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+
+:root {
+    --crm-sidebar-bg: #0f172a;
+    --crm-sidebar-bg-alt: #1e293b;
+    --crm-sidebar-text: #94a3b8;
+    --crm-sidebar-text-active: #f8fafc;
+    --crm-sidebar-accent: #3b82f6;
+    --crm-sidebar-accent-soft: rgba(59, 130, 246, 0.15);
+    --crm-gold: #c9a227;
+    --crm-header-bg: rgba(255, 255, 255, 0.92);
+    --crm-header-shadow: 0 1px 0 #e2e8f0, 0 4px 24px rgba(15, 23, 42, 0.06);
+    --crm-font: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+}
+
+body.crm-admin-ui,
+body.crm-admin-ui .wrapper {
+    font-family: var(--crm-font) !important;
+}
+
+/* ——— Sidebar ——— */
+.main-sidebar.crm-sidebar {
+    background: linear-gradient(180deg, var(--crm-sidebar-bg) 0%, var(--crm-sidebar-bg-alt) 100%) !important;
+    border-right: none !important;
+    box-shadow: 4px 0 24px rgba(0, 0, 0, 0.12);
+}
+
+.main-sidebar.crm-sidebar .brand-link,
+.main-sidebar.crm-sidebar .crm-brand-link {
+    background: rgba(255, 255, 255, 0.04) !important;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+    padding: 1rem 1.1rem !important;
+    display: flex !important;
+    align-items: center;
+    gap: 0.75rem;
+    min-height: 64px;
+    transition: background 0.2s;
+}
+
+.main-sidebar.crm-sidebar .brand-link:hover,
+.main-sidebar.crm-sidebar .crm-brand-link:hover {
+    background: rgba(255, 255, 255, 0.08) !important;
+    color: #fff !important;
+}
+
+.main-sidebar.crm-sidebar .brand-image,
+.main-sidebar.crm-sidebar .crm-brand-img {
+    width: 40px !important;
+    height: 40px !important;
+    border-radius: 12px !important;
+    object-fit: contain;
+    background: linear-gradient(135deg, var(--crm-sidebar-accent), #0ea5e9);
+    padding: 6px;
+    opacity: 1 !important;
+    box-shadow: 0 4px 12px rgba(59, 130, 246, 0.4);
+}
+
+.main-sidebar.crm-sidebar .crm-brand-icon {
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, var(--crm-sidebar-accent), #0ea5e9);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    font-size: 1.15rem;
+    flex-shrink: 0;
+    box-shadow: 0 4px 14px rgba(59, 130, 246, 0.45);
+}
+
+.main-sidebar.crm-sidebar .crm-brand-text-wrap {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.2;
+    overflow: hidden;
+}
+
+.main-sidebar.crm-sidebar .crm-brand-name {
+    font-weight: 800;
+    font-size: 1.05rem;
+    color: #fff !important;
+    letter-spacing: -0.02em;
+}
+
+.main-sidebar.crm-sidebar .crm-brand-tagline {
+    font-size: 0.65rem;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--crm-gold) !important;
+    font-weight: 600;
+    margin-top: 2px;
+}
+
+.main-sidebar.crm-sidebar .brand-text.font-weight-light {
+    display: none;
+}
+
+.main-sidebar.crm-sidebar .sidebar {
+    padding: 0.5rem 0.75rem 1.5rem;
+}
+
+.main-sidebar.crm-sidebar .nav-sidebar > .nav-item > .nav-link {
+    border-radius: 10px;
+    margin-bottom: 4px;
+    padding: 0.65rem 1rem;
+    color: var(--crm-sidebar-text) !important;
+    font-weight: 500;
+    font-size: 0.9rem;
+    transition: all 0.2s ease;
+    border-left: 3px solid transparent;
+}
+
+.main-sidebar.crm-sidebar .nav-sidebar > .nav-item > .nav-link .nav-icon {
+    width: 1.35rem;
+    margin-right: 0.65rem;
+    font-size: 1rem;
+    color: var(--crm-sidebar-text) !important;
+    transition: color 0.2s;
+}
+
+.main-sidebar.crm-sidebar .nav-sidebar > .nav-item > .nav-link:hover {
+    background: rgba(255, 255, 255, 0.06) !important;
+    color: var(--crm-sidebar-text-active) !important;
+}
+
+.main-sidebar.crm-sidebar .nav-sidebar > .nav-item > .nav-link:hover .nav-icon {
+    color: #93c5fd !important;
+}
+
+.main-sidebar.crm-sidebar .nav-sidebar > .nav-item > .nav-link.active {
+    background: var(--crm-sidebar-accent-soft) !important;
+    color: var(--crm-sidebar-text-active) !important;
+    border-left-color: var(--crm-sidebar-accent);
+    box-shadow: inset 0 0 0 1px rgba(59, 130, 246, 0.2);
+}
+
+.main-sidebar.crm-sidebar .nav-sidebar > .nav-item > .nav-link.active .nav-icon {
+    color: #60a5fa !important;
+}
+
+.main-sidebar.crm-sidebar .nav-header {
+    color: var(--crm-gold) !important;
+    font-size: 0.68rem !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    padding: 1.25rem 1rem 0.5rem !important;
+    margin-top: 0.25rem;
+}
+
+.main-sidebar.crm-sidebar .nav-header:first-of-type {
+    padding-top: 0.75rem !important;
+}
+
+/* Sidebar mini */
+.sidebar-mini.sidebar-collapse .main-sidebar.crm-sidebar .crm-brand-text-wrap,
+.sidebar-mini.sidebar-collapse .main-sidebar.crm-sidebar .crm-brand-tagline {
+    display: none;
+}
+
+/* ——— Top navbar ——— */
+.main-header.crm-topnav {
+    background: var(--crm-header-bg) !important;
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-bottom: none !important;
+    box-shadow: var(--crm-header-shadow) !important;
+    min-height: 60px;
+    padding: 0 0.5rem;
+}
+
+.main-header.crm-topnav .nav-link {
+    color: #475569 !important;
+    font-weight: 500;
+    border-radius: 10px;
+    padding: 0.5rem 0.85rem !important;
+    transition: background 0.2s, color 0.2s;
+}
+
+.main-header.crm-topnav .nav-link:hover {
+    background: #f1f5f9 !important;
+    color: #1e293b !important;
+}
+
+.main-header.crm-topnav .crm-navbar-welcome {
+    padding-left: 0.5rem;
+}
+
+.main-header.crm-topnav .crm-navbar-greeting {
+    font-weight: 600;
+    color: #1e293b;
+    font-size: 0.95rem;
+}
+
+.main-header.crm-topnav .crm-navbar-role {
+    display: block;
+    font-size: 0.75rem;
+    color: #64748b;
+    font-weight: 500;
+}
+
+.main-header.crm-topnav .crm-navbar-date {
+    background: linear-gradient(135deg, #eff6ff, #f0fdf4);
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 0.45rem 1rem;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: #334155;
+    margin-right: 0.5rem;
+}
+
+.main-header.crm-topnav .crm-navbar-date i {
+    color: var(--crm-sidebar-accent);
+    margin-right: 0.35rem;
+}
+
+/* Sidebar toggler */
+.main-header.crm-topnav [data-widget="pushmenu"] {
+    border-radius: 10px;
+    width: 40px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.main-header.crm-topnav [data-widget="pushmenu"]:hover {
+    background: #f1f5f9 !important;
+}
+
+/* User dropdown */
+.main-header.crm-topnav .user-menu > .nav-link {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 50px !important;
+    padding: 0.35rem 1rem 0.35rem 0.35rem !important;
+    margin-right: 0.5rem;
+}
+
+.main-header.crm-topnav .user-menu > .nav-link:hover {
+    background: #eff6ff !important;
+    border-color: #bfdbfe !important;
+}
+
+.main-header.crm-topnav .user-image {
+    width: 32px !important;
+    height: 32px !important;
+    border: 2px solid #fff;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.main-header.crm-topnav .crm-user-avatar {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+    color: #fff;
+    font-weight: 700;
+    font-size: 0.85rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 2px solid #fff;
+    box-shadow: 0 2px 8px rgba(59, 130, 246, 0.35);
+}
+
+.main-header.crm-topnav .dropdown-menu {
+    border: none;
+    border-radius: 14px;
+    box-shadow: 0 20px 50px rgba(15, 23, 42, 0.15);
+    padding: 0.5rem;
+    margin-top: 0.5rem;
+}
+
+.main-header.crm-topnav .user-header.crm-user-header {
+    background: linear-gradient(135deg, #1e3a5f, #3b82f6) !important;
+    border-radius: 10px 10px 0 0;
+    padding: 1.25rem !important;
+}
+
+.main-header.crm-topnav .user-footer {
+    background: #f8fafc;
+    border-radius: 0 0 10px 10px;
+    padding: 0.75rem !important;
+}
+
+.main-header.crm-topnav .user-footer .btn {
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: 0.85rem;
+}
+
+/* Content area alignment */
+body.crm-admin-ui .content-wrapper {
+    background: #f0f4f8 !important;
+}
+
+body.crm-admin-ui .content-header {
+    padding: 1rem 1.5rem 0;
+}
+
+body.crm-admin-ui .content-header h1 {
+    font-weight: 700;
+    color: #1e293b;
+    font-size: 1.5rem;
+}
+
+/* Preloader */
+.preloader.crm-preloader {
+    background: linear-gradient(135deg, #0f172a, #1e3a5f) !important;
+}
+
+.preloader.crm-preloader img {
+    border-radius: 16px;
+    padding: 8px;
+    background: rgba(255, 255, 255, 0.1);
+}
+
+/* Scrollbar sidebar */
+.main-sidebar.crm-sidebar .os-scrollbar-handle {
+    background: rgba(255, 255, 255, 0.2) !important;
+}
+
+@media (max-width: 991.98px) {
+    .main-header.crm-topnav .crm-navbar-welcome {
+        display: none !important;
+    }
+}

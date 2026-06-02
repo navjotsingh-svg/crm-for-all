@@ -1,0 +1,62 @@
+<?php
+
+namespace App\Models;
+
+use App\Models\Concerns\BelongsToTenant;
+use Illuminate\Database\Eloquent\Model;
+
+class Lead extends Model
+{
+    use BelongsToTenant;
+
+    protected $fillable = [
+        'name', 'email', 'phone', 'alternate_phone', 'business_name',
+        'status', 'stage', 'notes', 'project', 'budget', 'property_type',
+        'source', 'utm_source', 'utm_medium', 'utm_campaign',
+        'created_by', 'location', 'city', 'state', 'pincode',
+        'user_id', 'company_id',
+        'meta_lead_id', 'meta_form_id', 'meta_ad_name', 'meta_campaign_name', 'meta_payload',
+        'sync_source', 'last_synced_at',
+    ];
+
+    protected function casts(): array
+    {
+        return [
+            'meta_payload' => 'array',
+            'last_synced_at' => 'datetime',
+        ];
+    }
+
+    public function user(){
+        return $this->belongsTo(User::class);
+    }
+    public function followUps()
+    {
+        return $this->hasMany(FollowUp::class);
+    }
+
+    public function calls()
+    {
+        return $this->hasMany(LeadCall::class);
+    }
+
+    public function visits()
+    {
+        return $this->hasMany(SiteVisit::class);
+    }
+    public function dumpLead(){
+        return $this->hasOne(DumpLead::class, 'lead_id'); 
+    }
+    public function dumpLeads(){
+        return $this->hasMany(DumpLead::class, 'lead_id');
+    }
+    public function getStatusClassAttribute(){
+    return match($this->status){
+        'Cold' => 'badge-cold',
+        'Exploring' => 'badge-exploring',
+        'Interested' => 'badge-interested',
+        'Dead' => 'badge-dead',
+        default => 'badge-secondary'
+    };
+}
+}

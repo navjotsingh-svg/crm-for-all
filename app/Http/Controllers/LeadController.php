@@ -1,0 +1,680 @@
+<?php
+
+namespace App\Http\Controllers;
+use App\Http\Requests\LeadRequest;
+use App\Models\Lead;
+use App\Models\FollowUp;
+use App\Models\User;
+use App\Services\LeadService;
+use App\Services\MetaLeadSyncService;
+use App\Services\PlanLimitService;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Validation\Rule;
+use Maatwebsite\Excel\Facades\Excel;
+use App\Imports\LeadsImport;
+use App\Models\DumpLead;
+use App\Models\Project;
+use App\Models\Status;
+use Carbon\Carbon;
+
+class LeadController extends Controller
+{
+    private function canManageLeads(): bool
+    {
+        return auth()->user()->canManageAllLeads();
+    }
+
+    private function authorizeLead(Lead $lead): void
+    {
+        $user = auth()->user();
+
+        if ($user->canManageAllLeads()) {
+            if ($lead->company_id && $user->company_id && (int) $lead->company_id !== (int) $user->company_id) {
+                abort(403, 'Unauthorized');
+            }
+
+            return;
+        }
+
+        if ((int) $lead->user_id !== (int) $user->id) {
+            abort(403, 'Unauthorized');
+        }
+    }
+
+    private function tenantUsers()
+    {
+        $query = User::query();
+
+        if (auth()->user()->company_id) {
+            $query->where('company_id', auth()->user()->company_id);
+        }
+
+        return $query->where('role', 'staff')->where('is_active', true);
+    }
+
+    private function leadFormData(bool $canManageLeads): array
+    {
+        $leadService = app(LeadService::class);
+
+        return array_merge([
+            'projects' => Project::where('staus', 1)->orderBy('name')->get(),
+            'statuses' => Status::where('staus', 1)->orderBy('name')->get(),
+            'sources' => $leadService->sources(),
+            'stages' => $leadService->stages(),
+            'propertyTypes' => $leadService->propertyTypes(),
+            'stateOptions' => $leadService->states(),
+            'budgetOptions' => $leadService->budgets(),
+            'isAdmin' => auth()->user()->role === 'admin',
+            'canManageLeads' => $canManageLeads,
+        ], [
+            'users' => $canManageLeads
+                ? $this->tenantUsers()->orderBy('name')->get()
+                : collect(),
+        ]);
+    }
+
+    private function dumpLeadIds()
+    {
+        return DumpLead::pluck('lead_id');
+    }
+
+    private function leadIndexBaseQuery(bool $canManageLeads, $dumpIds)
+    {
+        $query = Lead::query()->whereNotIn('leads.id', $dumpIds);
+
+        if (! $canManageLeads) {
+            $query->where('user_id', auth()->id());
+        }
+
+        return $query;
+    }
+
+    private function applyLeadIndexFilters($query, Request $request, bool $canManageLeads, bool $applyStatus = true): void
+    {
+        if ($request->filled('search')) {
+            $search = $request->search;
+            $query->where(function ($q) use ($search) {
+                $q->where('name', 'like', '%'.$search.'%')
+                    ->orWhere('phone', 'like', '%'.$search.'%')
+                    ->orWhere('email', 'like', '%'.$search.'%')
+                    ->orWhere('city', 'like', '%'.$search.'%')
+                    ->orWhere('business_name', 'like', '%'.$search.'%');
+            });
+        }
+
+        if ($applyStatus && $request->status) {
+            if ($request->status === '__other__') {
+                $known = Status::where('staus', 1)->pluck('name')->all();
+                $query->where(function ($q) use ($known) {
+                    $q->whereNull('status')
+                        ->orWhere('status', '')
+                        ->orWhereNotIn('status', $known);
+                });
+            } else {
+                $query->where('status', $request->status);
+            }
+        }
+
+        if ($request->source) {
+            $query->where('source', $request->source);
+        }
+
+        if ($request->project) {
+            $query->where('project', $request->project);
+        }
+
+        if ($request->state) {
+            $query->where('state', $request->state);
+        }
+
+        if ($request->filled('budget')) {
+            $query->where('budget', $request->budget);
+        }
+
+        if ($request->filled('stage')) {
+            $query->where('stage', $request->stage);
+        }
+
+        if ($request->filled('property_type')) {
+            $query->where('property_type', $request->property_type);
+        }
+
+        if ($request->filled('city')) {
+            $query->where('city', $request->city);
+        }
+
+        if ($request->filled('sync_source')) {
+            $query->where('sync_source', $request->sync_source);
+        }
+
+        if ($request->filled('date_from')) {
+            $query->whereDate('created_at', '>=', $request->date_from);
+        }
+
+        if ($request->filled('date_to')) {
+            $query->whereDate('created_at', '<=', $request->date_to);
+        }
+
+        if ($canManageLeads && $request->filled('user_id')) {
+            $query->where('user_id', $request->user_id);
+        }
+
+        if ($canManageLeads && $request->input('unassigned') === '1') {
+            $query->whereNull('user_id');
+        }
+
+        match ($request->input('follow_up')) {
+            'pending' => $query->whereHas('followUps', fn ($q) => $q->where('complete', 0)),
+            'overdue' => $query->whereHas('followUps', fn ($q) => $q
+                ->where('complete', 0)
+                ->whereDate('follow_up_date', '<', today())),
+            'none' => $query->whereDoesntHave('followUps', fn ($q) => $q->where('complete', 0)),
+            default => null,
+        };
+    }
+
+    private function leadStatusBreakdown($countBase, $statusOptions)
+    {
+        $known = $statusOptions->all();
+
+        $breakdown = $statusOptions->map(function ($name) use ($countBase) {
+            return [
+                'name' => $name,
+                'slug' => $name,
+                'count' => (clone $countBase)->where('status', $name)->count(),
+            ];
+        });
+
+        $otherCount = (clone $countBase)->where(function ($q) use ($known) {
+            $q->whereNull('status')
+                ->orWhere('status', '')
+                ->orWhereNotIn('status', $known);
+        })->count();
+
+        if ($otherCount > 0) {
+            $breakdown->push([
+                'name' => 'Other',
+                'slug' => '__other__',
+                'count' => $otherCount,
+                'is_other' => true,
+            ]);
+        }
+
+        return $breakdown->values();
+    }
+
+public function index(Request $request)
+{
+    $canManageLeads = $this->canManageLeads();
+    $isAdmin = auth()->user()->role === 'admin';
+    $perPage = (int) $request->input('per_page', 15);
+    $dumpIds = $this->dumpLeadIds();
+
+    $query = $this->leadIndexBaseQuery($canManageLeads, $dumpIds);
+    $this->applyLeadIndexFilters($query, $request, $canManageLeads, true);
+
+    $leads = $query->with('user')->latest()->paginate($perPage)->withQueryString();
+
+    $countBase = $this->leadIndexBaseQuery($canManageLeads, $dumpIds);
+    $this->applyLeadIndexFilters($countBase, $request, $canManageLeads, false);
+
+    $statusOptions = Status::where('staus', 1)->orderBy('name')->pluck('name');
+    $statusBreakdown = $this->leadStatusBreakdown($countBase, $statusOptions);
+    $filteredTotal = (clone $countBase)->count();
+
+    $stats = [
+        'total' => $filteredTotal,
+        'today' => (clone $countBase)->whereDate('created_at', today())->count(),
+        'unassigned' => $canManageLeads ? (clone $countBase)->whereNull('user_id')->count() : 0,
+        'meta' => (clone $countBase)->where('sync_source', 'meta')->count(),
+    ];
+
+    $filterBase = $this->leadIndexBaseQuery($canManageLeads, $dumpIds);
+    $projects = (clone $filterBase)->whereNotNull('project')->distinct()->orderBy('project')->pluck('project');
+    $cities = (clone $filterBase)->whereNotNull('city')->where('city', '!=', '')->distinct()->orderBy('city')->pluck('city');
+    $users = $this->tenantUsers()->orderBy('name')->get();
+    $leadService = app(LeadService::class);
+    $sourceOptions = $leadService->sources();
+    $stateOptions = $leadService->states();
+    $budgetOptions = $leadService->budgets();
+    $stageOptions = $leadService->stages();
+    $propertyTypeOptions = $leadService->propertyTypes();
+
+    return view($isAdmin ? 'admin_leads.index' : 'leads.index', compact(
+        'leads', 'users', 'projects', 'cities', 'sourceOptions', 'statusOptions',
+        'stateOptions', 'budgetOptions', 'stageOptions', 'propertyTypeOptions',
+        'stats', 'statusBreakdown', 'filteredTotal', 'isAdmin', 'canManageLeads'
+    ));
+}
+
+public function projectLeads($id)
+{
+    $project = Project::where('id', $id)->value('name');
+
+    if (! $project) {
+        abort(404);
+    }
+
+    return $this->index(request()->merge(['project' => $project]));
+}
+
+public function statusLeads($id)
+{
+    $status = Status::where('id', $id)->value('name');
+
+    if (! $status) {
+        abort(404);
+    }
+
+    return $this->index(request()->merge(['status' => $status]));
+}
+
+public function allNewLeads()
+{
+    $today = today()->toDateString();
+
+    return $this->index(request()->merge([
+        'date_from' => $today,
+        'date_to' => $today,
+    ]));
+}
+
+public function dumpLeads(Request $request){
+    $perPage = request('per_page', 10);
+    $dumpLead = DumpLead::pluck('lead_id')->toarray();
+    $leads = Lead::with(['user'])
+    ->when(request('search'), function($q){
+        $q->where(function($sub){
+            $sub->where('name', 'like', '%' . request('search') . '%')
+                ->orWhere('phone', 'like', '%' . request('search') . '%');
+        });
+    })
+    ->when(request('status'), function($q){
+        $q->where('status', request('status'));
+    })
+    ->when(request('user_id'), function($q){
+        $userId = request('user_id');
+        $q->whereHas('dumpLead', function($q2) use ($userId){
+            $q2->where('user_id', $userId);
+        });
+    })
+    ->whereIn('leads.id', $dumpLead)
+    ->latest()
+    ->paginate($perPage);
+
+   // dd($leads);
+    $projects = Lead::whereNotNull('project')->select('project')->distinct()->pluck('project');
+    $users = $this->tenantUsers()->select('id', 'name')->get();
+    $statusOptions = Status::where('staus', 1)->orderBy('name')->pluck('name');
+
+    return view('admin_leads.dump_leads', compact('leads', 'users', 'projects', 'statusOptions'));
+}
+
+public function pasteImport(Request $request, LeadService $leadService)
+{
+    if (! auth()->user()->canManageAllLeads()) {
+        abort(403, 'Unauthorized');
+    }
+
+    $request->validate([
+        'paste_data' => 'required|string',
+        'source' => ['required', 'string', 'max:120'],
+        'user_id' => 'nullable|exists:users,id',
+    ]);
+
+    $lines = explode("\n", $request->paste_data);
+    $success = 0;
+    $duplicates = [];
+    $invalid = [];
+
+    foreach ($lines as $index => $line) {
+        $line = trim($line);
+        if (! $line) {
+            continue;
+        }
+
+        preg_match('/\+?\d[\d\s\-]{6,14}\d/', $line, $phoneMatch);
+        if (! isset($phoneMatch[0])) {
+            $invalid[] = 'Row '.($index + 1).' no phone found';
+            continue;
+        }
+
+        $phone = preg_replace('/\D/', '', $phoneMatch[0]);
+        $parts = explode($phoneMatch[0], $line);
+        $name = trim($parts[0] ?? '');
+        $location = trim($parts[1] ?? '');
+
+        if (! $name || ! $phone) {
+            $invalid[] = 'Row '.($index + 1).' missing data';
+            continue;
+        }
+
+        try {
+            $leadService->create([
+                'name' => $name,
+                'phone' => $phone,
+                'location' => $location,
+                'source' => $request->source,
+                'status' => config('meta.default_status', 'New'),
+                'user_id' => $request->user_id,
+            ], 'import');
+            $success++;
+        } catch (\InvalidArgumentException) {
+            $duplicates[] = $phone;
+        }
+    }
+
+    $msg = "{$success} leads imported.";
+    if ($duplicates) {
+        $msg .= ' Duplicates skipped: '.implode(', ', $duplicates);
+    }
+    if ($invalid) {
+        $msg .= ' Invalid: '.implode(' | ', $invalid);
+    }
+
+    $route = auth()->user()->role === 'admin' ? 'all-leads.index' : 'leads.index';
+
+    return redirect()->route($route)->with('success', $msg);
+}
+public function bulkAssign(Request $request)
+{
+    if (! auth()->user()->canManageAllLeads()) {
+        abort(403, 'Unauthorized');
+    }
+
+    $request->validate([
+        'lead_ids' => 'required|array',
+        'user_id' => 'required|exists:users,id'
+    ]);
+
+    $assignee = User::where('id', $request->user_id)
+        ->where('company_id', auth()->user()->company_id)
+        ->where('role', 'staff')
+        ->firstOrFail();
+
+    Lead::whereIn('id', $request->lead_ids)
+        ->where('company_id', auth()->user()->company_id)
+        ->update(['user_id' => $assignee->id]);
+    \DB::table('dump_leads')
+        ->whereIn('lead_id', $request->lead_ids)
+        ->delete();    
+    return back()->with('success', 'Leads assigned successfully!');
+}
+public function import(Request $request)
+{
+    $request->validate([
+        'file' => 'required|mimes:xlsx,xls'
+    ]);
+   // dd($request->file('file'));
+    Excel::import(new LeadsImport, $request->file('file'));
+    if(auth()->user()->role != 'admin'){
+        return redirect()->route('leads.index')->with('success', 'Leads imported successfully');
+    } else {
+        return redirect()->route('all-leads.index')->with('success', 'Leads imported successfully');
+    }
+}
+
+public function followUp(Request $request)
+{
+    $canManageLeads = $this->canManageLeads();
+    $isAdmin = auth()->user()->role === 'admin';
+
+    $query = FollowUp::with(['lead.user', 'user'])
+        ->whereHas('lead');
+
+    if (! $canManageLeads) {
+        $query->whereHas('lead', fn ($q) => $q->where('user_id', auth()->id()));
+    }
+
+    $show = $request->input('show', 'pending');
+    if ($show === 'pending') {
+        $query->where('complete', 0);
+    } elseif ($show === 'completed') {
+        $query->where('complete', 1);
+    }
+
+    match ($request->input('date', 'due')) {
+        'today' => $query->whereDate('follow_up_date', today()),
+        'overdue' => $query->whereDate('follow_up_date', '<', today())->where('complete', 0),
+        'upcoming' => $query->whereDate('follow_up_date', '>', today()),
+        'week' => $query->whereBetween('follow_up_date', [today(), today()->addDays(7)]),
+        'all' => null,
+        default => $query->whereDate('follow_up_date', '<=', today()),
+    };
+
+    if ($search = $request->input('search')) {
+        $query->whereHas('lead', function ($q) use ($search) {
+            $q->where('name', 'like', '%'.$search.'%')
+                ->orWhere('phone', 'like', '%'.$search.'%');
+        });
+    }
+
+    if ($request->filled('status')) {
+        $query->whereHas('lead', fn ($q) => $q->where('status', $request->input('status')));
+    }
+
+    if ($canManageLeads && $request->filled('user_id')) {
+        $userId = $request->input('user_id');
+        $query->where(function ($q) use ($userId) {
+            $q->where('user_id', $userId)
+                ->orWhereHas('lead', fn ($lq) => $lq->where('user_id', $userId));
+        });
+    }
+
+    $followUps = $query->orderBy('follow_up_date')->orderBy('id')
+        ->paginate($request->input('per_page', 15))
+        ->withQueryString();
+
+    $baseStatsQuery = FollowUp::query()->whereHas('lead');
+    if (! $canManageLeads) {
+        $baseStatsQuery->whereHas('lead', fn ($q) => $q->where('user_id', auth()->id()));
+    }
+
+    $stats = [
+        'overdue' => (clone $baseStatsQuery)->where('complete', 0)->whereDate('follow_up_date', '<', today())->count(),
+        'today' => (clone $baseStatsQuery)->where('complete', 0)->whereDate('follow_up_date', today())->count(),
+        'pending' => (clone $baseStatsQuery)->where('complete', 0)->count(),
+    ];
+
+    $statusOptions = Status::where('staus', 1)->orderBy('name')->pluck('name');
+    $users = $canManageLeads ? $this->tenantUsers()->select('id', 'name')->orderBy('name')->get() : collect();
+
+    $view = $isAdmin ? 'admin_leads.follow_up' : 'leads.follow_up';
+
+    return view($view, compact('followUps', 'stats', 'statusOptions', 'users', 'isAdmin', 'canManageLeads'));
+}
+
+public function create()
+{
+    $canManageLeads = $this->canManageLeads();
+    $isAdmin = auth()->user()->role === 'admin';
+
+    return view(
+        $isAdmin ? 'admin_leads.create' : 'leads.create',
+        $this->leadFormData($canManageLeads)
+    );
+}
+
+public function store(LeadRequest $request, LeadService $leadService)
+{
+    if (! $leadService->canAddLead()) {
+        return back()->with('error', 'Lead limit reached for this plan. Ask your channel partner to upgrade billing.')->withInput();
+    }
+
+    try {
+        $leadService->create($request->validated(), 'manual');
+    } catch (\InvalidArgumentException $e) {
+        return back()->with('error', $e->getMessage())->withInput();
+    }
+
+    return redirect()->route(auth()->user()->role === 'admin' ? 'all-leads.index' : 'leads.index')
+        ->with('success', 'Lead created successfully.');
+}
+
+public function show($id)
+{
+    $lead = Lead::with(['followUps.user', 'user', 'calls.user', 'visits.user'])->findOrFail($id);
+    $this->authorizeLead($lead);
+    $isAdmin = auth()->user()->role === 'admin';
+    $canManageLeads = $this->canManageLeads();
+
+    return view($isAdmin ? 'admin_leads.show' : 'leads.show', compact('lead', 'isAdmin', 'canManageLeads'));
+}
+
+public function completeFollowUp($id){
+    $followUp = FollowUp::with('lead')->findOrFail($id);
+    if ($followUp->lead) {
+        $this->authorizeLead($followUp->lead);
+    }
+    FollowUp::where('id', $id)->update(['complete' => 1]);
+    if(auth()->user()->role != 'admin'){
+        return redirect()->route('follow-up');
+    } else {
+        return redirect()->route('all-follow-up');
+    }
+}
+
+public function edit($id)
+{
+    $lead = Lead::findOrFail($id);
+    $this->authorizeLead($lead);
+    $isAdmin = auth()->user()->role === 'admin';
+
+    return view(
+        $isAdmin ? 'admin_leads.edit' : 'leads.edit',
+        array_merge(['lead' => $lead], $this->leadFormData($this->canManageLeads()))
+    );
+}
+
+public function update(LeadRequest $request, $id, LeadService $leadService)
+{
+    $lead = Lead::findOrFail($id);
+    $this->authorizeLead($lead);
+
+    try {
+        $leadService->update($lead, $request->validated());
+    } catch (\InvalidArgumentException $e) {
+        return back()->with('error', $e->getMessage())->withInput();
+    }
+
+    return redirect()->route(auth()->user()->role === 'admin' ? 'all-leads.index' : 'leads.index')
+        ->with('success', 'Lead updated successfully.');
+}
+
+public function updateStatus(Request $request, $id): JsonResponse|RedirectResponse
+{
+    $lead = Lead::findOrFail($id);
+    $this->authorizeLead($lead);
+
+    $validStatuses = Status::where('staus', 1)->orderBy('name')->pluck('name')->all();
+
+    $request->validate([
+        'status' => ['required', 'string', 'max:100', Rule::in($validStatuses)],
+    ]);
+
+    $lead->update(['status' => $request->status]);
+
+    if ($request->expectsJson() || $request->ajax()) {
+        return response()->json([
+            'success' => true,
+            'status' => $lead->status,
+            'message' => 'Status updated.',
+        ]);
+    }
+
+    return back()->with('success', 'Lead status updated.');
+}
+
+public function destroy($id){
+    Lead::destroy($id);
+    return back();
+}
+
+public function storeFollowUp(Request $request, $id){
+    $lead = Lead::findOrFail($id);
+    $this->authorizeLead($lead);
+
+    FollowUp::create([
+        'lead_id' => $id,
+        'user_id' => Auth::id(),
+        'company_id' => $lead->company_id ?? auth()->user()->company_id,
+        'follow_up_date' => $request->follow_up_date,
+        'remark' => $request->remark,
+    ]);
+
+    return back();
+}
+public function storeDump(Request $request,$id){
+    DumpLead::create([
+        'lead_id'=> $id,
+        'user_id'=> auth()->id(),
+        'remark'=>$request->remark
+    ]);
+    Lead::where('id', $id)->where('user_id', auth()->id())->update(['user_id' => null]);
+    return redirect()->route('leads.index')->with('success', 'Lead removed successfully');
+}
+
+public function verify(Request $request, MetaLeadSyncService $metaSync, ?Company $company = null)
+{
+    $token = (string) $request->query('hub_verify_token', '');
+
+    if ($metaSync->verifyToken($token, $company)) {
+        return response($request->query('hub_challenge'), 200);
+    }
+
+    abort(403, 'Invalid verify token');
+}
+
+public function receive(Request $request, MetaLeadSyncService $metaSync, ?Company $company = null)
+{
+    if (! $request->has('entry')) {
+        return response()->json(['success' => true]);
+    }
+
+    $tenantSlug = $company?->slug;
+
+    foreach ($request->input('entry', []) as $entry) {
+        foreach ($entry['changes'] ?? [] as $change) {
+            if (($change['field'] ?? '') !== 'leadgen') {
+                continue;
+            }
+
+            $leadgenId = $change['value']['leadgen_id'] ?? null;
+            if (! $leadgenId) {
+                continue;
+            }
+
+            $pageId = $change['value']['page_id'] ?? null;
+            $resolved = $metaSync->resolveCompanyForWebhook($company, $pageId);
+
+            if (! $resolved) {
+                Log::info('Meta webhook: could not resolve agency', [
+                    'page_id' => $pageId,
+                    'leadgen_id' => $leadgenId,
+                    'tenant_slug' => $tenantSlug,
+                ]);
+
+                continue;
+            }
+
+            try {
+                $metaSync->upsertFromWebhook((string) $leadgenId, $resolved);
+            } catch (\Throwable $e) {
+                Log::error('Meta webhook lead failed', [
+                    'leadgen_id' => $leadgenId,
+                    'company_id' => $resolved->id,
+                    'message' => $e->getMessage(),
+                ]);
+            }
+        }
+    }
+
+    return response()->json(['success' => true]);
+}
+
+
+}
