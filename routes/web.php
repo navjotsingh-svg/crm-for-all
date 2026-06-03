@@ -22,6 +22,7 @@ use App\Http\Controllers\Organization\StaffController as OrganizationStaffContro
 use App\Http\Controllers\SuperAdmin\TenantController as SuperAdminTenantController;
 use App\Http\Controllers\TenantRegistrationController;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Artisan;
 
 /* Public marketing & auth */
 Route::get('/home', [LandingController::class, 'index'])->name('home');
@@ -142,6 +143,14 @@ Route::middleware(['auth', 'staff', 'tenant'])->group(function () {
     Route::post('staff/leads/{id}/visits', [LeadActivityController::class, 'storeVisit'])->name('leads.visits.store');
     Route::post('staff/visits/{visit}/update', [LeadActivityController::class, 'updateVisit'])->name('leads.visits.update');
     Route::post('staff/visits/{visit}/complete', [LeadActivityController::class, 'completeVisit'])->name('leads.visits.complete');
+});
+
+Route::get('/clear-cache', function () {
+    Artisan::call('config:clear');
+    Artisan::call('route:clear');
+    Artisan::call('view:clear');
+
+    return 'Cache cleared!';
 });
 
 require __DIR__.'/auth.php';
