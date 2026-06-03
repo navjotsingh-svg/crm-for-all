@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
+use App\Http\Controllers\FacebookDataDeletionController;
 use App\Http\Controllers\LandingController;
 use App\Http\Controllers\LeadController;
 use App\Http\Controllers\ProfileController;
@@ -26,6 +27,9 @@ use Illuminate\Support\Facades\Route;
 Route::get('/home', [LandingController::class, 'index'])->name('home');
 Route::get('/pricing', [LandingController::class, 'pricing'])->name('pricing');
 Route::view('/privacy', 'landing.privacy')->name('privacy');
+Route::get('/data-deletion', [FacebookDataDeletionController::class, 'instructions'])->name('data-deletion');
+Route::get('/data-deletion/status/{code}', [FacebookDataDeletionController::class, 'status'])->name('data-deletion.status');
+Route::post('/facebook/data-deletion', [FacebookDataDeletionController::class, 'callback'])->name('facebook.data-deletion');
 Route::get('/signup', [TenantRegistrationController::class, 'create'])->name('tenant.register');
 Route::post('/signup', [TenantRegistrationController::class, 'store'])->name('tenant.register.store');
 

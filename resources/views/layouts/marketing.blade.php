@@ -50,7 +50,8 @@
         <div class="container text-center">
             <p class="mb-1">&copy; {{ date('Y') }} {{ config('saas.name') }}. Real estate CRM for agencies.</p>
             <div class="small mb-2">
-                <a href="{{ route('privacy') }}" class="text-white-50 text-decoration-none">Privacy Policy</a>
+                <a href="{{ route('privacy') }}" class="text-white-50 text-decoration-none me-3">Privacy Policy</a>
+                <a href="{{ route('data-deletion') }}" class="text-white-50 text-decoration-none">Data Deletion</a>
             </div>
             <small>{{ config('saas.support_email') }}</small>
         </div>

@@ -68,6 +68,7 @@ class MetaIntegrationSettingsService
             'access_token' => $request->filled('meta_access_token')
                 ? $validated['meta_access_token']
                 : ($previous['access_token'] ?? null),
+            'facebook_user_id' => $request->input('meta_facebook_user_id') ?? ($previous['facebook_user_id'] ?? null),
             'verify_token' => $validated['meta_verify_token'] ?? config('meta.verify_token'),
             'default_assign_user_id' => $validated['meta_default_assign_user_id'] ?? null,
         ];

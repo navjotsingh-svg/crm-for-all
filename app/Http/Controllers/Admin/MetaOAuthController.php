@@ -57,6 +57,7 @@ class MetaOAuthController extends Controller
             'meta_enabled' => true,
             'meta_page_id' => $page['id'] ?? null,
             'meta_access_token' => $page['access_token'] ?? null,
+            'meta_facebook_user_id' => $socialUser->getId(),
             'meta_verify_token' => ($company->settings['meta']['verify_token'] ?? null) ?: config('meta.verify_token'),
             'meta_default_assign_user_id' => ($company->settings['meta']['default_assign_user_id'] ?? null),
         ]);
