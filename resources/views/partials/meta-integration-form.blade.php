@@ -43,13 +43,6 @@
     </div>
 
     <div class="form-group">
-        <label class="font-weight-bold">Webhook verify token</label>
-        <input type="text" name="meta_verify_token" class="form-control"
-            value="{{ old('meta_verify_token', $meta['verify_token'] ?? config('meta.verify_token')) }}">
-        <small class="text-muted">Enter this exact value when verifying <strong>your agency webhook URL</strong> in Meta.</small>
-    </div>
-
-    <div class="form-group">
         <label class="font-weight-bold">Auto-assign new Meta leads to</label>
         <select name="meta_default_assign_user_id" class="form-control custom-select">
             <option value="">Agency admin (default)</option>

@@ -13,6 +13,9 @@ return [
 
     'default_source' => 'Meta (Facebook / Instagram)',
 
+    /** Max leads processed per manual “Sync now” click (across all forms). */
+    'sync_max_leads_per_run' => (int) env('META_SYNC_MAX_LEADS_PER_RUN', 500),
+
     /*
     |--------------------------------------------------------------------------
     | Webhook URLs (SaaS multi-tenant)

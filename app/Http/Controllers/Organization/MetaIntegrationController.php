@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Company;
 use App\Models\User;
 use App\Services\MetaIntegrationSettingsService;
+use App\Services\MetaLeadSyncService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -36,12 +37,13 @@ class MetaIntegrationController extends Controller
         ]);
     }
 
-    public function edit(Company $company, MetaIntegrationSettingsService $settings): View
+    public function edit(Company $company, MetaIntegrationSettingsService $settings, MetaLeadSyncService $metaSync): View
     {
         $this->authorizeCompany($company);
 
         return view('organization.integrations.meta-edit', [
             'company' => $company,
+            'canSyncMeta' => $metaSync->companyCanSyncMeta($company),
             'meta' => $settings->metaSettings($company),
             'webhookUrl' => $settings->webhookUrlForCompany($company),
             'sharedWebhookUrl' => $settings->webhookUrl(),
@@ -70,6 +72,34 @@ class MetaIntegrationController extends Controller
         return redirect()
             ->route('organization.integrations.meta.edit', $company)
             ->with('success', 'Meta integration saved for '.$company->name.'.');
+    }
+
+    public function sync(Company $company, MetaLeadSyncService $metaSync): RedirectResponse
+    {
+        $this->authorizeCompany($company);
+
+        if (! $metaSync->companyCanSyncMeta($company)) {
+            return back()->with('error', 'Enable Meta sync and save Page ID with an access token first.');
+        }
+
+        $stats = $metaSync->syncLeadsFromForms($company);
+
+        if ($stats['errors'] !== []) {
+            return back()->with('error', implode(' ', $stats['errors']));
+        }
+
+        $message = sprintf(
+            'Sync complete for %s: %d new, %d updated, %d skipped (%d forms).',
+            $company->name,
+            $stats['imported'],
+            $stats['updated'],
+            $stats['skipped'],
+            $stats['forms']
+        );
+
+        return redirect()
+            ->route('organization.integrations.meta.edit', $company)
+            ->with('success', $message);
     }
 
     private function authorizeCompany(Company $company): void

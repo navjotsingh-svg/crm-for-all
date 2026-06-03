@@ -65,6 +65,7 @@ Route::middleware(['auth', 'organization'])->prefix('organization')->name('organ
     Route::get('/integrations/meta', [OrganizationMetaIntegrationController::class, 'index'])->name('integrations.meta.index');
     Route::get('/companies/{company}/integrations/meta', [OrganizationMetaIntegrationController::class, 'edit'])->name('integrations.meta.edit');
     Route::put('/companies/{company}/integrations/meta', [OrganizationMetaIntegrationController::class, 'update'])->name('integrations.meta.update');
+    Route::post('/companies/{company}/integrations/meta/sync', [OrganizationMetaIntegrationController::class, 'sync'])->name('integrations.meta.sync');
 });
 
 /* Super Admin — platform owner */
@@ -87,6 +88,7 @@ Route::middleware(['auth', 'admin', 'tenant'])->group(function () {
     Route::get('/admin/integrations/meta/connect/callback', [\App\Http\Controllers\Admin\MetaOAuthController::class, 'callback'])->name('integrations.meta.connect.callback');
     Route::get('/admin/integrations/meta', [LeadIntegrationController::class, 'meta'])->name('integrations.meta');
     Route::put('/admin/integrations/meta', [LeadIntegrationController::class, 'metaUpdate'])->name('integrations.meta.update');
+    Route::post('/admin/integrations/meta/sync', [LeadIntegrationController::class, 'metaSync'])->name('integrations.meta.sync');
     Route::get('/admin/integrations/{integration}', [LeadIntegrationController::class, 'show'])->name('integrations.show');
     Route::put('/admin/integrations/{integration}', [LeadIntegrationController::class, 'update'])->name('integrations.update');
     Route::get('all-follow-up', [LeadController::class, 'followUp'])->name('all-follow-up');

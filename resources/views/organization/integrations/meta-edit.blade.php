@@ -19,6 +19,10 @@
 <div class="row">
     <div class="col-lg-7">
         <div class="crm-panel p-4 mb-3">
+            @include('partials.meta-sync-now', [
+                'syncAction' => route('organization.integrations.meta.sync', $company),
+                'canSyncMeta' => $canSyncMeta ?? false,
+            ])
             @include('partials.meta-integration-form', [
                 'formAction' => route('organization.integrations.meta.update', $company),
                 'meta' => $meta,
@@ -34,6 +38,7 @@
             @include('partials.meta-integration-webhook-help', [
                 'webhookUrl' => $webhookUrl,
                 'sharedWebhookUrl' => $sharedWebhookUrl ?? null,
+                'verifyToken' => $meta['verify_token'] ?? config('meta.verify_token'),
             ])
         </div>
     </div>

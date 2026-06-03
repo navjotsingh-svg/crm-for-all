@@ -55,7 +55,6 @@ class MetaIntegrationSettingsService
             'meta_enabled' => ['nullable', 'boolean'],
             'meta_page_id' => ['nullable', 'string', 'max:100'],
             'meta_access_token' => ['nullable', 'string', 'max:500'],
-            'meta_verify_token' => ['nullable', 'string', 'max:100'],
             'meta_default_assign_user_id' => ['nullable', 'integer', 'exists:users,id'],
         ]);
 
@@ -69,7 +68,7 @@ class MetaIntegrationSettingsService
                 ? $validated['meta_access_token']
                 : ($previous['access_token'] ?? null),
             'facebook_user_id' => $request->input('meta_facebook_user_id') ?? ($previous['facebook_user_id'] ?? null),
-            'verify_token' => $validated['meta_verify_token'] ?? config('meta.verify_token'),
+            'verify_token' => $previous['verify_token'] ?? config('meta.verify_token'),
             'default_assign_user_id' => $validated['meta_default_assign_user_id'] ?? null,
         ];
 

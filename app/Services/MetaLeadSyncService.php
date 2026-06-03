@@ -199,6 +199,144 @@ class MetaLeadSyncService
         return $this->upsertFromGraph($graph, $company, $assignUserId);
     }
 
+    /**
+     * Pull leads from all Lead Ad forms on the connected Page (bulk / backfill).
+     *
+     * @return array{imported: int, updated: int, skipped: int, forms: int, errors: list<string>}
+     */
+    public function syncLeadsFromForms(Company $company): array
+    {
+        $stats = [
+            'imported' => 0,
+            'updated' => 0,
+            'skipped' => 0,
+            'forms' => 0,
+            'errors' => [],
+        ];
+
+        if (! $this->companyCanSyncMeta($company)) {
+            $stats['errors'][] = 'Meta sync is not enabled or Page ID / access token is missing.';
+
+            return $stats;
+        }
+
+        $token = $this->accessTokenForCompany($company);
+        $pageId = $company->settings['meta']['page_id'] ?? null;
+
+        if (! $token || ! $pageId) {
+            $stats['errors'][] = 'Page ID and access token are required.';
+
+            return $stats;
+        }
+
+        $maxLeads = (int) config('meta.sync_max_leads_per_run', 500);
+        $processed = 0;
+
+        try {
+            $forms = $this->fetchGraphPaginated("{$pageId}/leadgen_forms", $token, [
+                'fields' => 'id,name',
+                'limit' => 50,
+            ]);
+        } catch (\Throwable $e) {
+            $stats['errors'][] = $e->getMessage();
+
+            return $stats;
+        }
+
+        $stats['forms'] = count($forms);
+        $leadFields = 'id,created_time,field_data,ad_id,ad_name,campaign_id,campaign_name,form_id,platform';
+
+        foreach ($forms as $form) {
+            if ($processed >= $maxLeads) {
+                break;
+            }
+
+            $formId = $form['id'] ?? null;
+            if (! $formId) {
+                continue;
+            }
+
+            try {
+                $leads = $this->fetchGraphPaginated("{$formId}/leads", $token, [
+                    'fields' => $leadFields,
+                    'limit' => 100,
+                ]);
+            } catch (\Throwable $e) {
+                $stats['errors'][] = 'Form '.$formId.': '.$e->getMessage();
+
+                continue;
+            }
+
+            foreach ($leads as $graph) {
+                if ($processed >= $maxLeads) {
+                    break;
+                }
+
+                $graph['form_id'] = $graph['form_id'] ?? $formId;
+                $metaLeadId = (string) ($graph['id'] ?? '');
+                if ($metaLeadId === '') {
+                    $stats['skipped']++;
+
+                    continue;
+                }
+
+                $existed = Lead::withoutGlobalScopes()
+                    ->where('company_id', $company->id)
+                    ->where('meta_lead_id', $metaLeadId)
+                    ->exists();
+
+                $lead = $this->upsertFromGraph($graph, $company, null);
+
+                if ($lead === null) {
+                    $stats['skipped']++;
+                } elseif ($existed) {
+                    $stats['updated']++;
+                } else {
+                    $stats['imported']++;
+                }
+
+                $processed++;
+            }
+        }
+
+        return $stats;
+    }
+
+    /**
+     * @return list<array<string, mixed>>
+     */
+    private function fetchGraphPaginated(string $path, string $token, array $query = []): array
+    {
+        $version = config('meta.graph_version', 'v21.0');
+        $url = "https://graph.facebook.com/{$version}/{$path}";
+        $params = array_merge(['access_token' => $token], $query);
+        $items = [];
+        $useQueryParams = true;
+
+        while ($url) {
+            $response = $useQueryParams
+                ? Http::get($url, $params)
+                : Http::get($url);
+
+            if (! $response->successful()) {
+                $message = $response->json('error.message') ?? $response->body();
+                Log::error('Meta Graph API paginated error', [
+                    'path' => $path,
+                    'body' => $response->json(),
+                ]);
+
+                throw new \RuntimeException(is_string($message) ? $message : 'Meta API request failed.');
+            }
+
+            $json = $response->json();
+            $items = array_merge($items, $json['data'] ?? []);
+            $url = $json['paging']['next'] ?? null;
+            $useQueryParams = false;
+        }
+
+        return $items;
+    }
+
     public function upsertFromGraph(array $graph, ?Company $company, ?int $assignUserId = null): ?Lead
     {
         $data = $this->mapGraphToLeadData($graph, $company);

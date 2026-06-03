@@ -40,16 +40,17 @@
                     <a href="{{ route('integrations.meta.connect') }}" class="btn btn-primary">
                         <i class="fab fa-facebook mr-1"></i> Connect with Facebook
                     </a>
-                    <div class="small text-muted mt-2">
-                        Uses OAuth. You must set <code>FACEBOOK_CLIENT_ID</code> and <code>FACEBOOK_CLIENT_SECRET</code> in <code>.env</code>.
-                    </div>
                     @else
                     <div class="alert alert-warning small mb-0">
-                        Easy connect is not enabled yet. Add <code>FACEBOOK_CLIENT_ID</code> and <code>FACEBOOK_CLIENT_SECRET</code> in <code>.env</code>.
-                        Until then, use Advanced setup below.
+                        Easy connect is not available on this platform yet. Use <strong>Advanced setup</strong> below, or ask your CRM provider to enable Facebook login.
                     </div>
                     @endif
                 </div>
+
+                @include('partials.meta-sync-now', [
+                    'syncAction' => route('integrations.meta.sync'),
+                    'canSyncMeta' => $canSyncMeta ?? false,
+                ])
 
                 <div class="d-flex align-items-center justify-content-between mb-2">
                     <h5 class="font-weight-bold mb-0"><i class="fas fa-sliders-h mr-2"></i>Advanced setup</h5>
@@ -74,6 +75,7 @@
                 @include('partials.meta-integration-webhook-help', [
                     'webhookUrl' => $webhookUrl,
                     'sharedWebhookUrl' => $sharedWebhookUrl ?? null,
+                    'verifyToken' => $meta['verify_token'] ?? config('meta.verify_token'),
                 ])
             </div>
         </div>

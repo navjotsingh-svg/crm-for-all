@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Services\LeadSourceIntegrationService;
 use App\Services\MetaIntegrationSettingsService;
+use App\Services\MetaLeadSyncService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -78,12 +79,13 @@ class LeadIntegrationController extends Controller
             ->with('success', $provider['name'].' integration settings saved.');
     }
 
-    public function meta(MetaIntegrationSettingsService $settings): View
+    public function meta(MetaIntegrationSettingsService $settings, MetaLeadSyncService $metaSync): View
     {
         $company = auth()->user()->company;
 
         return view('admin.integrations.meta', [
             'company' => $company,
+            'canSyncMeta' => $company ? $metaSync->companyCanSyncMeta($company) : false,
             'meta' => $company ? $settings->metaSettings($company) : [],
             'webhookUrl' => $company ? $settings->webhookUrlForCompany($company) : $settings->webhookUrl(),
             'sharedWebhookUrl' => $settings->webhookUrl(),
@@ -109,5 +111,40 @@ class LeadIntegrationController extends Controller
         return redirect()
             ->route('integrations.meta')
             ->with('success', 'Meta integration settings saved.');
+    }
+
+    public function metaSync(MetaLeadSyncService $metaSync): RedirectResponse
+    {
+        $company = auth()->user()->company;
+        if (! $company) {
+            return back()->with('error', 'No company linked to your account.');
+        }
+
+        if (! $metaSync->companyCanSyncMeta($company)) {
+            return back()->with('error', 'Enable Meta sync and save Page ID with an access token first.');
+        }
+
+        $stats = $metaSync->syncLeadsFromForms($company);
+
+        if ($stats['errors'] !== []) {
+            return redirect()
+                ->route('integrations.meta')
+                ->with('error', implode(' ', $stats['errors']));
+        }
+
+        $message = sprintf(
+            'Sync complete: %d new, %d updated, %d skipped (%d forms scanned).',
+            $stats['imported'],
+            $stats['updated'],
+            $stats['skipped'],
+            $stats['forms']
+        );
+
+        $max = (int) config('meta.sync_max_leads_per_run', 500);
+        if (($stats['imported'] + $stats['updated'] + $stats['skipped']) >= $max) {
+            $message .= ' Limit of '.$max.' leads per run reached — run sync again for more.';
+        }
+
+        return redirect()->route('integrations.meta')->with('success', $message);
     }
 }
