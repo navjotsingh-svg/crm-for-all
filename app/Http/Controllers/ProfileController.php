@@ -14,6 +14,8 @@ use App\Models\DumpLead;
 use App\Models\Project;
 use App\Models\Status;
 use App\Models\User;
+use App\Services\LeadDistributionService;
+use App\Services\LeadDistributionSettingsService;
 use App\Services\ReportService;
 use Carbon\Carbon;
 
@@ -120,6 +122,17 @@ class ProfileController extends Controller
             $unassignedLeads = Lead::whereNotIn('id', $dumpIds)->whereNull('user_id')->count();
             $statusMax = $status->max('leads_count') ?: 1;
 
+            $company = auth()->user()->company;
+            $distributionSettings = $company ? app(LeadDistributionSettingsService::class) : null;
+            $distributionService = $company ? app(LeadDistributionService::class) : null;
+            $leadDistribution = [
+                'enabled' => $company && $distributionSettings->isEnabled($company),
+                'unassigned' => $unassignedLeads,
+                'next' => $company ? $distributionService->previewNextAssignee($company) : null,
+                'last_run' => $company ? ($distributionSettings->settings($company)['last_run_at'] ?? null) : null,
+                'interval' => LeadDistributionSettingsService::INTERVAL_MINUTES,
+            ];
+
             return view('admin.dashboard', compact(
                 'totalLeads',
                 'todayLeads',
@@ -134,7 +147,8 @@ class ProfileController extends Controller
                 'staffStats',
                 'reportTotals',
                 'unassignedLeads',
-                'statusMax'
+                'statusMax',
+                'leadDistribution'
             ));
         }
     }

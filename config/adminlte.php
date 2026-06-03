@@ -362,6 +362,12 @@ return [
         'can'  => 'admin',
     ],
     [
+        'text' => 'Lead distribution',
+        'url'  => 'admin/lead-distribution',
+        'icon' => 'fas fa-random',
+        'can'  => 'admin',
+    ],
+    [
         'text' => 'Dashboard',
         'url'  => 'admin/dashboard',
         'icon' => 'fas fa-tachometer-alt',

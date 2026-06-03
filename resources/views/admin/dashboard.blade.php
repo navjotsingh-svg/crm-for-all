@@ -142,6 +142,12 @@
     </div>
 
     <div class="row g-3 mb-4">
+        <div class="col-12">
+            @include('partials.lead-distribution-widget', ['leadDistribution' => $leadDistribution ?? []])
+        </div>
+    </div>
+
+    <div class="row g-3 mb-4">
         <div class="col-xl-8 mb-3 mb-xl-0">
             <div class="crm-panel crm-panel-elevated h-100">
                 <div class="crm-panel-header">

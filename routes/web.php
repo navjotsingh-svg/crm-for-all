@@ -10,6 +10,7 @@ use App\Http\Controllers\StatusController;
 use App\Http\Controllers\SubscriptionController;
 use App\Http\Controllers\SuperAdmin\DashboardController as SuperAdminDashboardController;
 use App\Http\Controllers\SuperAdmin\PlanController as SuperAdminPlanController;
+use App\Http\Controllers\Admin\LeadDistributionController;
 use App\Http\Controllers\Admin\LeadIntegrationController;
 use App\Http\Controllers\Admin\ReportController;
 use App\Http\Controllers\Admin\StaffController as AdminStaffController;
@@ -83,6 +84,9 @@ Route::middleware(['auth', 'super_admin'])->prefix('superadmin')->name('superadm
 /* Tenant CRM — agency admin */
 Route::middleware(['auth', 'admin', 'tenant'])->group(function () {
     Route::get('/admin/dashboard', [ProfileController::class, 'companyDashboard'])->name('dashboard');
+    Route::get('/admin/lead-distribution', [LeadDistributionController::class, 'index'])->name('lead-distribution.index');
+    Route::put('/admin/lead-distribution', [LeadDistributionController::class, 'update'])->name('lead-distribution.update');
+    Route::post('/admin/lead-distribution/run', [LeadDistributionController::class, 'runNow'])->name('lead-distribution.run');
     Route::get('/admin/integrations', [LeadIntegrationController::class, 'index'])->name('integrations.index');
     Route::get('/admin/integrations/meta/connect', [\App\Http\Controllers\Admin\MetaOAuthController::class, 'redirect'])->name('integrations.meta.connect');
     Route::get('/admin/integrations/meta/connect/callback', [\App\Http\Controllers\Admin\MetaOAuthController::class, 'callback'])->name('integrations.meta.connect.callback');
