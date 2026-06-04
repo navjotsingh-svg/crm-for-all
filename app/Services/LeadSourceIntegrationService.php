@@ -58,6 +58,10 @@ class LeadSourceIntegrationService
             return app(GoogleAdsIntegrationSettingsService::class)->settings($company);
         }
 
+        if ($slug === 'linkedin') {
+            return app(LinkedInIntegrationSettingsService::class)->settings($company);
+        }
+
         return $company->settings['integrations'][$slug] ?? [];
     }
 
@@ -125,6 +129,12 @@ class LeadSourceIntegrationService
             $summary = app(GoogleAdsIntegrationSettingsService::class)->connectionSummary($company);
 
             return $summary['enabled'] && $summary['customer_id'] && $summary['has_refresh_token'];
+        }
+
+        if ($slug === 'linkedin' && $company) {
+            $summary = app(LinkedInIntegrationSettingsService::class)->connectionSummary($company);
+
+            return $summary['enabled'] && $summary['sponsored_account_id'] && $summary['has_token'];
         }
 
         if (! ($settings['enabled'] ?? false)) {

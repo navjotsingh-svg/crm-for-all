@@ -91,6 +91,7 @@
                         <code class="small">{{ route('integrations.google.connect.callback') }}</code>
                     </li>
                     <li class="mb-2">Apply for a <strong>developer token</strong> in your Google Ads manager account (API Center).</li>
+                    <li class="mb-2">API version: <code>{{ config('google_ads.api_version', 'v23') }}</code> (set <code>GOOGLE_ADS_API_VERSION=v23</code> in <code>.env</code> — v18/v19 no longer work).</li>
                     <li class="mb-2">Use lead forms on Search / Display campaigns (Lead Form Extensions).</li>
                     <li class="mb-0">Click <strong>Connect with Google</strong>, then <strong>Sync now</strong> to import submissions.</li>
                 </ol>

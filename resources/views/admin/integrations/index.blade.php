@@ -35,6 +35,7 @@
                 $configureUrl = match ($slug) {
                     'meta' => route('integrations.meta'),
                     'google_ads' => route('integrations.google'),
+                    'linkedin' => route('integrations.linkedin'),
                     default => route('integrations.show', $slug),
                 };
                 $status = $provider['status'] ?? 'setup';

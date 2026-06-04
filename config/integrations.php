@@ -126,9 +126,9 @@ return [
             'icon' => 'fab fa-linkedin',
             'color' => '#0A66C2',
             'lead_source' => 'LinkedIn',
-            'type' => 'portal',
-            'status' => 'setup',
-            'description' => 'LinkedIn Lead Gen forms (coming soon).',
+            'type' => 'linkedin',
+            'status' => 'live',
+            'description' => 'Connect LinkedIn and sync Lead Gen form submissions with one click.',
         ],
         'walk_in' => [
             'name' => 'Walk-in',

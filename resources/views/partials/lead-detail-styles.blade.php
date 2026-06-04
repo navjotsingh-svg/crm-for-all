@@ -87,6 +87,11 @@
     color: #b91c1c;
 }
 
+.crm-lead-tag.linkedin {
+    background: #dbeafe;
+    color: #0a66c2;
+}
+
 .crm-lead-profile-actions {
     display: flex;
     flex-wrap: wrap;

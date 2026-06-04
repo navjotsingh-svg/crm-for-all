@@ -98,6 +98,11 @@ Route::middleware(['auth', 'admin', 'tenant'])->group(function () {
     Route::get('/admin/integrations/google-ads', [LeadIntegrationController::class, 'google'])->name('integrations.google');
     Route::put('/admin/integrations/google-ads', [LeadIntegrationController::class, 'googleUpdate'])->name('integrations.google.update');
     Route::post('/admin/integrations/google-ads/sync', [LeadIntegrationController::class, 'googleSync'])->name('integrations.google.sync');
+    Route::get('/admin/integrations/linkedin/connect', [\App\Http\Controllers\Admin\LinkedInOAuthController::class, 'redirect'])->name('integrations.linkedin.connect');
+    Route::get('/admin/integrations/linkedin/connect/callback', [\App\Http\Controllers\Admin\LinkedInOAuthController::class, 'callback'])->name('integrations.linkedin.connect.callback');
+    Route::get('/admin/integrations/linkedin', [LeadIntegrationController::class, 'linkedin'])->name('integrations.linkedin');
+    Route::put('/admin/integrations/linkedin', [LeadIntegrationController::class, 'linkedinUpdate'])->name('integrations.linkedin.update');
+    Route::post('/admin/integrations/linkedin/sync', [LeadIntegrationController::class, 'linkedinSync'])->name('integrations.linkedin.sync');
     Route::get('/admin/integrations/{integration}', [LeadIntegrationController::class, 'show'])->name('integrations.show');
     Route::put('/admin/integrations/{integration}', [LeadIntegrationController::class, 'update'])->name('integrations.update');
     Route::get('all-follow-up', [LeadController::class, 'followUp'])->name('all-follow-up');

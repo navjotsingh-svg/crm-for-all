@@ -179,11 +179,16 @@ class GoogleAdsLeadSyncService
 
     public function mapSubmissionToLeadData(array $submission, ?Company $company): array
     {
-        $fields = $this->parseSubmissionFields(
+        $rawFields = array_merge(
             $submission['leadFormSubmissionFields']
                 ?? $submission['lead_form_submission_fields']
+                ?? [],
+            $submission['customLeadFormSubmissionFields']
+                ?? $submission['custom_lead_form_submission_fields']
                 ?? []
         );
+
+        $fields = $this->parseSubmissionFields($rawFields);
 
         $name = $fields['FULL_NAME']
             ?? trim(($fields['FIRST_NAME'] ?? '').' '.($fields['LAST_NAME'] ?? ''))

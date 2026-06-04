@@ -1,7 +1,8 @@
 <?php
 
 return [
-    'api_version' => env('GOOGLE_ADS_API_VERSION', 'v18'),
+    /** Use a supported version — v18/v19 return 404 after sunset. See developers.google.com/google-ads/api/docs/sunset-dates */
+    'api_version' => env('GOOGLE_ADS_API_VERSION', 'v23'),
 
     /** Required for all Google Ads API calls (apply in Google Ads API Center). */
     'developer_token' => env('GOOGLE_ADS_DEVELOPER_TOKEN'),

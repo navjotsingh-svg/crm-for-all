@@ -27,6 +27,8 @@
                         <span class="crm-lead-tag meta"><i class="fab fa-facebook-f"></i> Meta</span>
                         @elseif($lead->sync_source === 'google_ads')
                         <span class="crm-lead-tag google"><i class="fab fa-google"></i> Google Ads</span>
+                        @elseif($lead->sync_source === 'linkedin')
+                        <span class="crm-lead-tag linkedin"><i class="fab fa-linkedin-in"></i> LinkedIn</span>
                         @endif
                     </div>
                 </div>

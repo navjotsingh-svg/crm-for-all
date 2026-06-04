@@ -6,6 +6,8 @@ use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Services\GoogleAdsIntegrationSettingsService;
 use App\Services\GoogleAdsLeadSyncService;
+use App\Services\LinkedInIntegrationSettingsService;
+use App\Services\LinkedInLeadSyncService;
 use App\Services\LeadSourceIntegrationService;
 use App\Services\MetaIntegrationSettingsService;
 use App\Services\MetaLeadSyncService;
@@ -41,6 +43,10 @@ class LeadIntegrationController extends Controller
 
         if (($provider['type'] ?? '') === 'google_ads') {
             return redirect()->route('integrations.google');
+        }
+
+        if (($provider['type'] ?? '') === 'linkedin') {
+            return redirect()->route('integrations.linkedin');
         }
 
         $company = auth()->user()->company;
@@ -80,6 +86,10 @@ class LeadIntegrationController extends Controller
 
         if (($provider['type'] ?? '') === 'google_ads') {
             return redirect()->route('integrations.google');
+        }
+
+        if (($provider['type'] ?? '') === 'linkedin') {
+            return redirect()->route('integrations.linkedin');
         }
 
         $integrations->updateFromRequest($company, $integration, $request);
@@ -225,5 +235,74 @@ class LeadIntegrationController extends Controller
         }
 
         return redirect()->route('integrations.google')->with('success', $message);
+    }
+
+    public function linkedin(
+        LinkedInIntegrationSettingsService $settings,
+        LinkedInLeadSyncService $linkedInSync
+    ): View {
+        $company = auth()->user()->company;
+
+        return view('admin.integrations.linkedin', [
+            'company' => $company,
+            'canSyncLinkedIn' => $company ? $linkedInSync->companyCanSyncLinkedIn($company) : false,
+            'linkedin' => $company ? $settings->settings($company) : [],
+            'connection' => $company ? $settings->connectionSummary($company) : [],
+            'staff' => User::where('company_id', $company?->id)
+                ->whereIn('role', ['staff', 'sales_manager'])
+                ->where('is_active', true)
+                ->orderBy('name')
+                ->get(),
+            'formAction' => route('integrations.linkedin.update'),
+            'backUrl' => route('integrations.index'),
+        ]);
+    }
+
+    public function linkedinUpdate(Request $request, LinkedInIntegrationSettingsService $settings): RedirectResponse
+    {
+        $company = auth()->user()->company;
+        if (! $company) {
+            return back()->with('error', 'No company linked to your account.');
+        }
+
+        $settings->updateFromRequest($company, $request);
+
+        return redirect()
+            ->route('integrations.linkedin')
+            ->with('success', 'LinkedIn integration settings saved.');
+    }
+
+    public function linkedinSync(LinkedInLeadSyncService $linkedInSync): RedirectResponse
+    {
+        $company = auth()->user()->company;
+        if (! $company) {
+            return back()->with('error', 'No company linked to your account.');
+        }
+
+        if (! $linkedInSync->companyCanSyncLinkedIn($company)) {
+            return back()->with('error', 'Connect LinkedIn and enable sync first (OAuth button).');
+        }
+
+        $stats = $linkedInSync->syncLeadFormResponses($company);
+
+        if ($stats['errors'] !== []) {
+            return redirect()
+                ->route('integrations.linkedin')
+                ->with('error', implode(' ', $stats['errors']));
+        }
+
+        $message = sprintf(
+            'Sync complete: %d new, %d updated, %d skipped.',
+            $stats['imported'],
+            $stats['updated'],
+            $stats['skipped']
+        );
+
+        $max = (int) config('linkedin.sync_max_leads_per_run', 500);
+        if (($stats['imported'] + $stats['updated'] + $stats['skipped']) >= $max) {
+            $message .= ' Limit of '.$max.' leads per run reached — run sync again for more.';
+        }
+
+        return redirect()->route('integrations.linkedin')->with('success', $message);
     }
 }
