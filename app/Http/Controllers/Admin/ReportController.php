@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Services\LeadScoreService;
 use App\Services\ReportService;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -43,6 +44,27 @@ class ReportController extends Controller
     {
         return view('reports.leads', [
             'stats' => $reports->leadReport(),
+        ]);
+    }
+
+    public function platforms(Request $request, LeadScoreService $scoring): View
+    {
+        $companyId = auth()->user()->company_id;
+        $from = $request->filled('from') ? Carbon::parse($request->from) : today()->subMonths(3);
+        $to = $request->filled('to') ? Carbon::parse($request->to) : today();
+
+        if ($from->gt($to)) {
+            [$from, $to] = [$to, $from];
+        }
+
+        $platforms = $scoring->platformQualityReport($companyId, $from, $to->endOfDay());
+        $wonStatuses = config('lead_scoring.won_statuses', []);
+
+        return view('reports.platforms', [
+            'platforms' => $platforms,
+            'from' => $from->format('Y-m-d'),
+            'to' => $to->format('Y-m-d'),
+            'wonStatuses' => $wonStatuses,
         ]);
     }
 

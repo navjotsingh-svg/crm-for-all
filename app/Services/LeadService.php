@@ -113,7 +113,10 @@ class LeadService
             ]);
         }
 
-        return $lead;
+        app(LeadActivityLogger::class)->logCreated($lead);
+        app(LeadScoreService::class)->refresh($lead);
+
+        return $lead->fresh();
     }
 
     public function update(Lead $lead, array $data): Lead
@@ -122,6 +125,9 @@ class LeadService
         if ($phone && $this->phoneExists($phone, $lead->company_id, $lead->meta_lead_id, $lead->id)) {
             throw new \InvalidArgumentException('A lead with this phone number already exists.');
         }
+
+        $fromUserId = $lead->user_id;
+        $fromStatus = $lead->status;
 
         $lead->update([
             'name' => $data['name'] ?? $lead->name,
@@ -147,6 +153,22 @@ class LeadService
             'utm_campaign' => $data['utm_campaign'] ?? $lead->utm_campaign,
             'user_id' => array_key_exists('user_id', $data) ? $data['user_id'] : $lead->user_id,
         ]);
+
+        $lead = $lead->fresh();
+
+        if (array_key_exists('user_id', $data)) {
+            app(LeadActivityLogger::class)->logAssignmentChange(
+                $lead,
+                $fromUserId,
+                $lead->user_id ? (int) $lead->user_id : null
+            );
+        }
+
+        if (array_key_exists('status', $data) && ($data['status'] ?? $fromStatus) !== $fromStatus) {
+            app(LeadActivityLogger::class)->logStatusChange($lead, $fromStatus, $lead->status);
+        }
+
+        app(LeadScoreService::class)->refresh($lead);
 
         return $lead->fresh();
     }

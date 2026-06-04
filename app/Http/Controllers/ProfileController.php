@@ -133,6 +133,8 @@ class ProfileController extends Controller
                 'interval' => LeadDistributionSettingsService::INTERVAL_MINUTES,
             ];
 
+            $dashboardSchedule = $reportService->dashboardSchedule($companyId);
+
             return view('admin.dashboard', compact(
                 'totalLeads',
                 'todayLeads',
@@ -148,7 +150,8 @@ class ProfileController extends Controller
                 'reportTotals',
                 'unassignedLeads',
                 'statusMax',
-                'leadDistribution'
+                'leadDistribution',
+                'dashboardSchedule'
             ));
         }
     }

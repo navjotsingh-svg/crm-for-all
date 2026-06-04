@@ -54,6 +54,10 @@ class LeadSourceIntegrationService
             return app(MetaIntegrationSettingsService::class)->metaSettings($company);
         }
 
+        if ($slug === 'google_ads') {
+            return app(GoogleAdsIntegrationSettingsService::class)->settings($company);
+        }
+
         return $company->settings['integrations'][$slug] ?? [];
     }
 
@@ -115,6 +119,12 @@ class LeadSourceIntegrationService
             $summary = app(MetaIntegrationSettingsService::class)->connectionSummary($company);
 
             return $summary['enabled'] && $summary['page_id'] && $summary['has_token'];
+        }
+
+        if ($slug === 'google_ads' && $company) {
+            $summary = app(GoogleAdsIntegrationSettingsService::class)->connectionSummary($company);
+
+            return $summary['enabled'] && $summary['customer_id'] && $summary['has_refresh_token'];
         }
 
         if (! ($settings['enabled'] ?? false)) {

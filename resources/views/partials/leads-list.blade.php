@@ -45,6 +45,7 @@
     $createRoute = $isAdmin ? route('all-leads.create') : route('leads.create');
     $showRoute = $isAdmin ? 'all-leads.show' : 'leads.show';
     $editRoute = $isAdmin ? 'all-leads.edit' : 'leads.edit';
+    $editFormRoute = $isAdmin ? 'all-leads.edit-form' : 'leads.edit-form';
     $statusUpdateRoute = $isAdmin ? 'all-leads.update-status' : 'leads.update-status';
     $statusOptions = $statusOptions ?? collect();
 
@@ -502,6 +503,7 @@
                         <th>Contact</th>
                         @if($canManageLeads)<th class="crm-hide-mobile">Project</th>@endif
                         <th>Status</th>
+                        <th class="crm-hide-mobile">Score</th>
                         @if($canManageLeads)<th class="crm-hide-mobile">Owner</th>@endif
                         <th class="crm-hide-mobile">Added</th>
                         <th class="text-right">Actions</th>
@@ -587,6 +589,10 @@
                                 'updateUrl' => route($statusUpdateRoute, $lead->id),
                             ])
                         </td>
+                        <td class="crm-hide-mobile">
+                            @php $sc = (int) ($lead->lead_score ?? 0); $st = app(\App\Services\LeadScoreService::class)->scoreTone($sc); @endphp
+                            <span class="crm-lead-score-pill tone-{{ $st }}" style="font-size:0.72rem;padding:0.2rem 0.5rem;">{{ $sc }}</span>
+                        </td>
                         @if($canManageLeads)
                         <td class="crm-hide-mobile">
                             @if($lead->user)
@@ -605,13 +611,14 @@
                         <td class="text-right">
                             <div class="crm-row-actions">
                                 <a href="{{ route($showRoute, $lead->id) }}" class="btn btn-sm btn-outline-info crm-btn-icon" title="View"><i class="fas fa-eye"></i></a>
-                                <a href="{{ route($editRoute, $lead->id) }}" class="btn btn-sm btn-outline-primary crm-btn-icon" title="Edit"><i class="fas fa-edit"></i></a>
+                                <button type="button" class="btn btn-sm btn-outline-primary crm-btn-icon js-lead-edit-drawer" title="Edit"
+                                    data-lead-id="{{ $lead->id }}" data-lead-name="{{ $lead->name }}"><i class="fas fa-edit"></i></button>
                             </div>
                         </td>
                     </tr>
                     @empty
                     <tr>
-                        <td colspan="{{ $canManageLeads ? 8 : 5 }}">
+                        <td colspan="{{ $canManageLeads ? 9 : 6 }}">
                             <div class="crm-empty-state">
                                 <i class="fas fa-search"></i>
                                 <p class="mb-2">No leads match your filters</p>
@@ -767,3 +774,5 @@ document.getElementById('selectAllLeads')?.addEventListener('change', function()
     });
 })();
 </script>
+
+@include('partials.lead-edit-drawer', ['isAdmin' => $isAdmin])

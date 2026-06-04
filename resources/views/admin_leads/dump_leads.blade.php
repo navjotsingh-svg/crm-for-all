@@ -102,7 +102,8 @@
                         <td>{{ $lead->created_at->format('M d, Y') }}</td>
                         <td class="text-right text-nowrap">
                             <a href="{{ route('all-leads.show', $lead->id) }}" class="btn btn-sm btn-outline-info crm-btn-icon"><i class="fas fa-eye"></i></a>
-                            <a href="{{ route('all-leads.edit', $lead->id) }}" class="btn btn-sm btn-outline-primary crm-btn-icon"><i class="fas fa-edit"></i></a>
+                            <button type="button" class="btn btn-sm btn-outline-primary crm-btn-icon js-lead-edit-drawer"
+                                data-lead-id="{{ $lead->id }}" data-lead-name="{{ $lead->name }}"><i class="fas fa-edit"></i></button>
                         </td>
                     </tr>
                     @empty
@@ -133,4 +134,6 @@ document.getElementById('selectAll')?.addEventListener('click', function() {
     document.querySelectorAll('input[name="lead_ids[]"]').forEach(cb => cb.checked = this.checked);
 });
 </script>
+
+@include('partials.lead-edit-drawer', ['isAdmin' => true])
 @stop

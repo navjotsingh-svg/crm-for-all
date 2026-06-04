@@ -101,7 +101,14 @@ class LeadDistributionService
                 continue;
             }
 
+            $fromUserId = $lead->user_id;
             $lead->update(['user_id' => $assigneeId]);
+            app(LeadActivityLogger::class)->logAssignmentChange(
+                $lead->fresh(),
+                $fromUserId ? (int) $fromUserId : null,
+                $assigneeId,
+                'auto_distribution'
+            );
             DumpLead::where('lead_id', $lead->id)->delete();
             $lastUserId = $assigneeId;
             $cursor++;

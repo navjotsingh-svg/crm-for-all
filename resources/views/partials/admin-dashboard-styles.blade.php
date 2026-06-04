@@ -425,4 +425,112 @@
         grid-template-columns: 1fr;
     }
 }
+
+/* Today / tomorrow schedule */
+.crm-dashboard-schedule .crm-schedule-body {
+    padding: 1rem 1.25rem 1.25rem;
+}
+.crm-schedule-day-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+}
+.crm-schedule-day-head h6 {
+    font-weight: 700;
+    color: #0f172a;
+}
+.crm-schedule-date {
+    font-size: 0.8rem;
+    color: var(--dash-muted, #64748b);
+    font-weight: 500;
+}
+.crm-schedule-divider {
+    height: 1px;
+    background: linear-gradient(90deg, transparent, #e2e8f0 15%, #e2e8f0 85%, transparent);
+    margin: 1.5rem 0;
+}
+.crm-schedule-day--tomorrow {
+    padding-top: 0.25rem;
+}
+.crm-schedule-block {
+    background: #f8fafc;
+    border: 1px solid #e8eef4;
+    border-radius: 12px;
+    padding: 0.85rem 1rem;
+    min-height: 8rem;
+}
+.crm-schedule-block-title {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.8rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: #475569;
+    margin-bottom: 0.65rem;
+}
+.crm-schedule-block-title .badge {
+    margin-left: auto;
+    font-size: 0.7rem;
+}
+.crm-schedule-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+.crm-schedule-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    padding: 0.5rem 0;
+    border-bottom: 1px solid #e8eef4;
+}
+.crm-schedule-item:last-child {
+    border-bottom: none;
+    padding-bottom: 0;
+}
+.crm-schedule-item.is-overdue {
+    background: rgba(239, 68, 68, 0.06);
+    margin: 0 -0.5rem;
+    padding-left: 0.5rem;
+    padding-right: 0.5rem;
+    border-radius: 8px;
+}
+.crm-schedule-time {
+    flex: 0 0 3.25rem;
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: #0f172a;
+    font-variant-numeric: tabular-nums;
+}
+.crm-schedule-main {
+    flex: 1;
+    min-width: 0;
+}
+.crm-schedule-name {
+    display: block;
+    font-weight: 600;
+    font-size: 0.9rem;
+    color: #0f172a;
+    text-decoration: none;
+}
+a.crm-schedule-name:hover {
+    color: #2563eb;
+}
+.crm-schedule-meta {
+    display: block;
+    font-size: 0.75rem;
+    color: #64748b;
+    margin-top: 0.1rem;
+}
+.crm-schedule-empty {
+    font-size: 0.82rem;
+    color: #94a3b8;
+    padding: 0.5rem 0;
+    list-style: none;
+}
 </style>

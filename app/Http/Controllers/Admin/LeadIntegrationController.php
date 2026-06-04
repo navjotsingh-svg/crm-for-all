@@ -4,6 +4,8 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Services\GoogleAdsIntegrationSettingsService;
+use App\Services\GoogleAdsLeadSyncService;
 use App\Services\LeadSourceIntegrationService;
 use App\Services\MetaIntegrationSettingsService;
 use App\Services\MetaLeadSyncService;
@@ -35,6 +37,10 @@ class LeadIntegrationController extends Controller
 
         if (($provider['type'] ?? '') === 'meta') {
             return redirect()->route('integrations.meta');
+        }
+
+        if (($provider['type'] ?? '') === 'google_ads') {
+            return redirect()->route('integrations.google');
         }
 
         $company = auth()->user()->company;
@@ -70,6 +76,10 @@ class LeadIntegrationController extends Controller
 
         if (($provider['type'] ?? '') === 'meta') {
             return redirect()->route('integrations.meta');
+        }
+
+        if (($provider['type'] ?? '') === 'google_ads') {
+            return redirect()->route('integrations.google');
         }
 
         $integrations->updateFromRequest($company, $integration, $request);
@@ -146,5 +156,74 @@ class LeadIntegrationController extends Controller
         }
 
         return redirect()->route('integrations.meta')->with('success', $message);
+    }
+
+    public function google(
+        GoogleAdsIntegrationSettingsService $settings,
+        GoogleAdsLeadSyncService $googleSync
+    ): View {
+        $company = auth()->user()->company;
+
+        return view('admin.integrations.google', [
+            'company' => $company,
+            'canSyncGoogle' => $company ? $googleSync->companyCanSyncGoogleAds($company) : false,
+            'googleAds' => $company ? $settings->settings($company) : [],
+            'connection' => $company ? $settings->connectionSummary($company) : [],
+            'staff' => User::where('company_id', $company?->id)
+                ->whereIn('role', ['staff', 'sales_manager'])
+                ->where('is_active', true)
+                ->orderBy('name')
+                ->get(),
+            'formAction' => route('integrations.google.update'),
+            'backUrl' => route('integrations.index'),
+        ]);
+    }
+
+    public function googleUpdate(Request $request, GoogleAdsIntegrationSettingsService $settings): RedirectResponse
+    {
+        $company = auth()->user()->company;
+        if (! $company) {
+            return back()->with('error', 'No company linked to your account.');
+        }
+
+        $settings->updateFromRequest($company, $request);
+
+        return redirect()
+            ->route('integrations.google')
+            ->with('success', 'Google Ads integration settings saved.');
+    }
+
+    public function googleSync(GoogleAdsLeadSyncService $googleSync): RedirectResponse
+    {
+        $company = auth()->user()->company;
+        if (! $company) {
+            return back()->with('error', 'No company linked to your account.');
+        }
+
+        if (! $googleSync->companyCanSyncGoogleAds($company)) {
+            return back()->with('error', 'Connect Google Ads and enable sync first (OAuth button).');
+        }
+
+        $stats = $googleSync->syncLeadSubmissions($company);
+
+        if ($stats['errors'] !== []) {
+            return redirect()
+                ->route('integrations.google')
+                ->with('error', implode(' ', $stats['errors']));
+        }
+
+        $message = sprintf(
+            'Sync complete: %d new, %d updated, %d skipped.',
+            $stats['imported'],
+            $stats['updated'],
+            $stats['skipped']
+        );
+
+        $max = (int) config('google_ads.sync_max_leads_per_run', 500);
+        if (($stats['imported'] + $stats['updated'] + $stats['skipped']) >= $max) {
+            $message .= ' Limit of '.$max.' leads per run reached — run sync again for more.';
+        }
+
+        return redirect()->route('integrations.google')->with('success', $message);
     }
 }

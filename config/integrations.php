@@ -26,9 +26,9 @@ return [
             'icon' => 'fab fa-google',
             'color' => '#EA4335',
             'lead_source' => 'Google Ads',
-            'type' => 'portal',
-            'status' => 'setup',
-            'description' => 'Capture leads from Google Ads lead forms. Store API credentials for future sync.',
+            'type' => 'google_ads',
+            'status' => 'live',
+            'description' => 'Connect Google Ads and sync Lead Form Extension submissions with one click.',
         ],
         'website' => [
             'name' => 'Website form',

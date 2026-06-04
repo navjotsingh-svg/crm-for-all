@@ -130,7 +130,8 @@
                         @endif
                         <td class="text-right text-nowrap">
                             <a href="{{ $isAdmin ? route('all-leads.show', $lead->id) : route('leads.show', $lead->id) }}" class="btn btn-sm btn-outline-info crm-btn-icon" title="View"><i class="fas fa-eye"></i></a>
-                            <a href="{{ $isAdmin ? route('all-leads.edit', $lead->id) : route('leads.edit', $lead->id) }}" class="btn btn-sm btn-outline-primary crm-btn-icon" title="Edit"><i class="fas fa-edit"></i></a>
+                            <button type="button" class="btn btn-sm btn-outline-primary crm-btn-icon js-lead-edit-drawer" title="Edit"
+                                data-lead-id="{{ $lead->id }}" data-lead-name="{{ $lead->name }}"><i class="fas fa-edit"></i></button>
                             @if(! $item->complete)
                             <a href="{{ $isAdmin ? route('admin-complete-follow-up', $item->id) : route('complete-follow-up', $item->id) }}" class="btn btn-sm btn-outline-success crm-btn-icon" title="Complete"><i class="fas fa-check"></i></a>
                             @endif
@@ -157,3 +158,5 @@
         @endif
     </div>
 </div>
+
+@include('partials.lead-edit-drawer', ['isAdmin' => $isAdmin])

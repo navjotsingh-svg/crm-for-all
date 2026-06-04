@@ -11,7 +11,7 @@ class Lead extends Model
 
     protected $fillable = [
         'name', 'email', 'phone', 'alternate_phone', 'business_name',
-        'status', 'stage', 'notes', 'project', 'budget', 'property_type',
+        'status', 'lead_score', 'lead_scored_at', 'stage', 'notes', 'project', 'budget', 'property_type',
         'source', 'utm_source', 'utm_medium', 'utm_campaign',
         'created_by', 'location', 'city', 'state', 'pincode',
         'user_id', 'company_id',
@@ -24,7 +24,13 @@ class Lead extends Model
         return [
             'meta_payload' => 'array',
             'last_synced_at' => 'datetime',
+            'lead_scored_at' => 'datetime',
         ];
+    }
+
+    public function activityLogs()
+    {
+        return $this->hasMany(LeadActivityLog::class)->orderByDesc('created_at');
     }
 
     public function user(){

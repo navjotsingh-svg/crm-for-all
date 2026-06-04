@@ -396,12 +396,16 @@ public function bulkAssign(Request $request)
         ->where('role', 'staff')
         ->firstOrFail();
 
-    Lead::whereIn('id', $request->lead_ids)
+    $leadIds = $request->lead_ids;
+    Lead::whereIn('id', $leadIds)
         ->where('company_id', auth()->user()->company_id)
         ->update(['user_id' => $assignee->id]);
     \DB::table('dump_leads')
-        ->whereIn('lead_id', $request->lead_ids)
-        ->delete();    
+        ->whereIn('lead_id', $leadIds)
+        ->delete();
+
+    app(\App\Services\LeadActivityLogger::class)->logBulkAssign($leadIds, $assignee->id);
+
     return back()->with('success', 'Leads assigned successfully!');
 }
 public function import(Request $request)
@@ -517,12 +521,26 @@ public function store(LeadRequest $request, LeadService $leadService)
 
 public function show($id)
 {
-    $lead = Lead::with(['followUps.user', 'user', 'calls.user', 'visits.user'])->findOrFail($id);
+    $lead = Lead::with(['followUps.user', 'user', 'calls.user', 'visits.user', 'activityLogs.user'])->findOrFail($id);
     $this->authorizeLead($lead);
     $isAdmin = auth()->user()->role === 'admin';
     $canManageLeads = $this->canManageLeads();
 
-    return view($isAdmin ? 'admin_leads.show' : 'leads.show', compact('lead', 'isAdmin', 'canManageLeads'));
+    $scoreService = app(\App\Services\LeadScoreService::class);
+    if (! $lead->lead_scored_at || $lead->lead_scored_at->lt($lead->updated_at)) {
+        $scoreService->refresh($lead);
+        $lead->refresh();
+    }
+
+    $timelineByDate = app(\App\Services\LeadTimelineService::class)->groupedByDate($lead);
+
+    return view($isAdmin ? 'admin_leads.show' : 'leads.show', compact(
+        'lead',
+        'isAdmin',
+        'canManageLeads',
+        'timelineByDate',
+        'scoreService'
+    ));
 }
 
 public function completeFollowUp($id){
@@ -544,24 +562,62 @@ public function edit($id)
     $this->authorizeLead($lead);
     $isAdmin = auth()->user()->role === 'admin';
 
-    return view(
-        $isAdmin ? 'admin_leads.edit' : 'leads.edit',
-        array_merge(['lead' => $lead], $this->leadFormData($this->canManageLeads()))
-    );
+    return redirect()->route(
+        $isAdmin ? 'all-leads.show' : 'leads.show',
+        $lead->id
+    )->with('open_lead_edit', $lead->id);
+}
+
+public function editForm($id)
+{
+    $lead = Lead::findOrFail($id);
+    $this->authorizeLead($lead);
+    $isAdmin = auth()->user()->role === 'admin';
+
+    return view('partials.lead-edit-drawer-form', array_merge(
+        [
+            'lead' => $lead,
+            'updateRoute' => $isAdmin
+                ? route('all-leads.update', $lead->id)
+                : route('leads.update', $lead->id),
+        ],
+        $this->leadFormData($this->canManageLeads())
+    ));
 }
 
 public function update(LeadRequest $request, $id, LeadService $leadService)
 {
     $lead = Lead::findOrFail($id);
     $this->authorizeLead($lead);
+    $isAdmin = auth()->user()->role === 'admin';
+    $fromDrawer = $request->header('X-Lead-Edit-Drawer') || $request->boolean('from_drawer');
 
     try {
         $leadService->update($lead, $request->validated());
     } catch (\InvalidArgumentException $e) {
+        if ($fromDrawer && $request->expectsJson()) {
+            return response()->json(['message' => $e->getMessage()], 422);
+        }
+
         return back()->with('error', $e->getMessage())->withInput();
     }
 
-    return redirect()->route(auth()->user()->role === 'admin' ? 'all-leads.index' : 'leads.index')
+    if ($fromDrawer) {
+        $showRoute = $isAdmin ? 'all-leads.show' : 'leads.show';
+        $message = 'Lead updated successfully.';
+
+        if ($request->expectsJson()) {
+            return response()->json([
+                'success' => true,
+                'message' => $message,
+                'redirect' => route($showRoute, $lead->id),
+            ]);
+        }
+
+        return redirect()->route($showRoute, $lead->id)->with('success', $message);
+    }
+
+    return redirect()->route($isAdmin ? 'all-leads.index' : 'leads.index')
         ->with('success', 'Lead updated successfully.');
 }
 
@@ -576,7 +632,10 @@ public function updateStatus(Request $request, $id): JsonResponse|RedirectRespon
         'status' => ['required', 'string', 'max:100', Rule::in($validStatuses)],
     ]);
 
+    $fromStatus = $lead->status;
     $lead->update(['status' => $request->status]);
+    app(\App\Services\LeadActivityLogger::class)->logStatusChange($lead, $fromStatus, $request->status);
+    app(\App\Services\LeadScoreService::class)->refresh($lead->fresh());
 
     if ($request->expectsJson() || $request->ajax()) {
         return response()->json([

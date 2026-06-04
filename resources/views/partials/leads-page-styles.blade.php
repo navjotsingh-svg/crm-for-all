@@ -1077,4 +1077,15 @@
 .crm-status-select.status-hold { background-color: #f3f4f6; color: #4b5563; border-color: #e5e7eb; }
 .crm-status-select.status-dead { background-color: #fee2e2; color: #991b1b; border-color: #fecaca; }
 .crm-status-select.status-default { background-color: #f1f5f9; color: #475569; border-color: #e2e8f0; }
+
+.crm-lead-score-pill {
+    display: inline-flex;
+    align-items: center;
+    font-weight: 700;
+    border-radius: 50px;
+}
+.crm-lead-score-pill.tone-hot { background: #fee2e2; color: #b91c1c; }
+.crm-lead-score-pill.tone-warm { background: #ffedd5; color: #c2410c; }
+.crm-lead-score-pill.tone-developing { background: #dbeafe; color: #1d4ed8; }
+.crm-lead-score-pill.tone-cold { background: #f1f5f9; color: #64748b; }
 </style>

@@ -307,6 +307,63 @@ class ReportService
         ];
     }
 
+    /**
+     * Pending follow-ups and site visits for the company dashboard (today + tomorrow).
+     */
+    public function dashboardSchedule(?int $companyId = null): array
+    {
+        $companyId = $companyId ?? $this->companyId();
+        $dumpIds = DB::table('dump_leads')->pluck('lead_id');
+        $today = today();
+        $tomorrow = today()->addDay();
+
+        $followUpBase = FollowUp::with(['lead.user', 'user'])
+            ->where('complete', false)
+            ->when($companyId, fn ($q) => $q->where('company_id', $companyId))
+            ->whereHas('lead', function ($q) use ($dumpIds) {
+                if ($dumpIds->isNotEmpty()) {
+                    $q->whereNotIn('id', $dumpIds);
+                }
+            });
+
+        $visitBase = SiteVisit::with(['lead.user', 'user'])
+            ->when($companyId, fn ($q) => $q->where('company_id', $companyId))
+            ->whereHas('lead', function ($q) use ($dumpIds) {
+                if ($dumpIds->isNotEmpty()) {
+                    $q->whereNotIn('id', $dumpIds);
+                }
+            });
+
+        return [
+            'dates' => [
+                'today' => $today,
+                'tomorrow' => $tomorrow,
+            ],
+            'today' => [
+                'follow_ups' => (clone $followUpBase)
+                    ->whereDate('follow_up_date', '<=', $today)
+                    ->orderBy('follow_up_date')
+                    ->get(),
+                'visits' => (clone $visitBase)
+                    ->whereDate('visit_date', $today)
+                    ->orderByRaw('visit_time IS NULL')
+                    ->orderBy('visit_time')
+                    ->get(),
+            ],
+            'tomorrow' => [
+                'follow_ups' => (clone $followUpBase)
+                    ->whereDate('follow_up_date', $tomorrow)
+                    ->orderBy('follow_up_date')
+                    ->get(),
+                'visits' => (clone $visitBase)
+                    ->whereDate('visit_date', $tomorrow)
+                    ->orderByRaw('visit_time IS NULL')
+                    ->orderBy('visit_time')
+                    ->get(),
+            ],
+        ];
+    }
+
     public function myActivity(User $user): array
     {
         $today = today();

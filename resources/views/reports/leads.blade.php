@@ -18,6 +18,7 @@
     <div class="crm-report-nav">
         <a href="{{ route('reports.index') }}" class="btn btn-outline-primary btn-sm">Overview</a>
         <a href="{{ route('reports.leads') }}" class="btn btn-primary btn-sm">Lead analytics</a>
+        <a href="{{ route('reports.platforms') }}" class="btn btn-outline-primary btn-sm">Platform quality</a>
         <a href="{{ route('reports.staff') }}" class="btn btn-outline-primary btn-sm">Staff report</a>
     </div>
 

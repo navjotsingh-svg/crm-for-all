@@ -19,9 +19,11 @@
 <div class="row">
     <div class="col-lg-7">
         <div class="crm-panel p-4 mb-3">
-            @include('partials.meta-sync-now', [
+            @include('partials.integration-sync-now', [
                 'syncAction' => route('organization.integrations.meta.sync', $company),
-                'canSyncMeta' => $canSyncMeta ?? false,
+                'canSync' => $canSyncMeta ?? false,
+                'providerLabel' => 'Meta',
+                'disabledHelp' => 'Enable Meta sync and save Page ID with an access token first.',
             ])
             @include('partials.meta-integration-form', [
                 'formAction' => route('organization.integrations.meta.update', $company),

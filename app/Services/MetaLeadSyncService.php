@@ -394,10 +394,15 @@ class MetaLeadSyncService
             return null;
         }
 
-        return Lead::withoutGlobalScopes()->create(array_merge($data, [
+        $lead = Lead::withoutGlobalScopes()->create(array_merge($data, [
             'sync_source' => 'meta',
             'last_synced_at' => now(),
         ]));
+
+        app(LeadActivityLogger::class)->logCreated($lead);
+        app(LeadScoreService::class)->refresh($lead);
+
+        return $lead->fresh();
     }
 
     private function parseFieldData(array $fieldData): array

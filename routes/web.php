@@ -93,9 +93,15 @@ Route::middleware(['auth', 'admin', 'tenant'])->group(function () {
     Route::get('/admin/integrations/meta', [LeadIntegrationController::class, 'meta'])->name('integrations.meta');
     Route::put('/admin/integrations/meta', [LeadIntegrationController::class, 'metaUpdate'])->name('integrations.meta.update');
     Route::post('/admin/integrations/meta/sync', [LeadIntegrationController::class, 'metaSync'])->name('integrations.meta.sync');
+    Route::get('/admin/integrations/google-ads/connect', [\App\Http\Controllers\Admin\GoogleAdsOAuthController::class, 'redirect'])->name('integrations.google.connect');
+    Route::get('/admin/integrations/google-ads/connect/callback', [\App\Http\Controllers\Admin\GoogleAdsOAuthController::class, 'callback'])->name('integrations.google.connect.callback');
+    Route::get('/admin/integrations/google-ads', [LeadIntegrationController::class, 'google'])->name('integrations.google');
+    Route::put('/admin/integrations/google-ads', [LeadIntegrationController::class, 'googleUpdate'])->name('integrations.google.update');
+    Route::post('/admin/integrations/google-ads/sync', [LeadIntegrationController::class, 'googleSync'])->name('integrations.google.sync');
     Route::get('/admin/integrations/{integration}', [LeadIntegrationController::class, 'show'])->name('integrations.show');
     Route::put('/admin/integrations/{integration}', [LeadIntegrationController::class, 'update'])->name('integrations.update');
     Route::get('all-follow-up', [LeadController::class, 'followUp'])->name('all-follow-up');
+    Route::get('all-leads/{lead}/edit-form', [LeadController::class, 'editForm'])->name('all-leads.edit-form');
     Route::resource('all-leads', LeadController::class);
     Route::resource('projects', ProjectController::class);
     Route::resource('status', StatusController::class);
@@ -116,6 +122,7 @@ Route::middleware(['auth', 'admin', 'tenant'])->group(function () {
     Route::put('/staff/{staff}', [AdminStaffController::class, 'update'])->name('staff.update');
     Route::get('/reports', [ReportController::class, 'index'])->name('reports.index');
     Route::get('/reports/leads', [ReportController::class, 'leads'])->name('reports.leads');
+    Route::get('/reports/platform-quality', [ReportController::class, 'platforms'])->name('reports.platforms');
     Route::get('/reports/staff', [ReportController::class, 'staff'])->name('reports.staff');
     Route::get('/reports/staff/{staff}', [ReportController::class, 'staffShow'])->name('reports.staff.show');
     Route::post('admin/all-leads/{id}/calls', [LeadActivityController::class, 'storeCall'])->name('all-leads.calls.store');
@@ -128,6 +135,7 @@ Route::middleware(['auth', 'admin', 'tenant'])->group(function () {
 /* Tenant CRM — agents */
 Route::middleware(['auth', 'staff', 'tenant'])->group(function () {
     Route::get('/staff/dashboard', [ProfileController::class, 'companyDashboard'])->name('company-dashboard');
+    Route::get('leads/{lead}/edit-form', [LeadController::class, 'editForm'])->name('leads.edit-form');
     Route::resource('leads', LeadController::class);
     Route::post('staff/leads/{id}/status', [LeadController::class, 'updateStatus'])->name('leads.update-status');
     Route::post('staff/leads/{id}/follow-up', [LeadController::class, 'storeFollowUp'])->name('leads.followup');

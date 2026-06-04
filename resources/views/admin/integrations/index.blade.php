@@ -32,9 +32,11 @@
             @foreach($providers as $provider)
             @php
                 $slug = $provider['slug'];
-                $configureUrl = $slug === 'meta'
-                    ? route('integrations.meta')
-                    : route('integrations.show', $slug);
+                $configureUrl = match ($slug) {
+                    'meta' => route('integrations.meta'),
+                    'google_ads' => route('integrations.google'),
+                    default => route('integrations.show', $slug),
+                };
                 $status = $provider['status'] ?? 'setup';
                 $badge = match(true) {
                     $provider['configured'] ?? false => ['Connected', 'success'],

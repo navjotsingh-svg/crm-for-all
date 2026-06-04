@@ -47,9 +47,11 @@
                     @endif
                 </div>
 
-                @include('partials.meta-sync-now', [
+                @include('partials.integration-sync-now', [
                     'syncAction' => route('integrations.meta.sync'),
-                    'canSyncMeta' => $canSyncMeta ?? false,
+                    'canSync' => $canSyncMeta ?? false,
+                    'providerLabel' => 'Meta',
+                    'disabledHelp' => 'Enable Meta sync above and connect your Page (OAuth or advanced setup) to use manual sync.',
                 ])
 
                 <div class="d-flex align-items-center justify-content-between mb-2">

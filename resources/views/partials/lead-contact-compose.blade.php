@@ -7,8 +7,8 @@
     $defaultEmailBody = "Hi {$lead->name},\n\n";
 @endphp
 
-<div class="crm-panel crm-contact-compose p-4 mb-3" id="leadContactCompose">
-    <h5 class="font-weight-bold mb-3">
+<div class="crm-contact-compose p-4" id="leadContactCompose">
+    <h5 class="crm-lead-section-title mb-3">
         <i class="fas fa-paper-plane text-primary mr-2"></i>Message lead
     </h5>
 
@@ -41,7 +41,7 @@
             </div>
             <div class="form-group mb-2">
                 <label class="small font-weight-bold text-muted text-uppercase">Message</label>
-                <textarea id="waMessage" class="form-control crm-compose-textarea" rows="4" placeholder="Type your message…">{{ $defaultWaGreeting }}</textarea>
+                <textarea id="waMessage" class="form-control crm-compose-textarea" rows="3" placeholder="Type your message…">{{ $defaultWaGreeting }}</textarea>
             </div>
             <div class="crm-compose-templates mb-3">
                 <span class="small text-muted mr-2">Quick:</span>
@@ -74,7 +74,7 @@
             </div>
             <div class="form-group mb-3">
                 <label class="small font-weight-bold text-muted text-uppercase">Message</label>
-                <textarea id="emailBody" class="form-control crm-compose-textarea" rows="5" placeholder="Type your email…">{{ $defaultEmailBody }}</textarea>
+                <textarea id="emailBody" class="form-control crm-compose-textarea" rows="3" placeholder="Type your email…">{{ $defaultEmailBody }}</textarea>
             </div>
             <button type="button" id="btnOpenEmail" class="btn btn-email-compose">
                 <i class="far fa-envelope mr-1"></i> Open in email app
@@ -113,7 +113,10 @@
     border-color: #e2e8f0;
     font-size: 0.9rem;
     resize: vertical;
-    min-height: 100px;
+    min-height: 72px;
+}
+.crm-contact-compose-half h5 {
+    font-size: 1rem;
 }
 .crm-compose-textarea:focus {
     border-color: #3b82f6;
