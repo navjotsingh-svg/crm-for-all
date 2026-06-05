@@ -2,22 +2,24 @@
 @section('title', 'My Dashboard')
 
 @section('content')
-<div class="crm-dash">
+<div class="crm-dash crm-staff-dash">
 
     <div class="crm-dash-hero" style="background: linear-gradient(135deg, #0f766e 0%, #14b8a6 50%, #2dd4bf 100%); box-shadow: 0 20px 60px rgba(15, 118, 110, 0.35);">
-        <div class="hero-inner d-flex flex-wrap justify-content-between align-items-center gap-3">
-            <div>
+        <div class="hero-inner d-flex flex-wrap justify-content-between align-items-start gap-4">
+            <div class="crm-hero-main">
                 <h2>Welcome back, {{ auth()->user()->name }} 🎯</h2>
-                <p>Track your leads, today's tasks, and close more deals.</p>
+                <p class="mb-0">Track your leads, today's tasks, and close more deals.</p>
                 <div class="mt-3 d-flex flex-wrap gap-2">
                     <a href="{{ route('leads.create') }}" class="crm-quick-btn"><i class="fas fa-plus"></i> Add lead</a>
                     <a href="{{ route('my-activity') }}" class="crm-quick-btn"><i class="fas fa-bolt"></i> My activity</a>
                     <a href="{{ route('follow-up') }}" class="crm-quick-btn"><i class="fas fa-calendar"></i> Follow-ups</a>
                 </div>
             </div>
-            <div class="crm-dash-date text-end">
-                <i class="fas fa-calendar-alt me-1"></i> {{ now()->format('l, d M Y') }}
-            </div>
+            @include('partials.dashboard-hero-calendar', [
+                'dashboardCalendar' => $dashboardCalendar ?? [],
+                'calendarLeadRoute' => 'leads.show',
+                'calendarScheduleAnchor' => '#dashboard-schedule',
+            ])
         </div>
     </div>
 
@@ -83,6 +85,18 @@
     </div>
     @endisset
 
+    <div class="row g-3 mb-4" id="dashboard-schedule">
+        <div class="col-12">
+            @include('partials.dashboard-schedule', [
+                'dashboardSchedule' => $dashboardSchedule ?? [],
+                'scheduleLeadRoute' => 'leads.show',
+                'scheduleFollowUpRoute' => 'follow-up',
+                'scheduleLeadsRoute' => 'leads.index',
+                'scheduleShowOwner' => false,
+            ])
+        </div>
+    </div>
+
     <div class="crm-panel mb-4">
         <div class="crm-panel-header">
             <h5><i class="fas fa-building text-primary me-2"></i>My projects</h5>
@@ -138,4 +152,5 @@
 
 @section('css')
 @include('partials.dashboard-styles')
+@include('partials.admin-dashboard-styles')
 @stop

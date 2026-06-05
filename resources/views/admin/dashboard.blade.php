@@ -22,9 +22,8 @@
 <div class="crm-dash crm-admin-dash">
 
     <div class="crm-dash-hero">
-        <div class="hero-inner d-flex flex-wrap justify-content-between align-items-start gap-3">
-            <div>
-                <span class="crm-hero-badge"><i class="fas fa-chart-line mr-1"></i> Agency overview</span>
+        <div class="hero-inner d-flex flex-wrap justify-content-between align-items-center gap-4">
+            <div class="crm-hero-main">
                 <h2>Good {{ now()->hour < 12 ? 'morning' : (now()->hour < 17 ? 'afternoon' : 'evening') }}, {{ auth()->user()->name }}</h2>
                 <p class="mb-0">Pipeline health, team activity, and lead status — all in one place.</p>
                 <div class="crm-hero-kpis mt-3">
@@ -42,11 +41,7 @@
                     <a href="{{ route('staff.index') }}" class="crm-quick-btn"><i class="fas fa-user-friends"></i> Staff ({{ $staffCount }})</a>
                 </div>
             </div>
-            <div class="crm-dash-date text-end">
-                <i class="fas fa-calendar-alt me-1"></i>
-                {{ now()->format('l') }}<br>
-                <strong>{{ now()->format('d M Y') }}</strong>
-            </div>
+            @include('partials.dashboard-hero-calendar', ['dashboardCalendar' => $dashboardCalendar ?? []])
         </div>
     </div>
 
@@ -142,12 +137,15 @@
     </div>
 
     <div class="row g-3 mb-4">
-        <div class="col-12">
+        <div class="col-lg-6 mb-3 mb-lg-0">
             @include('partials.lead-distribution-widget', ['leadDistribution' => $leadDistribution ?? []])
+        </div>
+        <div class="col-lg-6">
+            @include('partials.best-calling-hours-widget', ['bestCallingHours' => $bestCallingHours ?? []])
         </div>
     </div>
 
-    <div class="row g-3 mb-4">
+    <div class="row g-3 mb-4" id="dashboard-schedule">
         <div class="col-12">
             @include('partials.dashboard-schedule', ['dashboardSchedule' => $dashboardSchedule ?? []])
         </div>
@@ -217,41 +215,41 @@
                 </div>
                 <div class="p-3">
                     <div class="crm-report-metrics">
-                        <div class="crm-report-metric">
+                        <a href="{{ route('reports.activity-today', ['type' => 'calls']) }}" class="crm-report-metric crm-report-metric--link" title="View today's calls">
                             <i class="fas fa-phone"></i>
                             <div>
                                 <span class="val">{{ $reportTotals['calls_today'] ?? 0 }}</span>
                                 <span class="lbl">Calls today</span>
                             </div>
-                        </div>
-                        <div class="crm-report-metric">
+                        </a>
+                        <a href="{{ route('reports.activity-today', ['type' => 'follow_ups']) }}" class="crm-report-metric crm-report-metric--link" title="View today's follow-ups">
                             <i class="fas fa-calendar-day"></i>
                             <div>
                                 <span class="val">{{ $reportTotals['follow_ups_today'] ?? 0 }}</span>
                                 <span class="lbl">F/U today</span>
                             </div>
-                        </div>
-                        <div class="crm-report-metric">
+                        </a>
+                        <a href="{{ route('reports.activity-today', ['type' => 'whatsapp']) }}" class="crm-report-metric crm-report-metric--link" title="View today's WhatsApp">
                             <i class="fab fa-whatsapp"></i>
                             <div>
                                 <span class="val">{{ $reportTotals['whatsapp_today'] ?? 0 }}</span>
                                 <span class="lbl">WhatsApp today</span>
                             </div>
-                        </div>
-                        <div class="crm-report-metric">
+                        </a>
+                        <a href="{{ route('reports.activity-today', ['type' => 'visits']) }}" class="crm-report-metric crm-report-metric--link" title="View today's site visits">
                             <i class="fas fa-map-marker-alt"></i>
                             <div>
                                 <span class="val">{{ $reportTotals['visits_today'] ?? 0 }}</span>
                                 <span class="lbl">Visits today</span>
                             </div>
-                        </div>
-                        <div class="crm-report-metric {{ ($reportTotals['follow_ups_overdue'] ?? 0) > 0 ? 'is-alert' : '' }}">
+                        </a>
+                        <a href="{{ route('reports.activity-today', ['type' => 'overdue']) }}" class="crm-report-metric crm-report-metric--link {{ ($reportTotals['follow_ups_overdue'] ?? 0) > 0 ? 'is-alert' : '' }}" title="View overdue follow-ups">
                             <i class="fas fa-exclamation-circle"></i>
                             <div>
                                 <span class="val">{{ $reportTotals['follow_ups_overdue'] ?? 0 }}</span>
                                 <span class="lbl">Overdue F/U</span>
                             </div>
-                        </div>
+                        </a>
                     </div>
 
                     <h6 class="crm-report-table-title"><i class="fas fa-user-tie mr-1"></i> Staff performance</h6>

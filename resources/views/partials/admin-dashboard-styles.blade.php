@@ -214,6 +214,25 @@
     border: 1px solid #f1f5f9;
 }
 
+a.crm-report-metric--link {
+    color: inherit;
+    text-decoration: none;
+    transition: background 0.15s, border-color 0.15s, transform 0.15s, box-shadow 0.15s;
+}
+
+a.crm-report-metric--link:hover {
+    background: #eff6ff;
+    border-color: #bfdbfe;
+    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.08);
+    transform: translateY(-1px);
+}
+
+a.crm-report-metric--link.is-alert:hover {
+    background: #fef2f2;
+    border-color: #fca5a5;
+    box-shadow: 0 4px 12px rgba(220, 38, 38, 0.08);
+}
+
 .crm-report-metric i {
     width: 36px;
     height: 36px;
@@ -394,9 +413,335 @@
     border-radius: 8px;
 }
 
+.crm-hero-main {
+    flex: 1 1 300px;
+    min-width: 0;
+    max-width: 100%;
+    padding-right: 0.5rem;
+    overflow: visible;
+}
+
+/* Hero mini calendar (Google Calendar style) */
+.crm-hero-calendar {
+    flex: 0 1 340px;
+    width: 100%;
+    max-width: 380px;
+    min-width: 280px;
+    background: #fff;
+    border-radius: 14px;
+    box-shadow: 0 12px 40px rgba(15, 23, 42, 0.18);
+    color: #1e293b;
+    overflow: hidden;
+    margin-left: auto;
+}
+
+.crm-hero-cal-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.75rem 1rem 0.5rem;
+    border-bottom: 1px solid #f1f5f9;
+}
+
+.crm-hero-cal-title {
+    font-weight: 700;
+    font-size: 0.9rem;
+    color: #0f172a;
+}
+
+.crm-hero-cal-link {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: #2563eb;
+    text-decoration: none !important;
+}
+
+.crm-hero-cal-link:hover {
+    text-decoration: underline !important;
+}
+
+.crm-hero-cal-week-wrap {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.35rem 0.65rem 0.5rem;
+    border-bottom: 1px solid #f1f5f9;
+}
+
+.crm-hero-cal-arrow {
+    flex: 0 0 1.75rem;
+    width: 1.75rem;
+    height: 1.75rem;
+    border: none;
+    border-radius: 50%;
+    background: #f1f5f9;
+    color: #475569;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-size: 0.7rem;
+    transition: background 0.15s, color 0.15s;
+}
+
+.crm-hero-cal-arrow:hover:not(:disabled) {
+    background: #dbeafe;
+    color: #2563eb;
+}
+
+.crm-hero-cal-arrow:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+}
+
+.crm-hero-cal-week {
+    flex: 1;
+    display: flex;
+    gap: 0.25rem;
+    overflow-x: auto;
+    overflow-y: visible;
+    scroll-behavior: auto;
+    overflow-anchor: none;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+    min-width: 0;
+    padding: 0.15rem 0.25rem;
+}
+
+.crm-hero-cal-week::-webkit-scrollbar {
+    display: none;
+}
+
+.crm-hero-cal-date-nav {
+    display: flex;
+    align-items: center;
+    padding: 0.45rem 0.85rem;
+    background: #f8fafc;
+    border-bottom: 1px solid #f1f5f9;
+}
+
+.crm-hero-cal-date-lines {
+    display: flex;
+    flex-direction: column;
+    gap: 0.05rem;
+    min-width: 0;
+}
+
+.crm-hero-cal-selected {
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: #0f172a;
+    line-height: 1.2;
+}
+
+.crm-hero-cal-selected-sub {
+    font-size: 0.68rem;
+    font-weight: 600;
+    color: #64748b;
+    line-height: 1.2;
+}
+
+.crm-hero-cal-day {
+    flex: 0 0 2.5rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.15rem;
+    padding: 0.35rem 0.1rem;
+    border: none;
+    background: transparent;
+    border-radius: 10px;
+    cursor: pointer;
+    position: relative;
+    transition: background 0.15s;
+}
+
+.crm-hero-cal-day:hover {
+    background: #f1f5f9;
+}
+
+.crm-hero-cal-day.is-active {
+    background: #eff6ff;
+}
+
+/* Selected day = solid blue circle */
+.crm-hero-cal-day.is-active .num {
+    background: #2563eb;
+    color: #fff;
+    box-shadow: none;
+}
+
+/* Today when not selected = blue ring only */
+.crm-hero-cal-day.is-today:not(.is-active) .num {
+    background: #fff;
+    color: #2563eb;
+    box-shadow: inset 0 0 0 2px #2563eb;
+}
+
+.crm-hero-cal-day .dow {
+    font-size: 0.62rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: #64748b;
+    letter-spacing: 0.04em;
+}
+
+.crm-hero-cal-day .num {
+    width: 1.85rem;
+    height: 1.85rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: #334155;
+    border-radius: 50%;
+}
+
+.crm-hero-cal-day .has-events {
+    position: absolute;
+    bottom: 2px;
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: #2563eb;
+}
+
+.crm-hero-cal-agenda {
+    max-height: 220px;
+    overflow-y: auto;
+    padding: 0.5rem 0.65rem 0.75rem;
+}
+
+.crm-hero-cal-panel {
+    display: none;
+}
+
+.crm-hero-cal-panel.is-visible {
+    display: block;
+}
+
+.crm-hero-cal-event {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.6rem;
+    padding: 0.55rem 0.6rem;
+    margin-bottom: 0.4rem;
+    border-radius: 10px;
+    border-left: 3px solid transparent;
+    text-decoration: none !important;
+    color: inherit;
+    background: #f8fafc;
+    transition: background 0.15s, transform 0.15s;
+}
+
+.crm-hero-cal-event:hover {
+    background: #f1f5f9;
+    transform: translateX(2px);
+}
+
+.crm-hero-cal-event.tone-follow_up {
+    border-left-color: #f59e0b;
+}
+
+.crm-hero-cal-event.tone-visit {
+    border-left-color: #0d9488;
+}
+
+.crm-hero-cal-event.is-overdue {
+    background: #fef2f2;
+    border-left-color: #dc2626;
+}
+
+.crm-hero-cal-event .ev-time {
+    flex: 0 0 3.25rem;
+    font-size: 0.68rem;
+    font-weight: 700;
+    color: #64748b;
+    line-height: 1.3;
+    padding-top: 0.1rem;
+}
+
+.crm-hero-cal-event.is-overdue .ev-time {
+    color: #dc2626;
+}
+
+.crm-hero-cal-event .ev-body {
+    flex: 1;
+    min-width: 0;
+}
+
+.crm-hero-cal-event .ev-title {
+    display: block;
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: #0f172a;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.crm-hero-cal-event .ev-meta {
+    display: block;
+    font-size: 0.7rem;
+    color: #64748b;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.crm-hero-cal-event .ev-icon {
+    flex-shrink: 0;
+    width: 1.5rem;
+    height: 1.5rem;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.65rem;
+}
+
+.crm-hero-cal-event.tone-follow_up .ev-icon {
+    background: #fef3c7;
+    color: #b45309;
+}
+
+.crm-hero-cal-event.tone-visit .ev-icon {
+    background: #ccfbf1;
+    color: #0f766e;
+}
+
+.crm-hero-cal-empty {
+    text-align: center;
+    padding: 1.5rem 0.5rem;
+    color: #94a3b8;
+    font-size: 0.82rem;
+}
+
+.crm-hero-cal-empty i {
+    display: block;
+    font-size: 1.5rem;
+    margin-bottom: 0.35rem;
+    opacity: 0.7;
+}
+
+@media (max-width: 991px) {
+    .crm-hero-calendar {
+        max-width: none;
+        min-width: 0;
+        flex: 1 1 100%;
+        margin-left: 0;
+    }
+
+    .crm-hero-main {
+        padding-right: 0;
+        flex: 1 1 100%;
+    }
+}
+
 .crm-admin-dash .crm-hero-actions {
-    margin-left: -0.3rem;
-    margin-right: -0.3rem;
+    margin-left: 0;
+    margin-right: 0;
     margin-top: 1rem !important;
 }
 .crm-admin-dash .crm-hero-actions .crm-quick-btn {
@@ -532,5 +877,131 @@ a.crm-schedule-name:hover {
     color: #94a3b8;
     padding: 0.5rem 0;
     list-style: none;
+}
+
+/* Lead distribution — compact half-width */
+.crm-dist-stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+}
+
+.crm-dist-stat {
+    min-width: 0;
+}
+
+/* Best calling hours widget */
+.crm-call-hours-best {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.crm-call-hours-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.35rem 0.65rem;
+    background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%);
+    border: 1px solid #a7f3d0;
+    border-radius: 50px;
+    font-size: 0.75rem;
+}
+
+.crm-call-hours-chip .chip-time {
+    font-weight: 700;
+    color: #065f46;
+}
+
+.crm-call-hours-chip .chip-rate {
+    font-weight: 800;
+    color: #047857;
+}
+
+.crm-call-hours-chip .chip-visits {
+    color: #64748b;
+    font-size: 0.68rem;
+}
+
+.crm-call-hours-chart {
+    display: flex;
+    align-items: flex-end;
+    gap: 0.2rem;
+    height: 7.5rem;
+    padding-top: 0.25rem;
+}
+
+.crm-call-hours-bar-wrap {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    height: 100%;
+    cursor: default;
+}
+
+.crm-call-hours-bar {
+    width: 100%;
+    max-width: 1.75rem;
+    margin-top: auto;
+    border-radius: 6px 6px 2px 2px;
+    background: #e2e8f0;
+    position: relative;
+    transition: opacity 0.15s;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    min-height: 4px;
+}
+
+.crm-call-hours-bar.level-high {
+    background: linear-gradient(180deg, #34d399 0%, #059669 100%);
+}
+
+.crm-call-hours-bar.level-mid {
+    background: linear-gradient(180deg, #fcd34d 0%, #d97706 100%);
+}
+
+.crm-call-hours-bar.level-low {
+    background: linear-gradient(180deg, #fca5a5 0%, #ef4444 100%);
+}
+
+.crm-call-hours-bar.level-low-data {
+    background: #f1f5f9;
+}
+
+.crm-call-hours-bar .bar-pct {
+    font-size: 0.5rem;
+    font-weight: 800;
+    color: #fff;
+    padding-top: 2px;
+    line-height: 1;
+    text-shadow: 0 1px 1px rgba(0, 0, 0, 0.2);
+}
+
+.crm-call-hours-label {
+    font-size: 0.55rem;
+    font-weight: 600;
+    color: #94a3b8;
+    margin-top: 0.3rem;
+    white-space: nowrap;
+    text-transform: lowercase;
+}
+
+.crm-call-hours-legend {
+    font-size: 0.65rem;
+    color: #94a3b8;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 0.75rem;
+}
+
+.crm-call-hours-empty {
+    min-height: 6rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
 }
 </style>

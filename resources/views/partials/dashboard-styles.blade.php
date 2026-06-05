@@ -87,7 +87,7 @@
     color: #fff;
     margin-bottom: 1.75rem;
     position: relative;
-    overflow: hidden;
+    overflow: visible;
     box-shadow: 0 20px 60px rgba(30, 58, 95, 0.35);
 }
 
@@ -113,7 +113,23 @@
     border-radius: 50%;
 }
 
-.crm-dash-hero .hero-inner { position: relative; z-index: 1; }
+.crm-dash-hero .hero-inner {
+    position: relative;
+    z-index: 1;
+    overflow: visible;
+    width: 100%;
+}
+
+.crm-admin-dash .crm-dash-hero .hero-inner,
+.crm-staff-dash .crm-dash-hero .hero-inner {
+    align-items: flex-start;
+    gap: 1.5rem;
+}
+
+.crm-staff-dash .crm-hero-main {
+    flex: 1;
+    min-width: min(100%, 280px);
+}
 
 .crm-dash-hero h2 {
     font-weight: 700;

@@ -1,4 +1,8 @@
 @php
+    $scheduleLeadRoute = $scheduleLeadRoute ?? 'all-leads.show';
+    $scheduleFollowUpRoute = $scheduleFollowUpRoute ?? 'all-follow-up';
+    $scheduleLeadsRoute = $scheduleLeadsRoute ?? 'all-leads.index';
+    $scheduleShowOwner = $scheduleShowOwner ?? true;
     $schedule = $dashboardSchedule ?? [];
     $today = $schedule['today'] ?? ['follow_ups' => collect(), 'visits' => collect()];
     $tomorrow = $schedule['tomorrow'] ?? ['follow_ups' => collect(), 'visits' => collect()];
@@ -28,8 +32,8 @@
             <p class="crm-panel-sub mb-0">Scheduled for today and tomorrow</p>
         </div>
         <div class="d-flex flex-wrap gap-2">
-            <a href="{{ route('all-follow-up') }}" class="btn btn-sm btn-outline-warning rounded-pill">All follow-ups</a>
-            <a href="{{ route('all-leads.index') }}" class="btn btn-sm btn-outline-primary rounded-pill">All leads</a>
+            <a href="{{ route($scheduleFollowUpRoute) }}" class="btn btn-sm btn-outline-warning rounded-pill">All follow-ups</a>
+            <a href="{{ route($scheduleLeadsRoute) }}" class="btn btn-sm btn-outline-primary rounded-pill">All leads</a>
         </div>
     </div>
 
@@ -63,11 +67,11 @@
                                 </span>
                                 <span class="crm-schedule-main">
                                     @if($lead)
-                                    <a href="{{ route('all-leads.show', $lead->id) }}" class="crm-schedule-name">{{ $lead->name ?? 'Lead' }}</a>
+                                    <a href="{{ route($scheduleLeadRoute, $lead->id) }}" class="crm-schedule-name">{{ $lead->name ?? 'Lead' }}</a>
                                     @else
                                     <span class="crm-schedule-name">Lead #{{ $fu->lead_id }}</span>
                                     @endif
-                                    <span class="crm-schedule-meta">{{ $ownerName($fu) }}</span>
+                                    <span class="crm-schedule-meta">{{ $scheduleShowOwner ? $ownerName($fu) : ($fu->remark ?: '—') }}</span>
                                 </span>
                             </li>
                             @empty
@@ -89,12 +93,16 @@
                                 <span class="crm-schedule-time">{{ $visitTimeLabel($visit) }}</span>
                                 <span class="crm-schedule-main">
                                     @if($lead)
-                                    <a href="{{ route('all-leads.show', $lead->id) }}" class="crm-schedule-name">{{ $lead->name ?? 'Lead' }}</a>
+                                    <a href="{{ route($scheduleLeadRoute, $lead->id) }}" class="crm-schedule-name">{{ $lead->name ?? 'Lead' }}</a>
                                     @else
                                     <span class="crm-schedule-name">Lead #{{ $visit->lead_id }}</span>
                                     @endif
                                     <span class="crm-schedule-meta">
+                                        @if($scheduleShowOwner)
                                         {{ $ownerName($visit) }}
+                                        @elseif($visit->location)
+                                        {{ $visit->location }}
+                                        @endif
                                         @if($visit->status && $visit->status !== 'scheduled')
                                         · <span class="text-muted">{{ ucfirst($visit->status) }}</span>
                                         @endif
@@ -132,11 +140,11 @@
                                 <span class="crm-schedule-time">{{ $fu->follow_up_date->format('M j') }}</span>
                                 <span class="crm-schedule-main">
                                     @if($lead)
-                                    <a href="{{ route('all-leads.show', $lead->id) }}" class="crm-schedule-name">{{ $lead->name ?? 'Lead' }}</a>
+                                    <a href="{{ route($scheduleLeadRoute, $lead->id) }}" class="crm-schedule-name">{{ $lead->name ?? 'Lead' }}</a>
                                     @else
                                     <span class="crm-schedule-name">Lead #{{ $fu->lead_id }}</span>
                                     @endif
-                                    <span class="crm-schedule-meta">{{ $ownerName($fu) }}</span>
+                                    <span class="crm-schedule-meta">{{ $scheduleShowOwner ? $ownerName($fu) : ($fu->remark ?: '—') }}</span>
                                 </span>
                             </li>
                             @empty
@@ -158,12 +166,16 @@
                                 <span class="crm-schedule-time">{{ $visitTimeLabel($visit) }}</span>
                                 <span class="crm-schedule-main">
                                     @if($lead)
-                                    <a href="{{ route('all-leads.show', $lead->id) }}" class="crm-schedule-name">{{ $lead->name ?? 'Lead' }}</a>
+                                    <a href="{{ route($scheduleLeadRoute, $lead->id) }}" class="crm-schedule-name">{{ $lead->name ?? 'Lead' }}</a>
                                     @else
                                     <span class="crm-schedule-name">Lead #{{ $visit->lead_id }}</span>
                                     @endif
                                     <span class="crm-schedule-meta">
+                                        @if($scheduleShowOwner)
                                         {{ $ownerName($visit) }}
+                                        @elseif($visit->location)
+                                        {{ $visit->location }}
+                                        @endif
                                         @if($visit->status && $visit->status !== 'scheduled')
                                         · <span class="text-muted">{{ ucfirst($visit->status) }}</span>
                                         @endif

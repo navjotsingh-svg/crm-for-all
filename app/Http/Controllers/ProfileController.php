@@ -65,7 +65,12 @@ class ProfileController extends Controller
                     $sub->select('lead_id')->from('dump_leads');
                 });
             }])->get();
-            $activity = app(ReportService::class)->myActivity(auth()->user());
+            $reportService = app(ReportService::class);
+            $activity = $reportService->myActivity(auth()->user());
+            $companyId = auth()->user()->company_id;
+            $staffUserId = auth()->id();
+            $dashboardSchedule = $reportService->dashboardSchedule($companyId, $staffUserId);
+            $dashboardCalendar = $reportService->dashboardCalendarWeek($companyId, 14, $staffUserId);
 
             return view('staff.dashboard', compact(
                 'totalLeads',
@@ -73,7 +78,9 @@ class ProfileController extends Controller
                 'todayFollowUps',
                 'projects',
                 'status',
-                'activity'
+                'activity',
+                'dashboardSchedule',
+                'dashboardCalendar'
             ));
         } else {
             //$todayFollowUps = FollowUp::whereDate('follow_up_date', today())->count();
@@ -104,19 +111,20 @@ class ProfileController extends Controller
             $leadStats = $reportService->leadReport($companyId);
             $staffStats = $reportService->staffPerformance($companyId, today()->startOfWeek(), today());
             $todayMetrics = $reportService->companyTodayMetrics($companyId);
+            $activityCounts = $reportService->companyActivityCounts($companyId);
             $teamToday = [
-                'calls' => $todayMetrics['calls'],
-                'whatsapp' => $todayMetrics['whatsapp'],
-                'follow_ups' => $staffStats->sum('follow_ups_today'),
-                'visits' => $todayMetrics['visits'],
+                'calls' => $activityCounts['calls'],
+                'whatsapp' => $activityCounts['whatsapp'],
+                'follow_ups' => $activityCounts['follow_ups'],
+                'visits' => $activityCounts['visits'],
             ];
             $reportTotals = [
-                'calls_today' => $todayMetrics['calls'],
-                'whatsapp_today' => $todayMetrics['whatsapp'],
-                'follow_ups_today' => $staffStats->sum('follow_ups_today'),
+                'calls_today' => $activityCounts['calls'],
+                'whatsapp_today' => $activityCounts['whatsapp'],
+                'follow_ups_today' => $activityCounts['follow_ups'],
                 'follow_ups_tomorrow' => $staffStats->sum('follow_ups_tomorrow'),
-                'follow_ups_overdue' => $staffStats->sum('follow_ups_overdue'),
-                'visits_today' => $todayMetrics['visits'],
+                'follow_ups_overdue' => $activityCounts['overdue'],
+                'visits_today' => $activityCounts['visits'],
                 'visits_tomorrow' => $staffStats->sum('visits_tomorrow'),
             ];
             $unassignedLeads = Lead::whereNotIn('id', $dumpIds)->whereNull('user_id')->count();
@@ -134,6 +142,8 @@ class ProfileController extends Controller
             ];
 
             $dashboardSchedule = $reportService->dashboardSchedule($companyId);
+            $dashboardCalendar = $reportService->dashboardCalendarWeek($companyId);
+            $bestCallingHours = $reportService->bestCallingHours($companyId);
 
             return view('admin.dashboard', compact(
                 'totalLeads',
@@ -151,7 +161,9 @@ class ProfileController extends Controller
                 'unassignedLeads',
                 'statusMax',
                 'leadDistribution',
-                'dashboardSchedule'
+                'dashboardSchedule',
+                'dashboardCalendar',
+                'bestCallingHours'
             ));
         }
     }

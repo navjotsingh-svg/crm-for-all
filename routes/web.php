@@ -130,6 +130,7 @@ Route::middleware(['auth', 'admin', 'tenant'])->group(function () {
     Route::get('/reports/platform-quality', [ReportController::class, 'platforms'])->name('reports.platforms');
     Route::get('/reports/staff', [ReportController::class, 'staff'])->name('reports.staff');
     Route::get('/reports/staff/{staff}', [ReportController::class, 'staffShow'])->name('reports.staff.show');
+    Route::get('/reports/activity-today', [ReportController::class, 'activityToday'])->name('reports.activity-today');
     Route::post('admin/all-leads/{id}/calls', [LeadActivityController::class, 'storeCall'])->name('all-leads.calls.store');
     Route::post('admin/all-leads/{id}/whatsapp', [LeadActivityController::class, 'logWhatsapp'])->name('all-leads.whatsapp.log');
     Route::post('admin/all-leads/{id}/visits', [LeadActivityController::class, 'storeVisit'])->name('all-leads.visits.store');

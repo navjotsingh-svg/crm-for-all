@@ -14,15 +14,15 @@
         </div>
         <span class="badge {{ $enabled ? 'badge-success' : 'badge-secondary' }}">{{ $enabled ? 'Active' : 'Off' }}</span>
     </div>
-    <div class="p-4">
-        <div class="d-flex flex-wrap gap-3 mb-3">
-            <div>
+    <div class="p-3">
+        <div class="crm-dist-stats mb-3">
+            <div class="crm-dist-stat">
                 <div class="text-muted small">Unassigned</div>
                 <div class="font-weight-bold h5 mb-0 text-warning">{{ number_format($unassigned) }}</div>
             </div>
-            <div>
+            <div class="crm-dist-stat">
                 <div class="text-muted small">Next assignee</div>
-                <div class="font-weight-bold mb-0">{{ $next['name'] ?? '—' }}</div>
+                <div class="font-weight-bold mb-0 text-truncate">{{ $next['name'] ?? '—' }}</div>
             </div>
         </div>
         <div class="d-flex flex-wrap gap-2">

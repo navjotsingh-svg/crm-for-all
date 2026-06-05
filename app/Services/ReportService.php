@@ -310,7 +310,7 @@ class ReportService
     /**
      * Pending follow-ups and site visits for the company dashboard (today + tomorrow).
      */
-    public function dashboardSchedule(?int $companyId = null): array
+    public function dashboardSchedule(?int $companyId = null, ?int $userId = null): array
     {
         $companyId = $companyId ?? $this->companyId();
         $dumpIds = DB::table('dump_leads')->pluck('lead_id');
@@ -320,6 +320,7 @@ class ReportService
         $followUpBase = FollowUp::with(['lead.user', 'user'])
             ->where('complete', false)
             ->when($companyId, fn ($q) => $q->where('company_id', $companyId))
+            ->when($userId, fn ($q) => $this->applyDashboardUserScope($q, $userId))
             ->whereHas('lead', function ($q) use ($dumpIds) {
                 if ($dumpIds->isNotEmpty()) {
                     $q->whereNotIn('id', $dumpIds);
@@ -328,6 +329,7 @@ class ReportService
 
         $visitBase = SiteVisit::with(['lead.user', 'user'])
             ->when($companyId, fn ($q) => $q->where('company_id', $companyId))
+            ->when($userId, fn ($q) => $this->applyDashboardUserScope($q, $userId))
             ->whereHas('lead', function ($q) use ($dumpIds) {
                 if ($dumpIds->isNotEmpty()) {
                     $q->whereNotIn('id', $dumpIds);
@@ -361,6 +363,302 @@ class ReportService
                     ->orderBy('visit_time')
                     ->get(),
             ],
+        ];
+    }
+
+    /**
+     * Week agenda for dashboard calendar (follow-ups / call-backs + site visits).
+     *
+     * @return array{days: list<array<string, mixed>>, month_label: string}
+     */
+    public function dashboardCalendarWeek(?int $companyId = null, int $dayCount = 14, ?int $userId = null): array
+    {
+        $companyId = $companyId ?? $this->companyId();
+        $dumpIds = DB::table('dump_leads')->pluck('lead_id');
+        $start = today();
+        $end = today()->addDays($dayCount - 1);
+
+        $followUpBase = FollowUp::with(['lead.user', 'user'])
+            ->where('complete', false)
+            ->when($companyId, fn ($q) => $q->where('company_id', $companyId))
+            ->when($userId, fn ($q) => $this->applyDashboardUserScope($q, $userId))
+            ->whereHas('lead', function ($q) use ($dumpIds) {
+                if ($dumpIds->isNotEmpty()) {
+                    $q->whereNotIn('id', $dumpIds);
+                }
+            });
+
+        $followUps = (clone $followUpBase)
+            ->where(function ($q) use ($start, $end) {
+                $q->whereBetween('follow_up_date', [$start->toDateString(), $end->toDateString()])
+                    ->orWhereDate('follow_up_date', '<', $start);
+            })
+            ->orderBy('follow_up_date')
+            ->get();
+
+        $visits = SiteVisit::with(['lead.user', 'user'])
+            ->when($companyId, fn ($q) => $q->where('company_id', $companyId))
+            ->when($userId, fn ($q) => $this->applyDashboardUserScope($q, $userId))
+            ->whereHas('lead', function ($q) use ($dumpIds) {
+                if ($dumpIds->isNotEmpty()) {
+                    $q->whereNotIn('id', $dumpIds);
+                }
+            })
+            ->whereBetween('visit_date', [$start->toDateString(), $end->toDateString()])
+            ->orderBy('visit_date')
+            ->orderByRaw('visit_time IS NULL')
+            ->orderBy('visit_time')
+            ->get();
+
+        $eventsByDate = [];
+        for ($i = 0; $i < $dayCount; $i++) {
+            $eventsByDate[$start->copy()->addDays($i)->toDateString()] = [];
+        }
+
+        foreach ($followUps as $fu) {
+            $dateKey = $fu->follow_up_date->toDateString();
+            $isOverdue = $fu->follow_up_date->lt($start);
+            if ($isOverdue) {
+                $dateKey = $start->toDateString();
+            }
+            if (! isset($eventsByDate[$dateKey])) {
+                continue;
+            }
+
+            $lead = $fu->lead;
+            $eventsByDate[$dateKey][] = [
+                'type' => 'follow_up',
+                'sort' => $isOverdue ? -1 : 0,
+                'time_label' => $isOverdue ? 'Overdue' : 'Call back',
+                'title' => $lead?->name ?? 'Lead #'.$fu->lead_id,
+                'meta' => $userId
+                    ? ($fu->remark ?: $lead?->project ?? '—')
+                    : ($lead?->user?->name ?? $fu->user?->name ?? '—'),
+                'lead_id' => $fu->lead_id,
+                'is_overdue' => $isOverdue,
+            ];
+        }
+
+        foreach ($visits as $visit) {
+            $dateKey = $visit->visit_date->toDateString();
+            if (! isset($eventsByDate[$dateKey])) {
+                continue;
+            }
+
+            $lead = $visit->lead;
+            $timeLabel = $this->formatVisitTime($visit->visit_time);
+            $eventsByDate[$dateKey][] = [
+                'type' => 'visit',
+                'sort' => $this->visitTimeSortMinutes($visit->visit_time),
+                'time_label' => $timeLabel,
+                'title' => $lead?->name ?? 'Lead #'.$visit->lead_id,
+                'meta' => $userId
+                    ? trim(($visit->location ?: '—').($visit->status && $visit->status !== 'scheduled' ? ' · '.ucfirst($visit->status) : ''))
+                    : trim(($lead?->user?->name ?? $visit->user?->name ?? '—').($visit->location ? ' · '.$visit->location : '')),
+                'lead_id' => $visit->lead_id,
+                'is_overdue' => false,
+            ];
+        }
+
+        $days = [];
+        for ($i = 0; $i < $dayCount; $i++) {
+            $date = $start->copy()->addDays($i);
+            $key = $date->toDateString();
+            $events = collect($eventsByDate[$key] ?? [])
+                ->sortBy([['sort', 'asc'], ['time_label', 'asc']])
+                ->values()
+                ->all();
+
+            $days[] = [
+                'date' => $key,
+                'label' => $date->format('D'),
+                'day' => $date->format('j'),
+                'full_label' => $date->format('l, M j'),
+                'month_label' => $date->format('F Y'),
+                'is_today' => $date->toDateString() === today()->toDateString(),
+                'events' => $events,
+            ];
+        }
+
+        return [
+            'days' => $days,
+            'month_label' => $start->format('F Y'),
+        ];
+    }
+
+    private function formatVisitTime(?string $time): string
+    {
+        if (! $time) {
+            return 'All day';
+        }
+
+        return strlen($time) <= 5 ? substr($time, 0, 5) : $time;
+    }
+
+    private function visitTimeSortMinutes(?string $time): int
+    {
+        if (! $time) {
+            return 12 * 60;
+        }
+
+        $parts = explode(':', substr((string) $time, 0, 5));
+
+        return ((int) ($parts[0] ?? 0)) * 60 + ((int) ($parts[1] ?? 0));
+    }
+
+    /**
+     * Call connect rate by hour (connected / callback) for choosing best times to dial.
+     *
+     * @return array{
+     *     period_days: int,
+     *     total_calls: int,
+     *     hours: list<array{hour: int, label: string, total: int, positive: int, rate: int, visits: int, level: string}>,
+     *     best_hours: list<array{hour: int, label: string, total: int, positive: int, rate: int}>
+     * }
+     */
+    public function bestCallingHours(?int $companyId = null, int $days = 60, int $minCalls = 2): array
+    {
+        $companyId = $companyId ?? $this->companyId();
+        $from = today()->subDays($days)->startOfDay();
+        $startHour = 8;
+        $endHour = 21;
+
+        $callRows = LeadCall::query()
+            ->when($companyId, fn ($q) => $q->where('company_id', $companyId))
+            ->where('call_type', '!=', 'whatsapp')
+            ->where('called_at', '>=', $from)
+            ->selectRaw('HOUR(called_at) as hour')
+            ->selectRaw('COUNT(*) as total')
+            ->selectRaw("SUM(CASE WHEN LOWER(outcome) IN ('connected', 'callback') THEN 1 ELSE 0 END) as positive")
+            ->groupBy('hour')
+            ->get()
+            ->keyBy('hour');
+
+        $visitRows = SiteVisit::query()
+            ->when($companyId, fn ($q) => $q->where('company_id', $companyId))
+            ->where('visit_date', '>=', $from->toDateString())
+            ->whereNotNull('visit_time')
+            ->whereIn('status', ['scheduled', 'completed'])
+            ->selectRaw('HOUR(visit_time) as hour')
+            ->selectRaw('COUNT(*) as visits')
+            ->groupBy('hour')
+            ->get()
+            ->keyBy('hour');
+
+        $hours = [];
+        $totalCalls = 0;
+
+        for ($h = $startHour; $h <= $endHour; $h++) {
+            $row = $callRows->get($h);
+            $total = (int) ($row->total ?? 0);
+            $positive = (int) ($row->positive ?? 0);
+            $visits = (int) ($visitRows->get($h)->visits ?? 0);
+            $rate = $total > 0 ? (int) round(($positive / $total) * 100) : 0;
+            $totalCalls += $total;
+
+            $hours[] = [
+                'hour' => $h,
+                'label' => $this->formatHourLabel($h),
+                'short_label' => $this->formatHourLabel($h, true),
+                'total' => $total,
+                'positive' => $positive,
+                'rate' => $rate,
+                'visits' => $visits,
+                'level' => $this->callingHourLevel($rate, $total, $minCalls),
+            ];
+        }
+
+        $bestHours = collect($hours)
+            ->filter(fn ($row) => $row['total'] >= $minCalls)
+            ->sortByDesc(fn ($row) => [$row['rate'], $row['total'], $row['visits']])
+            ->take(3)
+            ->values()
+            ->map(fn ($row) => [
+                'hour' => $row['hour'],
+                'label' => $row['label'],
+                'total' => $row['total'],
+                'positive' => $row['positive'],
+                'rate' => $row['rate'],
+                'visits' => $row['visits'],
+            ])
+            ->all();
+
+        return [
+            'period_days' => $days,
+            'total_calls' => $totalCalls,
+            'hours' => $hours,
+            'best_hours' => $bestHours,
+        ];
+    }
+
+    private function formatHourLabel(int $hour, bool $short = false): string
+    {
+        $time = Carbon::createFromTime($hour % 24, 0);
+
+        return $short ? strtolower($time->format('ga')) : $time->format('g A');
+    }
+
+    private function callingHourLevel(int $rate, int $total, int $minCalls): string
+    {
+        if ($total < $minCalls) {
+            return 'low-data';
+        }
+        if ($rate >= 50) {
+            return 'high';
+        }
+        if ($rate >= 30) {
+            return 'mid';
+        }
+
+        return 'low';
+    }
+
+    /**
+     * Counts for dashboard snapshot — same filters as teamActivityToday().
+     *
+     * @return array{calls: int, whatsapp: int, follow_ups: int, visits: int, overdue: int}
+     */
+    public function companyActivityCounts(?int $companyId = null): array
+    {
+        $companyId = $companyId ?? $this->companyId();
+        $today = today();
+
+        return [
+            'calls' => $this->companyCallsTodayQuery($companyId, 'phone')->count(),
+            'whatsapp' => $this->companyCallsTodayQuery($companyId, 'whatsapp')->count(),
+            'follow_ups' => $this->companyFollowUpsTodayQuery($companyId, $today)->count(),
+            'visits' => $this->companyVisitsTodayQuery($companyId, $today)->count(),
+            'overdue' => $this->companyOverdueFollowUpsQuery($companyId)->count(),
+        ];
+    }
+
+    public function teamActivityToday(?int $companyId = null): array
+    {
+        $companyId = $companyId ?? $this->companyId();
+        $today = today();
+
+        return [
+            'calls_today' => $this->companyCallsTodayQuery($companyId, 'phone')
+                ->with(['lead', 'user'])
+                ->latest('called_at')
+                ->get(),
+            'whatsapp_today' => $this->companyCallsTodayQuery($companyId, 'whatsapp')
+                ->with(['lead', 'user'])
+                ->latest('called_at')
+                ->get(),
+            'follow_ups_today' => $this->companyFollowUpsTodayQuery($companyId, $today)
+                ->with(['lead', 'user'])
+                ->orderBy('follow_up_date')
+                ->get(),
+            'visits_today' => $this->companyVisitsTodayQuery($companyId, $today)
+                ->with(['lead', 'user'])
+                ->orderByRaw('visit_time IS NULL')
+                ->orderBy('visit_time')
+                ->get(),
+            'overdue_follow_ups' => $this->companyOverdueFollowUpsQuery($companyId)
+                ->with(['lead', 'user'])
+                ->orderBy('follow_up_date')
+                ->get(),
         ];
     }
 
@@ -436,6 +734,60 @@ class ReportService
             ->where('complete', false)
             ->whereDate('follow_up_date', '<', today())
             ->count();
+    }
+
+    private function applyDashboardUserScope($query, int $userId)
+    {
+        return $query->where(function ($q) use ($userId) {
+            $q->where('user_id', $userId)
+                ->orWhereHas('lead', fn ($leadQuery) => $leadQuery->where('user_id', $userId));
+        });
+    }
+
+    private function companyActivityLeadScope($query, ?int $companyId = null)
+    {
+        $companyId = $companyId ?? $this->companyId();
+        $dumpIds = DB::table('dump_leads')->pluck('lead_id');
+
+        return $query
+            ->when($companyId, fn ($q) => $q->where('company_id', $companyId))
+            ->whereHas('lead', function ($q) use ($dumpIds) {
+                if ($dumpIds->isNotEmpty()) {
+                    $q->whereNotIn('id', $dumpIds);
+                }
+            });
+    }
+
+    private function companyCallsTodayQuery(?int $companyId, string $channel)
+    {
+        $query = $this->companyActivityLeadScope(LeadCall::query(), $companyId)
+            ->whereDate('called_at', today());
+
+        if ($channel === 'whatsapp') {
+            return $query->where('call_type', 'whatsapp');
+        }
+
+        return $query->where('call_type', '!=', 'whatsapp');
+    }
+
+    private function companyFollowUpsTodayQuery(?int $companyId, Carbon $today)
+    {
+        return $this->companyActivityLeadScope(FollowUp::query(), $companyId)
+            ->where('complete', false)
+            ->whereDate('follow_up_date', $today);
+    }
+
+    private function companyVisitsTodayQuery(?int $companyId, Carbon $today)
+    {
+        return $this->companyActivityLeadScope(SiteVisit::query(), $companyId)
+            ->whereDate('visit_date', $today);
+    }
+
+    private function companyOverdueFollowUpsQuery(?int $companyId)
+    {
+        return $this->companyActivityLeadScope(FollowUp::query(), $companyId)
+            ->where('complete', false)
+            ->whereDate('follow_up_date', '<', today());
     }
 
     private function visitCount(int $userId, Carbon $from, Carbon $to): int

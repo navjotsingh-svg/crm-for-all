@@ -97,6 +97,35 @@ class ReportController extends Controller
         ]);
     }
 
+    public function activityToday(Request $request, ReportService $reports): View
+    {
+        $companyId = auth()->user()->company_id;
+        $activity = $reports->teamActivityToday($companyId);
+
+        $typeMap = [
+            'calls' => ['key' => 'calls_today', 'label' => 'Calls today'],
+            'whatsapp' => ['key' => 'whatsapp_today', 'label' => 'WhatsApp today'],
+            'follow_ups' => ['key' => 'follow_ups_today', 'label' => 'Follow-ups today'],
+            'visits' => ['key' => 'visits_today', 'label' => 'Site visits today'],
+            'overdue' => ['key' => 'overdue_follow_ups', 'label' => 'Overdue follow-ups'],
+        ];
+
+        $type = $request->query('type', 'calls');
+        if (! isset($typeMap[$type])) {
+            $type = 'calls';
+        }
+
+        $counts = $reports->companyActivityCounts($companyId);
+
+        return view('reports.activity-today', [
+            'type' => $type,
+            'typeMap' => $typeMap,
+            'counts' => $counts,
+            'items' => $activity[$typeMap[$type]['key']],
+            'title' => $typeMap[$type]['label'],
+        ]);
+    }
+
     public function staffShow(User $staff, Request $request, ReportService $reports): View
     {
         if ($staff->company_id !== auth()->user()->company_id || $staff->role !== 'staff') {
