@@ -60,6 +60,11 @@
     height: 100%;
     min-height: 120px;
 }
+
+.crm-dash-stats-grid .crm-stat-card--compact {
+    min-height: 0;
+    height: auto;
+}
 .crm-dash .crm-panel-header .btn + .btn,
 .crm-dash .crm-panel-header a.btn + a.btn {
     margin-left: 0.5rem;

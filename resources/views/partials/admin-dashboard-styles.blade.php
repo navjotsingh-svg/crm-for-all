@@ -421,6 +421,152 @@ a.crm-report-metric--link.is-alert:hover {
     overflow: visible;
 }
 
+.crm-dash-hero--compact {
+    padding: 1.35rem 1.5rem !important;
+}
+
+.crm-dash-hero--compact h2 {
+    font-size: 1.45rem !important;
+    margin-bottom: 0.25rem !important;
+}
+
+.crm-dash-hero--compact p {
+    font-size: 0.92rem !important;
+}
+
+.crm-dash-top-row {
+    margin-bottom: 1.25rem !important;
+    align-items: stretch;
+}
+
+.crm-dash-top-row > [class*="col-"] {
+    min-width: 0;
+    overflow: visible;
+    display: flex;
+    flex-direction: column;
+}
+
+.crm-dash-stats-col {
+    padding-right: 0.5rem;
+}
+
+.crm-dash-stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.65rem;
+    width: 100%;
+    flex: 1;
+    min-height: 0;
+}
+
+.crm-dash-stats-grid--8 {
+    grid-template-rows: repeat(2, minmax(0, 1fr));
+}
+
+.crm-dash-stats-grid--4 {
+    grid-template-rows: minmax(0, 1fr);
+}
+
+.crm-dash-stats-grid .crm-stat-card--compact {
+    padding: 1rem 0.95rem 0.9rem;
+    min-height: 0 !important;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: stretch;
+    position: relative;
+    overflow: hidden;
+    border-radius: 14px;
+}
+
+.crm-dash-stats-grid .crm-stat-card--compact .stat-body {
+    flex: 1;
+    min-width: 0;
+    width: 100%;
+    height: 100%;
+    padding-right: 2.25rem;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 0.35rem;
+}
+
+.crm-dash-stats-grid .crm-stat-card--compact .stat-glow {
+    display: block;
+    width: 90px;
+    height: 90px;
+    top: -28px;
+    right: -22px;
+    opacity: 0.55;
+}
+
+.crm-dash-stats-grid .crm-stat-card--compact .stat-label {
+    font-size: 0.78rem;
+    letter-spacing: 0.05em;
+    margin-bottom: 0;
+    line-height: 1.2;
+    flex-shrink: 0;
+}
+
+.crm-dash-stats-grid .crm-stat-card--compact .stat-value {
+    font-size: 2.05rem;
+    margin: 0;
+    line-height: 1;
+    flex: 1;
+    display: flex;
+    align-items: center;
+    font-weight: 800;
+}
+
+.crm-dash-stats-grid .crm-stat-card--compact .stat-sub {
+    font-size: 0.74rem;
+    margin-top: 0;
+    opacity: 0.9;
+    line-height: 1.3;
+    flex-shrink: 0;
+    padding-top: 0.15rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.crm-dash-stats-grid .crm-stat-card--compact .stat-icon {
+    font-size: 2.35rem;
+    opacity: 0.28;
+    position: absolute;
+    right: 0.75rem;
+    bottom: 0.7rem;
+    top: auto;
+    margin: 0;
+    z-index: 0;
+}
+
+.crm-dash-stats-grid .crm-stat-card--compact:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 14px 36px rgba(15, 23, 42, 0.22);
+}
+
+.crm-dash-calendar-col {
+    min-height: 0;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+}
+
+.crm-dash-calendar-col .crm-hero-calendar {
+    height: 100%;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-height: 280px;
+}
+
+.crm-dash-calendar-col .crm-hero-cal-agenda {
+    flex: 1;
+    min-height: 0;
+    max-height: none;
+}
+
 /* Hero mini calendar (Google Calendar style) */
 .crm-hero-calendar {
     flex: 0 1 340px;
@@ -433,6 +579,16 @@ a.crm-report-metric--link.is-alert:hover {
     color: #1e293b;
     overflow: hidden;
     margin-left: auto;
+}
+
+.crm-dash-calendar-col .crm-hero-calendar {
+    max-width: none;
+    min-width: 0;
+    margin-left: 0;
+    flex: none;
+    width: 100%;
+    box-shadow: 0 4px 24px rgba(15, 23, 42, 0.08);
+    border: 1px solid #e2e8f0;
 }
 
 .crm-hero-cal-toolbar {
@@ -726,6 +882,36 @@ a.crm-report-metric--link.is-alert:hover {
 }
 
 @media (max-width: 991px) {
+    .crm-dash-top-row > [class*="col-"] {
+        display: block;
+    }
+
+    .crm-dash-stats-grid,
+    .crm-dash-stats-grid--8,
+    .crm-dash-stats-grid--4 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-template-rows: auto;
+        height: auto;
+    }
+
+    .crm-dash-stats-grid .crm-stat-card--compact {
+        height: auto;
+        min-height: 6.25rem !important;
+    }
+
+    .crm-dash-calendar-col {
+        margin-top: 0.25rem;
+        min-height: auto;
+    }
+
+    .crm-dash-calendar-col .crm-hero-calendar {
+        min-height: 0;
+    }
+
+    .crm-dash-calendar-col .crm-hero-cal-agenda {
+        max-height: 200px;
+    }
+
     .crm-hero-calendar {
         max-width: none;
         min-width: 0;
@@ -736,6 +922,30 @@ a.crm-report-metric--link.is-alert:hover {
     .crm-hero-main {
         padding-right: 0;
         flex: 1 1 100%;
+    }
+}
+
+@media (max-width: 575px) {
+    .crm-dash-stats-grid,
+    .crm-dash-stats-grid--8 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.4rem;
+    }
+
+    .crm-dash-stats-grid .crm-stat-card--compact {
+        padding: 0.85rem 0.75rem;
+    }
+
+    .crm-dash-stats-grid .crm-stat-card--compact .stat-value {
+        font-size: 1.55rem;
+    }
+
+    .crm-dash-stats-grid .crm-stat-card--compact .stat-label {
+        font-size: 0.72rem;
+    }
+
+    .crm-dash-stats-grid .crm-stat-card--compact .stat-icon {
+        font-size: 1.85rem;
     }
 }
 

@@ -21,118 +21,100 @@
 @endphp
 <div class="crm-dash crm-admin-dash">
 
-    <div class="crm-dash-hero">
-        <div class="hero-inner d-flex flex-wrap justify-content-between align-items-center gap-4">
-            <div class="crm-hero-main">
-                <h2>Good {{ now()->hour < 12 ? 'morning' : (now()->hour < 17 ? 'afternoon' : 'evening') }}, {{ auth()->user()->name }}</h2>
-                <p class="mb-0">Pipeline health, team activity, and lead status — all in one place.</p>
-                <div class="crm-hero-kpis mt-3">
-                    <span><strong>{{ number_format($totalLeads) }}</strong> active leads</span>
-                    <span><strong>{{ $staffCount }}</strong> agents</span>
-                    <span><strong>{{ number_format($leadStats['this_week'] ?? 0) }}</strong> new this week</span>
-                    @if(($reportTotals['follow_ups_overdue'] ?? 0) > 0)
-                    <span class="text-warning"><i class="fas fa-exclamation-triangle mr-1"></i><strong>{{ $reportTotals['follow_ups_overdue'] }}</strong> overdue F/U</span>
-                    @endif
-                </div>
-                <div class="mt-3 d-flex flex-wrap crm-hero-actions gap-2">
-                    <a href="{{ route('all-leads.create') }}" class="crm-quick-btn"><i class="fas fa-plus"></i> New lead</a>
-                    <a href="{{ route('all-leads.index') }}" class="crm-quick-btn"><i class="fas fa-users"></i> All leads</a>
-                    <a href="{{ route('reports.index') }}" class="crm-quick-btn"><i class="fas fa-chart-bar"></i> Full reports</a>
-                    <a href="{{ route('staff.index') }}" class="crm-quick-btn"><i class="fas fa-user-friends"></i> Staff ({{ $staffCount }})</a>
-                </div>
+    <div class="crm-dash-hero crm-dash-hero--compact">
+        <div class="hero-inner">
+            <h2>Good {{ now()->hour < 12 ? 'morning' : (now()->hour < 17 ? 'afternoon' : 'evening') }}, {{ auth()->user()->name }}</h2>
+            <p class="mb-0">Pipeline health, team activity, and lead status — all in one place.</p>
+            <div class="mt-3 d-flex flex-wrap crm-hero-actions gap-2">
+                <a href="{{ route('all-leads.create') }}" class="crm-quick-btn"><i class="fas fa-plus"></i> New lead</a>
+                <a href="{{ route('all-leads.index') }}" class="crm-quick-btn"><i class="fas fa-users"></i> All leads</a>
+                <a href="{{ route('reports.index') }}" class="crm-quick-btn"><i class="fas fa-chart-bar"></i> Full reports</a>
+                <a href="{{ route('staff.index') }}" class="crm-quick-btn"><i class="fas fa-user-friends"></i> Staff ({{ $staffCount }})</a>
             </div>
-            @include('partials.dashboard-hero-calendar', ['dashboardCalendar' => $dashboardCalendar ?? []])
         </div>
     </div>
 
-    <div class="row g-3 mb-4 crm-dash-stats-row">
-        <div class="col-6 col-md-4 col-lg-3 col-xl-2 mb-3">
-            <a href="{{ route('all-leads.index') }}" class="crm-stat-card crm-gradient-blue d-block h-100">
-                <span class="stat-glow"></span>
-                <div>
-                    <div class="stat-label">Total leads</div>
-                    <p class="stat-value">{{ number_format($totalLeads) }}</p>
-                    <div class="stat-sub">{{ number_format($leadStats['this_month'] ?? 0) }} this month</div>
-                </div>
-                <i class="fas fa-users stat-icon"></i>
-            </a>
+    <div class="row g-3 mb-4 crm-dash-top-row align-items-stretch">
+        <div class="col-lg-8 crm-dash-stats-col">
+            <div class="crm-dash-stats-grid crm-dash-stats-grid--8 h-100">
+                <a href="{{ route('all-leads.index') }}" class="crm-stat-card crm-stat-card--compact crm-gradient-blue d-block">
+                    <span class="stat-glow"></span>
+                    <div class="stat-body">
+                        <div class="stat-label">Total leads</div>
+                        <p class="stat-value">{{ number_format($totalLeads) }}</p>
+                        <div class="stat-sub">{{ number_format($leadStats['this_month'] ?? 0) }} this month</div>
+                    </div>
+                    <i class="fas fa-users stat-icon"></i>
+                </a>
+                <a href="{{ route('all-new-leads') }}" class="crm-stat-card crm-stat-card--compact crm-gradient-emerald d-block">
+                    <span class="stat-glow"></span>
+                    <div class="stat-body">
+                        <div class="stat-label">New today</div>
+                        <p class="stat-value">{{ number_format($todayLeads) }}</p>
+                        <div class="stat-sub">{{ number_format($leadStats['this_week'] ?? 0) }} this week</div>
+                    </div>
+                    <i class="fas fa-user-plus stat-icon"></i>
+                </a>
+                <a href="{{ route('all-follow-up') }}" class="crm-stat-card crm-stat-card--compact crm-gradient-amber d-block">
+                    <span class="stat-glow"></span>
+                    <div class="stat-body">
+                        <div class="stat-label">Follow-ups due</div>
+                        <p class="stat-value">{{ number_format($todayFollowUps) }}</p>
+                        <div class="stat-sub">{{ $reportTotals['follow_ups_overdue'] ?? 0 }} overdue</div>
+                    </div>
+                    <i class="fas fa-calendar-check stat-icon"></i>
+                </a>
+                <a href="{{ route('all-leads.index', ['unassigned' => 1]) }}" class="crm-stat-card crm-stat-card--compact crm-gradient-violet d-block">
+                    <span class="stat-glow"></span>
+                    <div class="stat-body">
+                        <div class="stat-label">Unassigned</div>
+                        <p class="stat-value">{{ number_format($unassignedLeads) }}</p>
+                        <div class="stat-sub">Need an agent</div>
+                    </div>
+                    <i class="fas fa-user-clock stat-icon"></i>
+                </a>
+                <a href="{{ route('reports.index') }}" class="crm-stat-card crm-stat-card--compact crm-gradient-teal d-block">
+                    <span class="stat-glow"></span>
+                    <div class="stat-body">
+                        <div class="stat-label">Site visits</div>
+                        <p class="stat-value">{{ number_format($todayMetrics['visits'] ?? 0) }}</p>
+                        <div class="stat-sub">{{ $todayMetrics['visits_completed'] ?? 0 }} completed</div>
+                    </div>
+                    <i class="fas fa-map-marker-alt stat-icon"></i>
+                </a>
+                <a href="{{ route('reports.index') }}" class="crm-stat-card crm-stat-card--compact crm-gradient-sky d-block">
+                    <span class="stat-glow"></span>
+                    <div class="stat-body">
+                        <div class="stat-label">Calls today</div>
+                        <p class="stat-value">{{ number_format($todayMetrics['calls'] ?? 0) }}</p>
+                        <div class="stat-sub">Phone logged</div>
+                    </div>
+                    <i class="fas fa-phone stat-icon"></i>
+                </a>
+                <a href="{{ route('reports.index') }}" class="crm-stat-card crm-stat-card--compact crm-gradient-whatsapp d-block">
+                    <span class="stat-glow"></span>
+                    <div class="stat-body">
+                        <div class="stat-label">WhatsApp</div>
+                        <p class="stat-value">{{ number_format($todayMetrics['whatsapp'] ?? 0) }}</p>
+                        <div class="stat-sub">Today</div>
+                    </div>
+                    <i class="fab fa-whatsapp stat-icon"></i>
+                </a>
+                <a href="{{ route('dump-leads') }}" class="crm-stat-card crm-stat-card--compact crm-gradient-rose d-block">
+                    <span class="stat-glow"></span>
+                    <div class="stat-body">
+                        <div class="stat-label">Dump leads</div>
+                        <p class="stat-value">{{ number_format($totalDump) }}</p>
+                        <div class="stat-sub">Archived</div>
+                    </div>
+                    <i class="fas fa-archive stat-icon"></i>
+                </a>
+            </div>
         </div>
-        <div class="col-6 col-md-4 col-lg-3 col-xl-2 mb-3">
-            <a href="{{ route('all-new-leads') }}" class="crm-stat-card crm-gradient-emerald d-block h-100">
-                <span class="stat-glow"></span>
-                <div>
-                    <div class="stat-label">New today</div>
-                    <p class="stat-value">{{ number_format($todayLeads) }}</p>
-                    <div class="stat-sub">{{ number_format($leadStats['this_week'] ?? 0) }} this week</div>
-                </div>
-                <i class="fas fa-user-plus stat-icon"></i>
-            </a>
-        </div>
-        <div class="col-6 col-md-4 col-lg-3 col-xl-2 mb-3">
-            <a href="{{ route('all-follow-up') }}" class="crm-stat-card crm-gradient-amber d-block h-100">
-                <span class="stat-glow"></span>
-                <div>
-                    <div class="stat-label">Follow-ups due</div>
-                    <p class="stat-value">{{ number_format($todayFollowUps) }}</p>
-                    <div class="stat-sub">{{ $reportTotals['follow_ups_overdue'] ?? 0 }} overdue</div>
-                </div>
-                <i class="fas fa-calendar-check stat-icon"></i>
-            </a>
-        </div>
-        <div class="col-6 col-md-4 col-lg-3 col-xl-2 mb-3">
-            <a href="{{ route('all-leads.index', ['unassigned' => 1]) }}" class="crm-stat-card crm-gradient-violet d-block h-100">
-                <span class="stat-glow"></span>
-                <div>
-                    <div class="stat-label">Unassigned</div>
-                    <p class="stat-value">{{ number_format($unassignedLeads) }}</p>
-                    <div class="stat-sub">Need an agent</div>
-                </div>
-                <i class="fas fa-user-clock stat-icon"></i>
-            </a>
-        </div>
-        <div class="col-6 col-md-4 col-lg-3 col-xl-2 mb-3">
-            <a href="{{ route('reports.index') }}" class="crm-stat-card crm-gradient-teal d-block h-100">
-                <span class="stat-glow"></span>
-                <div>
-                    <div class="stat-label">Site visits today</div>
-                    <p class="stat-value">{{ number_format($todayMetrics['visits'] ?? 0) }}</p>
-                    <div class="stat-sub">{{ $todayMetrics['visits_completed'] ?? 0 }} completed</div>
-                </div>
-                <i class="fas fa-map-marker-alt stat-icon"></i>
-            </a>
-        </div>
-        <div class="col-6 col-md-4 col-lg-3 col-xl-2 mb-3">
-            <a href="{{ route('reports.index') }}" class="crm-stat-card crm-gradient-sky d-block h-100">
-                <span class="stat-glow"></span>
-                <div>
-                    <div class="stat-label">Calls today</div>
-                    <p class="stat-value">{{ number_format($todayMetrics['calls'] ?? 0) }}</p>
-                    <div class="stat-sub">Phone calls logged</div>
-                </div>
-                <i class="fas fa-phone stat-icon"></i>
-            </a>
-        </div>
-        <div class="col-6 col-md-4 col-lg-3 col-xl-2 mb-3">
-            <a href="{{ route('reports.index') }}" class="crm-stat-card crm-gradient-whatsapp d-block h-100">
-                <span class="stat-glow"></span>
-                <div>
-                    <div class="stat-label">WhatsApp today</div>
-                    <p class="stat-value">{{ number_format($todayMetrics['whatsapp'] ?? 0) }}</p>
-                    <div class="stat-sub">Messages opened</div>
-                </div>
-                <i class="fab fa-whatsapp stat-icon"></i>
-            </a>
-        </div>
-        <div class="col-6 col-md-4 col-lg-3 col-xl-2 mb-3">
-            <a href="{{ route('dump-leads') }}" class="crm-stat-card crm-gradient-rose d-block h-100">
-                <span class="stat-glow"></span>
-                <div>
-                    <div class="stat-label">Dump leads</div>
-                    <p class="stat-value">{{ number_format($totalDump) }}</p>
-                    <div class="stat-sub">Archived</div>
-                </div>
-                <i class="fas fa-archive stat-icon"></i>
-            </a>
+        <div class="col-lg-4">
+            <div class="crm-dash-calendar-col h-100">
+                @include('partials.dashboard-hero-calendar', ['dashboardCalendar' => $dashboardCalendar ?? []])
+            </div>
         </div>
     </div>
 
