@@ -76,6 +76,7 @@
                     <tr>
                         <th>Project</th>
                         <th>Location</th>
+                        <th>Specs</th>
                         <th>Type</th>
                         <th>State</th>
                         <th class="text-right">Actions</th>
@@ -85,12 +86,38 @@
                     @forelse($projects as $project)
                     <tr>
                         <td>
-                            <span class="font-weight-bold d-block">{{ $project->name }}</span>
-                            @if($project->description)
-                            <small class="text-muted">{{ Str::limit($project->description, 55) }}</small>
+                            <div class="d-flex align-items-start gap-2">
+                                @if($project->heroImageUrl())
+                                <img src="{{ $project->heroImageUrl() }}" alt="" class="crm-project-list-thumb">
+                                @else
+                                <span class="crm-project-list-thumb crm-project-list-thumb--empty"><i class="fas fa-building"></i></span>
+                                @endif
+                                <div>
+                                    <span class="font-weight-bold d-block">{{ $project->name }}</span>
+                                    @if($project->builder_name)
+                                    <small class="text-muted d-block">{{ $project->builder_name }}</small>
+                                    @endif
+                                    @if($project->rera_number)
+                                    <small class="text-muted">RERA: {{ $project->rera_number }}</small>
+                                    @endif
+                                </div>
+                            </div>
+                        </td>
+                        <td>{{ $project->locationDisplay() }}</td>
+                        <td class="small">
+                            @if($project->total_towers || $project->total_floors)
+                            <div>{{ $project->total_towers ? $project->total_towers.' towers' : '' }}{{ $project->total_towers && $project->total_floors ? ' · ' : '' }}{{ $project->total_floors ? $project->total_floors.' floors' : '' }}</div>
+                            @endif
+                            @if($project->unit_types)
+                            <div class="text-muted">{{ Str::limit($project->unitTypesDisplay(), 40) }}</div>
+                            @endif
+                            @if($project->priceRangeDisplay())
+                            <div>{{ $project->priceRangeDisplay() }}</div>
+                            @endif
+                            @if(!$project->total_towers && !$project->total_floors && !$project->unit_types && !$project->priceRangeDisplay())
+                            <span class="text-muted">—</span>
                             @endif
                         </td>
-                        <td>{{ $project->location ?? '—' }}</td>
                         <td>
                             @if($project->project_type === 'commercial')
                             <span class="badge badge-warning text-dark">{{ $project->typeLabel() }}</span>
@@ -114,7 +141,7 @@
                     </tr>
                     @empty
                     <tr>
-                        <td colspan="5" class="text-center py-5">
+                        <td colspan="6" class="text-center py-5">
                             <div class="crm-empty-state">
                                 <i class="fas fa-building d-block"></i>
                                 <p class="mb-0">No projects match your filters</p>
@@ -127,4 +154,25 @@
         </div>
     </div>
 </div>
+@stop
+
+@section('css')
+<style>
+.crm-project-list-thumb {
+    width: 48px;
+    height: 48px;
+    object-fit: cover;
+    border-radius: 8px;
+    border: 1px solid #e2e8f0;
+    flex-shrink: 0;
+}
+.crm-project-list-thumb--empty {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: #f1f5f9;
+    color: #94a3b8;
+    font-size: 1.1rem;
+}
+</style>
 @stop

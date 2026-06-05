@@ -19,7 +19,7 @@
 <div class="card shadow-sm border-0">
     <div class="card-body p-4">
 
-        <form action="{{ route('projects.store') }}" method="POST">
+        <form action="{{ route('projects.store') }}" method="POST" enctype="multipart/form-data">
             @csrf
 
             <div class="mb-4">
@@ -31,6 +31,7 @@
             </div>
 
             @include('partials.project-type-fields', ['project' => null])
+            @include('partials.project-extended-fields', ['project' => null])
 
             <div class="mb-4">
                 <label class="form-label fw-semibold d-block">Status</label>

@@ -16,7 +16,7 @@
 <div class="card shadow-sm border-0">
     <div class="card-body p-4">
 
-        <form action="{{ route('projects.update', $project->id) }}" method="POST">
+        <form action="{{ route('projects.update', $project->id) }}" method="POST" enctype="multipart/form-data">
             @csrf
             @method('PUT')
 
@@ -28,6 +28,7 @@
             </div>
 
             @include('partials.project-type-fields')
+            @include('partials.project-extended-fields')
 
             <div class="mb-4">
                 <label class="form-label fw-semibold d-block">Status</label>
