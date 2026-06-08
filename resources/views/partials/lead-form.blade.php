@@ -87,7 +87,7 @@
     <div class="crm-form-section-header">
         <span class="crm-form-section-icon amber"><i class="fas fa-filter"></i></span>
         <div>
-            <h3 class="crm-form-section-title">{{ $dataPool ? 'Qualification' : 'Pipeline &amp; deal' }}</h3>
+            <h3 class="crm-form-section-title">{{ $dataPool ? 'Qualification' : 'Pipeline & deal' }}</h3>
             <p class="crm-form-section-desc">{{ $dataPool ? 'Simple call outcome and source' : 'Status, source, project interest and budget' }}</p>
         </div>
     </div>
@@ -192,7 +192,7 @@
     <div class="crm-form-section-header">
         <span class="crm-form-section-icon slate"><i class="fas fa-sticky-note"></i></span>
         <div>
-            <h3 class="crm-form-section-title">{{ $dataPool ? 'Notes' : 'Notes &amp; marketing' }}</h3>
+            <h3 class="crm-form-section-title">{{ $dataPool ? 'Notes' : 'Notes & marketing' }}</h3>
             <p class="crm-form-section-desc">{{ $dataPool ? 'Internal notes about this lead (optional)' : 'Internal notes and campaign tags (optional)' }}</p>
         </div>
     </div>
