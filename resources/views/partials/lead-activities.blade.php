@@ -6,6 +6,10 @@
     $visitRoute = $isAdmin ? route('all-leads.visits.store', $lead->id) : route('leads.visits.store', $lead->id);
 @endphp
 
+@if($isInDataPool)
+    @include('partials.lead-activities-data', ['isAdmin' => $isAdmin])
+@else
+
 @if(session('success'))
 <div class="alert alert-success alert-sm py-2 mb-3">{{ session('success') }}</div>
 @endif
@@ -39,7 +43,6 @@
         </form>
     </details>
 
-    @unless($isInDataPool)
     <details class="crm-lead-action-block tone-followup">
         <summary><i class="fas fa-calendar-check"></i> Schedule follow-up</summary>
         <form method="POST" action="{{ $followRoute }}" class="crm-lead-action-form">
@@ -72,5 +75,5 @@
             <button type="submit" class="btn btn-sm btn-block crm-lead-submit tone-visit-btn">Save visit</button>
         </form>
     </details>
-    @endunless
 </div>
+@endif

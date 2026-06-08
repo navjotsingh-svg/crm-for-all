@@ -14,8 +14,11 @@ use App\Models\DumpLead;
 use App\Models\Project;
 use App\Models\Status;
 use App\Models\User;
+use App\Services\DataDistributionService;
+use App\Services\DataDistributionSettingsService;
 use App\Services\LeadDistributionService;
 use App\Services\LeadDistributionSettingsService;
+use App\Services\LeadService;
 use App\Services\ReportService;
 use Carbon\Carbon;
 
@@ -72,6 +75,19 @@ class ProfileController extends Controller
             $dashboardSchedule = $reportService->dashboardSchedule($companyId, $staffUserId);
             $dashboardCalendar = $reportService->dashboardCalendarWeek($companyId, 14, $staffUserId);
 
+            $leadService = app(LeadService::class);
+            $myDataQuery = Lead::query()
+                ->where('user_id', $staffUserId)
+                ->whereIn('id', $dumpIds)
+                ->when($companyId, fn ($q) => $q->where('company_id', $companyId));
+            $myDataCount = (clone $myDataQuery)->count();
+            $myDataInterested = (clone $myDataQuery)
+                ->whereIn('status', $leadService->dataConvertibleStatuses())
+                ->count();
+            $myDataNew = (clone $myDataQuery)
+                ->where('status', $leadService->defaultDataStatus())
+                ->count();
+
             return view('staff.dashboard', compact(
                 'totalLeads',
                 'todayLeads',
@@ -80,7 +96,10 @@ class ProfileController extends Controller
                 'status',
                 'activity',
                 'dashboardSchedule',
-                'dashboardCalendar'
+                'dashboardCalendar',
+                'myDataCount',
+                'myDataInterested',
+                'myDataNew'
             ));
         } else {
             //$todayFollowUps = FollowUp::whereDate('follow_up_date', today())->count();
@@ -141,6 +160,16 @@ class ProfileController extends Controller
                 'interval' => LeadDistributionSettingsService::INTERVAL_MINUTES,
             ];
 
+            $dataDistributionSettings = $company ? app(DataDistributionSettingsService::class) : null;
+            $dataDistributionService = $company ? app(DataDistributionService::class) : null;
+            $dataDistribution = [
+                'enabled' => $company && $dataDistributionSettings->isEnabled($company),
+                'unassigned' => $company ? $dataDistributionService->unassignedCount($company) : 0,
+                'next' => $company ? $dataDistributionService->previewNextAssignee($company) : null,
+                'last_run' => $company ? ($dataDistributionSettings->settings($company)['last_run_at'] ?? null) : null,
+                'interval' => DataDistributionSettingsService::INTERVAL_MINUTES,
+            ];
+
             $dashboardSchedule = $reportService->dashboardSchedule($companyId);
             $dashboardCalendar = $reportService->dashboardCalendarWeek($companyId);
             $bestCallingHours = $reportService->bestCallingHours($companyId);
@@ -161,6 +190,7 @@ class ProfileController extends Controller
                 'unassignedLeads',
                 'statusMax',
                 'leadDistribution',
+                'dataDistribution',
                 'dashboardSchedule',
                 'dashboardCalendar',
                 'bestCallingHours'

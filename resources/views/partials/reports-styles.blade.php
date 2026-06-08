@@ -200,6 +200,42 @@
     text-decoration: none !important;
     color: inherit;
 }
+
+.crm-overdue-panel {
+    border: 1px solid #fecaca;
+    box-shadow: 0 4px 24px rgba(220, 38, 38, 0.08);
+}
+.crm-overdue-panel .crm-panel-header {
+    background: linear-gradient(180deg, #fef2f2 0%, #fff 100%);
+    border-bottom-color: #fecaca;
+}
+.crm-overdue-count {
+    background: #fee2e2;
+    color: #b91c1c;
+    font-weight: 700;
+    font-size: 0.78rem;
+    padding: 0.35rem 0.75rem;
+    border-radius: 50px;
+}
+.crm-overdue-item {
+    background: #fffafa;
+}
+.crm-overdue-item:hover {
+    background: #fef2f2 !important;
+}
+
+/* AdminLTE sets .alert a { color: #fff } — fix light badges inside alerts */
+.crm-dash .alert-danger a.badge,
+.crm-dash .alert-warning a.badge,
+.crm-dash .alert-success a.badge {
+    color: #1e293b !important;
+    text-decoration: none !important;
+}
+.crm-dash .alert-danger a.badge:hover,
+.crm-dash .alert-warning a.badge:hover,
+.crm-dash .alert-success a.badge:hover {
+    color: #0f172a !important;
+}
 .crm-staff-hero-mini .crm-staff-avatar {
     width: 64px;
     height: 64px;

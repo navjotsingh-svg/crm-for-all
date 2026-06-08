@@ -1,6 +1,7 @@
 @php
     $timelineByDate = $timelineByDate ?? collect();
     $isAdmin = $isAdmin ?? (auth()->user()->role === 'admin');
+    $isInDataPool = $isInDataPool ?? false;
     $completeFollowRoute = $isAdmin ? 'admin-complete-follow-up' : 'complete-follow-up';
 
     $typeIcon = [
@@ -18,11 +19,11 @@
 
 <div class="crm-panel crm-history-panel p-4 mb-3">
     <h5 class="crm-lead-section-title mb-4">
-        <i class="fas fa-stream text-primary mr-2"></i>Full lead history
+        <i class="fas fa-stream text-primary mr-2"></i>{{ $isInDataPool ? 'Call & status history' : 'Full lead history' }}
     </h5>
 
     @if($timelineByDate->isEmpty())
-    <p class="text-muted mb-0 pl-2">No activity recorded yet.</p>
+    <p class="text-muted mb-0 pl-2">{{ $isInDataPool ? 'No calls or status changes yet — log your first call above.' : 'No activity recorded yet.' }}</p>
     @else
     <div class="crm-history-tree">
         @foreach($timelineByDate as $dateKey => $events)

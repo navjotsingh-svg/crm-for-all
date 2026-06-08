@@ -10,6 +10,7 @@
             <p class="mb-0">Track your leads, today's tasks, and close more deals.</p>
             <div class="mt-3 d-flex flex-wrap gap-2">
                 <a href="{{ route('leads.create') }}" class="crm-quick-btn"><i class="fas fa-plus"></i> Add lead</a>
+                <a href="{{ route('my-data.index') }}" class="crm-quick-btn"><i class="fas fa-database"></i> My data</a>
                 <a href="{{ route('my-activity') }}" class="crm-quick-btn"><i class="fas fa-bolt"></i> My activity</a>
                 <a href="{{ route('follow-up') }}" class="crm-quick-btn"><i class="fas fa-calendar"></i> Follow-ups</a>
             </div>
@@ -18,13 +19,13 @@
 
     <div class="row g-3 mb-4 crm-dash-top-row align-items-stretch">
         <div class="col-lg-8 crm-dash-stats-col">
-            <div class="crm-dash-stats-grid crm-dash-stats-grid--4 h-100">
+            <div class="crm-dash-stats-grid crm-dash-stats-grid--8 h-100">
                 <a href="{{ route('leads.index') }}" class="crm-stat-card crm-stat-card--compact crm-gradient-blue d-block">
                     <span class="stat-glow"></span>
                     <div class="stat-body">
                         <div class="stat-label">My leads</div>
                         <p class="stat-value">{{ number_format($totalLeads) }}</p>
-                        <div class="stat-sub">Assigned to you</div>
+                        <div class="stat-sub">Hot pipeline</div>
                     </div>
                     <i class="fas fa-address-book stat-icon"></i>
                 </a>
@@ -37,6 +38,24 @@
                     </div>
                     <i class="fas fa-star stat-icon"></i>
                 </a>
+                <a href="{{ route('my-data.index') }}" class="crm-stat-card crm-stat-card--compact crm-gradient-indigo d-block">
+                    <span class="stat-glow"></span>
+                    <div class="stat-body">
+                        <div class="stat-label">My data</div>
+                        <p class="stat-value">{{ number_format($myDataCount ?? 0) }}</p>
+                        <div class="stat-sub">{{ number_format($myDataNew ?? 0) }} not called</div>
+                    </div>
+                    <i class="fas fa-database stat-icon"></i>
+                </a>
+                <a href="{{ route('my-data.index', ['status' => 'Interested']) }}" class="crm-stat-card crm-stat-card--compact crm-gradient-teal d-block">
+                    <span class="stat-glow"></span>
+                    <div class="stat-body">
+                        <div class="stat-label">Data interested</div>
+                        <p class="stat-value">{{ number_format($myDataInterested ?? 0) }}</p>
+                        <div class="stat-sub">Qualified rows</div>
+                    </div>
+                    <i class="fas fa-headset stat-icon"></i>
+                </a>
                 <a href="{{ route('follow-up') }}" class="crm-stat-card crm-stat-card--compact crm-gradient-amber d-block">
                     <span class="stat-glow"></span>
                     <div class="stat-body">
@@ -46,7 +65,7 @@
                     </div>
                     <i class="fas fa-bell stat-icon"></i>
                 </a>
-                <a href="{{ route('follow-up') }}" class="crm-stat-card crm-stat-card--compact crm-gradient-rose d-block">
+                <a href="{{ route('my-activity') }}#overdue-follow-ups" class="crm-stat-card crm-stat-card--compact crm-gradient-rose d-block">
                     <span class="stat-glow"></span>
                     <div class="stat-body">
                         <div class="stat-label">Overdue</div>
@@ -54,6 +73,24 @@
                         <div class="stat-sub">Needs action</div>
                     </div>
                     <i class="fas fa-exclamation-triangle stat-icon"></i>
+                </a>
+                <a href="{{ route('my-activity') }}" class="crm-stat-card crm-stat-card--compact crm-gradient-sky d-block">
+                    <span class="stat-glow"></span>
+                    <div class="stat-body">
+                        <div class="stat-label">Calls today</div>
+                        <p class="stat-value">{{ isset($activity) ? $activity['calls_today']->count() : 0 }}</p>
+                        <div class="stat-sub">Logged today</div>
+                    </div>
+                    <i class="fas fa-phone stat-icon"></i>
+                </a>
+                <a href="{{ route('my-activity') }}" class="crm-stat-card crm-stat-card--compact crm-gradient-whatsapp d-block">
+                    <span class="stat-glow"></span>
+                    <div class="stat-body">
+                        <div class="stat-label">WhatsApp</div>
+                        <p class="stat-value">{{ isset($activity) ? $activity['whatsapp_today']->count() : 0 }}</p>
+                        <div class="stat-sub">{{ isset($activity) ? $activity['visits_today']->count() : 0 }} visits today</div>
+                    </div>
+                    <i class="fab fa-whatsapp stat-icon"></i>
                 </a>
             </div>
         </div>
@@ -67,35 +104,6 @@
             </div>
         </div>
     </div>
-
-    @isset($activity)
-    <div class="row g-3 mb-4">
-        <div class="col-md-3 col-6">
-            <div class="crm-panel p-3 text-center">
-                <div class="text-muted small">Calls today</div>
-                <div class="h3 mb-0 text-primary">{{ $activity['calls_today']->count() }}</div>
-            </div>
-        </div>
-        <div class="col-md-3 col-6">
-            <div class="crm-panel p-3 text-center">
-                <div class="text-muted small">F/U tomorrow</div>
-                <div class="h3 mb-0 text-info">{{ $activity['follow_ups_tomorrow']->count() }}</div>
-            </div>
-        </div>
-        <div class="col-md-3 col-6">
-            <div class="crm-panel p-3 text-center">
-                <div class="text-muted small">Visits today</div>
-                <div class="h3 mb-0 text-success">{{ $activity['visits_today']->count() }}</div>
-            </div>
-        </div>
-        <div class="col-md-3 col-6">
-            <a href="{{ route('my-activity') }}" class="crm-panel p-3 text-center d-block h-100 text-decoration-none text-body">
-                <div class="text-muted small">WhatsApp today</div>
-                <div class="h3 mb-0 text-success">{{ $activity['whatsapp_today']->count() }}</div>
-            </a>
-        </div>
-    </div>
-    @endisset
 
     <div class="row g-3 mb-4" id="dashboard-schedule">
         <div class="col-12">

@@ -10,6 +10,7 @@ use App\Http\Controllers\StatusController;
 use App\Http\Controllers\SubscriptionController;
 use App\Http\Controllers\SuperAdmin\DashboardController as SuperAdminDashboardController;
 use App\Http\Controllers\SuperAdmin\PlanController as SuperAdminPlanController;
+use App\Http\Controllers\Admin\DataDistributionController;
 use App\Http\Controllers\Admin\LeadDistributionController;
 use App\Http\Controllers\Admin\LeadIntegrationController;
 use App\Http\Controllers\Admin\ReportController;
@@ -87,6 +88,9 @@ Route::middleware(['auth', 'admin', 'tenant'])->group(function () {
     Route::get('/admin/data', [\App\Http\Controllers\Admin\DataController::class, 'index'])->name('data.index');
     Route::get('/admin/data/create', [\App\Http\Controllers\Admin\DataController::class, 'create'])->name('data.create');
     Route::post('/admin/data/create', [\App\Http\Controllers\Admin\DataController::class, 'store'])->name('data.store');
+    Route::get('/admin/data-distribution', [DataDistributionController::class, 'index'])->name('data-distribution.index');
+    Route::put('/admin/data-distribution', [DataDistributionController::class, 'update'])->name('data-distribution.update');
+    Route::post('/admin/data-distribution/run', [DataDistributionController::class, 'runNow'])->name('data-distribution.run');
     Route::get('/admin/lead-distribution', [LeadDistributionController::class, 'index'])->name('lead-distribution.index');
     Route::put('/admin/lead-distribution', [LeadDistributionController::class, 'update'])->name('lead-distribution.update');
     Route::post('/admin/lead-distribution/run', [LeadDistributionController::class, 'runNow'])->name('lead-distribution.run');
@@ -145,8 +149,6 @@ Route::middleware(['auth', 'admin', 'tenant'])->group(function () {
 Route::middleware(['auth', 'tenant'])->group(function () {
     Route::get('/view-data', [\App\Http\Controllers\Admin\DataController::class, 'viewIndex'])->name('view-data.index');
     Route::post('/data/bulk-assign', [\App\Http\Controllers\Admin\DataController::class, 'bulkAssign'])->name('data.bulk-assign');
-    Route::get('/convert-leads', [\App\Http\Controllers\Admin\DataController::class, 'convertIndex'])->name('convert-leads.index');
-    Route::post('/convert-leads', [\App\Http\Controllers\Admin\DataController::class, 'convertLeads'])->name('convert-leads.store');
 });
 
 /* Tenant CRM — agents */

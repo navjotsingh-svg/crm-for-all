@@ -119,10 +119,13 @@
     </div>
 
     <div class="row g-3 mb-4">
-        <div class="col-lg-6 mb-3 mb-lg-0">
+        <div class="col-lg-4 mb-3 mb-lg-0">
             @include('partials.lead-distribution-widget', ['leadDistribution' => $leadDistribution ?? []])
         </div>
-        <div class="col-lg-6">
+        <div class="col-lg-4 mb-3 mb-lg-0">
+            @include('partials.data-distribution-widget', ['dataDistribution' => $dataDistribution ?? []])
+        </div>
+        <div class="col-lg-4">
             @include('partials.best-calling-hours-widget', ['bestCallingHours' => $bestCallingHours ?? []])
         </div>
     </div>

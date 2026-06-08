@@ -38,7 +38,7 @@
 <div class="alert alert-light border mb-3 py-2 small">
     <i class="fas fa-info-circle text-primary mr-1"></i>
     @if($canManageLeads)
-    <strong>Data</strong> = raw rows from anywhere. Assign to team → agents call and qualify → convert <strong>Interested</strong> rows to hot <strong>Leads</strong>.
+    <strong>Data</strong> = raw rows from anywhere. Use <a href="{{ route('data-distribution.index') }}">Data distribution</a> or manual assign → agents call and qualify → edit row and <strong>Convert to hot lead</strong> when interested.
     @else
     Call your assigned data rows. When the client is interested, update status — your manager converts qualified data to hot Leads.
     @endif
@@ -113,24 +113,15 @@
     <form method="POST" action="{{ $bulkAssignRoute }}" id="dataBulkAssignForm">
         @csrf
         <div class="p-3 border-bottom bg-light">
-            <div class="row align-items-center">
-                <div class="col-md-8 d-flex flex-wrap align-items-center gap-2 mb-2 mb-md-0">
-                    <span class="font-weight-bold small text-muted mr-2"><i class="fas fa-user-check mr-1"></i> Assign to team</span>
-                    <select name="user_id" class="form-control custom-select" style="max-width:220px" required>
-                        <option value="">Select agent…</option>
-                        @foreach($users as $user)
-                        <option value="{{ $user->id }}">{{ $user->name }}</option>
-                        @endforeach
-                    </select>
-                    <button type="submit" class="btn btn-success btn-sm btn-filter">Apply to selected</button>
-                </div>
-                <div class="col-md-4 text-md-right">
-                    @can('convert_leads')
-                    <a href="{{ route('convert-leads.index', request()->only(['search', 'status']) + ['interested_only' => 1]) }}" class="btn btn-sm btn-primary">
-                        <i class="fas fa-exchange-alt mr-1"></i> Convert to lead
-                    </a>
-                    @endcan
-                </div>
+            <div class="d-flex flex-wrap align-items-center gap-2">
+                <span class="font-weight-bold small text-muted mr-2"><i class="fas fa-user-check mr-1"></i> Assign to team</span>
+                <select name="user_id" class="form-control custom-select" style="max-width:220px" required>
+                    <option value="">Select agent…</option>
+                    @foreach($users as $user)
+                    <option value="{{ $user->id }}">{{ $user->name }}</option>
+                    @endforeach
+                </select>
+                <button type="submit" class="btn btn-success btn-sm btn-filter">Apply to selected</button>
             </div>
         </div>
     @else
@@ -180,7 +171,7 @@
                     <td>{{ $lead->created_at->format('M d, Y') }}</td>
                     <td class="text-right text-nowrap">
                         <a href="{{ route($showRoute, $lead->id) }}" class="btn btn-sm btn-outline-info" title="Open & log call"><i class="fas fa-eye"></i></a>
-                        @if($isAdmin)
+                        @if($canManageLeads)
                         <button type="button" class="btn btn-sm btn-outline-primary js-lead-edit-drawer"
                             data-lead-id="{{ $lead->id }}" data-lead-name="{{ $lead->name }}"><i class="fas fa-edit"></i></button>
                         @endif
@@ -198,8 +189,32 @@
         </table>
     </div>
     @if($canManageLeads)</form>@endif
-    @if($leads->hasPages())
-    <div class="table-footer p-3">{{ $leads->links() }}</div>
+
+    @if($leads->total() > 0)
+    <div class="crm-pagination-wrap">
+        <div class="crm-pagination-meta">
+            @if($leads->firstItem())
+            <span class="crm-pagination-range">
+                Showing <strong>{{ number_format($leads->firstItem()) }}–{{ number_format($leads->lastItem()) }}</strong>
+                of <strong>{{ number_format($leads->total()) }}</strong> data rows
+            </span>
+            @else
+            <span class="crm-pagination-range">
+                <strong>{{ number_format($leads->total()) }}</strong> data rows
+            </span>
+            @endif
+            @if($leads->hasPages())
+            <span class="crm-pagination-page text-muted">
+                Page {{ $leads->currentPage() }} of {{ $leads->lastPage() }}
+            </span>
+            @endif
+        </div>
+        @if($leads->hasPages())
+        <div class="crm-pagination-nav">
+            {{ $leads->appends(request()->query())->links('pagination.crm') }}
+        </div>
+        @endif
+    </div>
     @endif
 </div>
 

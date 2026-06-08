@@ -54,11 +54,29 @@
     </div>
 
     @if($a['overdue_follow_ups']->count())
-    <div class="alert alert-danger rounded-lg mb-4">
-        <strong>Overdue follow-ups:</strong>
-        @foreach($a['overdue_follow_ups'] as $fu)
-        <a href="{{ route('leads.show', $fu->lead_id) }}" class="badge badge-light ml-1">{{ $fu->lead->name ?? 'Lead' }} ({{ $fu->follow_up_date?->format('M d') }})</a>
-        @endforeach
+    <div class="crm-panel crm-panel-elevated mb-4 crm-overdue-panel" id="overdue-follow-ups">
+        <div class="crm-panel-header">
+            <h5><i class="fas fa-exclamation-triangle text-danger mr-2"></i>Overdue follow-ups</h5>
+            <span class="crm-overdue-count">{{ $a['overdue_follow_ups']->count() }} need action</span>
+        </div>
+        <ul class="crm-staff-activity-list mb-0">
+            @foreach($a['overdue_follow_ups'] as $fu)
+            <li class="crm-overdue-item">
+                <a href="{{ route('leads.show', $fu->lead_id) }}">
+                    <span class="act-icon" style="background:#fee2e2;color:#dc2626;"><i class="fas fa-exclamation-circle"></i></span>
+                    <span>
+                        <span class="act-title">{{ $fu->lead->name ?? 'Lead' }}</span>
+                        <span class="act-meta d-block">
+                            Due {{ $fu->follow_up_date?->format('M d, Y') }}
+                            @if($fu->remark)
+                            · {{ $fu->remark }}
+                            @endif
+                        </span>
+                    </span>
+                </a>
+            </li>
+            @endforeach
+        </ul>
     </div>
     @endif
 

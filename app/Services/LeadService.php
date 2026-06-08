@@ -135,6 +135,13 @@ class LeadService
         return $lead->fresh();
     }
 
+    public function convertDataToLead(Lead $lead): Lead
+    {
+        DumpLead::where('lead_id', $lead->id)->delete();
+
+        return $lead->fresh();
+    }
+
     public function createInDataPool(array $data, string $syncSource = 'import'): Lead
     {
         if (empty($data['status'])) {

@@ -109,7 +109,6 @@ class LeadDistributionService
                 $assigneeId,
                 'auto_distribution'
             );
-            DumpLead::where('lead_id', $lead->id)->delete();
             $lastUserId = $assigneeId;
             $cursor++;
             $result['assigned']++;

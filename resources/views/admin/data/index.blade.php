@@ -25,17 +25,12 @@
         <div class="hero-inner d-flex flex-wrap justify-content-between align-items-center gap-3">
             <div>
                 <h1><i class="fas fa-database mr-2"></i>Data</h1>
-                <p class="hero-sub mb-0">Raw row data from anywhere — assign to team, call to qualify, convert hot enquiries to Leads.</p>
+                <p class="hero-sub mb-0">Raw row data from anywhere — assign to team, call to qualify, edit and convert hot enquiries to Leads.</p>
             </div>
             <div class="d-flex flex-wrap gap-2">
                 <a href="{{ route('data.create') }}" class="btn btn-hero"><i class="fas fa-plus mr-1"></i> Add data</a>
+                <a href="{{ route('data-distribution.index') }}" class="btn btn-outline-light btn-hero"><i class="fas fa-random mr-1"></i> Distribution</a>
                 <a href="#import-data" class="btn btn-outline-light btn-hero"><i class="fas fa-file-import mr-1"></i> Import data</a>
-                <a href="{{ route('convert-leads.index', ['interested_only' => 1]) }}" class="btn btn-outline-light btn-hero">
-                    <i class="fas fa-exchange-alt mr-1"></i> Convert to lead
-                    @if(($stats['interested'] ?? 0) > 0)
-                    <span class="badge badge-light ml-1">{{ $stats['interested'] }}</span>
-                    @endif
-                </a>
             </div>
         </div>
     </div>

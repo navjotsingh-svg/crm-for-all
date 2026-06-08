@@ -21,6 +21,7 @@
         'budgetOptions' => $budgetOptions,
         'hideFollowUp' => true,
         'canManageLeads' => $canManageLeads,
+        'canConvertLeads' => $canConvertLeads ?? false,
     ])
 
     <div class="crm-drawer-form-footer">

@@ -405,16 +405,16 @@ return [
         'can'  => 'admin',
     ],
     [
+        'text' => 'Data distribution',
+        'url'  => 'admin/data-distribution',
+        'icon' => 'fas fa-random',
+        'can'  => 'admin',
+    ],
+    [
         'text' => 'View data',
         'url'  => 'view-data',
         'icon' => 'fas fa-table',
         'can'  => 'sales_manager',
-    ],
-    [
-        'text' => 'Convert leads',
-        'url'  => 'convert-leads',
-        'icon' => 'fas fa-exchange-alt',
-        'can'  => 'convert_leads',
     ],
     [
         'text' => 'Integrations',

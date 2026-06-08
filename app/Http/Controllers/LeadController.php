@@ -611,7 +611,8 @@ public function editForm($id)
     $isAdmin = auth()->user()->role === 'admin';
 
     $formData = $this->leadFormData($this->canManageLeads());
-    if ($lead->isInDataPool()) {
+    $inDataPool = $lead->isInDataPool();
+    if ($inDataPool) {
         $formData['statuses'] = collect(app(LeadService::class)->dataStatuses())
             ->map(fn ($name) => (object) ['name' => $name]);
     }
@@ -619,7 +620,8 @@ public function editForm($id)
     return view('partials.lead-edit-drawer-form', array_merge(
         [
             'lead' => $lead,
-            'dataPool' => $lead->isInDataPool(),
+            'dataPool' => $inDataPool,
+            'canConvertLeads' => auth()->user()->canConvertLeads(),
             'updateRoute' => $isAdmin
                 ? route('all-leads.update', $lead->id)
                 : route('leads.update', $lead->id),
@@ -630,10 +632,17 @@ public function editForm($id)
 
 public function update(LeadRequest $request, $id, LeadService $leadService)
 {
-    $lead = Lead::findOrFail($id);
+    $lead = Lead::with('dumpLead')->findOrFail($id);
     $this->authorizeLead($lead);
     $isAdmin = auth()->user()->role === 'admin';
     $fromDrawer = $request->header('X-Lead-Edit-Drawer') || $request->boolean('from_drawer');
+    $convertToLead = $request->boolean('convert_to_lead')
+        && $lead->isInDataPool()
+        && auth()->user()->canConvertLeads();
+
+    if ($convertToLead) {
+        abort_unless(auth()->user()->canConvertLeads(), 403);
+    }
 
     try {
         $leadService->update($lead, $request->validated());
@@ -645,10 +654,16 @@ public function update(LeadRequest $request, $id, LeadService $leadService)
         return back()->with('error', $e->getMessage())->withInput();
     }
 
-    if ($fromDrawer) {
-        $showRoute = $isAdmin ? 'all-leads.show' : 'leads.show';
-        $message = 'Lead updated successfully.';
+    if ($convertToLead) {
+        $leadService->convertDataToLead($lead->fresh());
+    }
 
+    $showRoute = $isAdmin ? 'all-leads.show' : 'leads.show';
+    $message = $convertToLead
+        ? 'Converted to hot lead successfully.'
+        : 'Lead updated successfully.';
+
+    if ($fromDrawer) {
         if ($request->expectsJson()) {
             return response()->json([
                 'success' => true,
@@ -660,8 +675,12 @@ public function update(LeadRequest $request, $id, LeadService $leadService)
         return redirect()->route($showRoute, $lead->id)->with('success', $message);
     }
 
+    if ($convertToLead) {
+        return redirect()->route($showRoute, $lead->id)->with('success', $message);
+    }
+
     return redirect()->route($isAdmin ? 'all-leads.index' : 'leads.index')
-        ->with('success', 'Lead updated successfully.');
+        ->with('success', $message);
 }
 
 public function updateStatus(Request $request, $id): JsonResponse|RedirectResponse

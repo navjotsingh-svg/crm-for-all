@@ -9,3 +9,4 @@ Artisan::command('inspire', function () {
 })->purpose('Display an inspiring quote');
 
 Schedule::command('leads:distribute')->everyFifteenMinutes();
+Schedule::command('data:distribute')->everyFifteenMinutes();

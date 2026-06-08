@@ -1,4 +1,5 @@
 @php
+    $isInDataPool = $isInDataPool ?? ($lead->isInDataPool() ?? false);
     $location = collect([$lead->location, $lead->city, $lead->state, $lead->pincode])->filter()->join(', ');
     $chips = [
         ['Phone', $lead->phone ? '<a href="tel:'.e($lead->phone).'" class="crm-phone-link">'.e($lead->phone).'</a>' : '—', true],
@@ -7,7 +8,7 @@
         $chips[] = ['Alt phone', e($lead->alternate_phone), false];
     }
     $chips[] = ['Email', $lead->email ? '<a href="mailto:'.e($lead->email).'">'.e($lead->email).'</a>' : '—', true];
-    if ($lead->stage) {
+    if (! $isInDataPool && $lead->stage) {
         $chips[] = ['Stage', e($lead->stage), false];
     }
     if ($lead->business_name) {
@@ -15,9 +16,11 @@
     }
     $chips[] = ['Location', $location ?: '—', false];
     $chips[] = ['Source', e($lead->source ?? '—'), false];
-    $chips[] = ['Project', e($lead->project ?? '—'), false];
-    $chips[] = ['Property', e($lead->property_type ?? '—'), false];
-    $chips[] = ['Budget', e($lead->budget ?? '—'), false];
+    if (! $isInDataPool) {
+        $chips[] = ['Project', e($lead->project ?? '—'), false];
+        $chips[] = ['Property', e($lead->property_type ?? '—'), false];
+        $chips[] = ['Budget', e($lead->budget ?? '—'), false];
+    }
     $chips[] = ['Assigned', e($lead->user->name ?? 'Unassigned'), false];
     $chips[] = ['Created', $lead->created_at->format('M d, Y · h:i A'), false];
     if ($lead->meta_campaign_name) {

@@ -517,7 +517,161 @@
     margin-top: 0.35rem;
 }
 
+/* —— Data pool qualify panel —— */
+.crm-data-qualify-panel {
+    background: linear-gradient(180deg, #fff 0%, #f8fafc 100%);
+}
+
+.crm-data-qualify-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+}
+
+.crm-data-qualify-card {
+    background: #fff;
+    border: 1px solid #e8eef4;
+    border-radius: 16px;
+    padding: 1.15rem 1.25rem;
+    box-shadow: 0 2px 12px rgba(15, 23, 42, 0.04);
+}
+
+.crm-data-qualify-card-head {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+}
+
+.crm-data-qualify-card-head h6 {
+    font-weight: 700;
+    font-size: 0.95rem;
+    color: #0f172a;
+}
+
+.crm-data-qualify-card-head p {
+    font-size: 0.78rem;
+    color: #94a3b8;
+}
+
+.crm-data-qualify-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    font-size: 1rem;
+}
+
+.crm-data-qualify-icon.tone-status {
+    background: #ede9fe;
+    color: #6d28d9;
+}
+
+.crm-data-qualify-icon.tone-call {
+    background: #dbeafe;
+    color: #2563eb;
+}
+
+.crm-data-status-pills {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.5rem;
+}
+
+.crm-data-status-pill {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.65rem 0.85rem;
+    border-radius: 12px;
+    border: 2px solid #e8eef4;
+    background: #fafbfc;
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: #475569;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    text-align: left;
+}
+
+.crm-data-status-pill i {
+    width: 1.1rem;
+    text-align: center;
+    flex-shrink: 0;
+}
+
+.crm-data-status-pill:hover:not(:disabled) {
+    border-color: #cbd5e1;
+    background: #fff;
+}
+
+.crm-data-status-pill.is-active {
+    border-color: transparent;
+    color: #fff;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.12);
+}
+
+.crm-data-status-pill.tone-new.is-active { background: linear-gradient(135deg, #2563eb, #3b82f6); }
+.crm-data-status-pill.tone-muted.is-active { background: linear-gradient(135deg, #64748b, #94a3b8); }
+.crm-data-status-pill.tone-interested.is-active { background: linear-gradient(135deg, #16a34a, #22c55e); }
+.crm-data-status-pill.tone-dead.is-active { background: linear-gradient(135deg, #dc2626, #ef4444); }
+
+.crm-data-status-pill.is-updating {
+    opacity: 0.65;
+}
+
+.crm-data-call-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.65rem;
+    margin-bottom: 0.65rem;
+}
+
+.crm-data-field-label {
+    display: block;
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: #94a3b8;
+    margin-bottom: 0.3rem;
+}
+
+.crm-data-call-form .form-control {
+    border-radius: 10px;
+    border-color: #e2e8f0;
+    font-size: 0.88rem;
+}
+
+.crm-data-call-form .form-control:focus {
+    border-color: #3b82f6;
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+}
+
+.crm-data-call-submit {
+    border-radius: 11px;
+    font-weight: 700;
+    padding: 0.5rem 1.25rem;
+    background: linear-gradient(135deg, #2563eb, #3b82f6);
+    border: none;
+}
+
+@media (max-width: 991px) {
+    .crm-data-qualify-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
 @media (max-width: 576px) {
+    .crm-data-status-pills {
+        grid-template-columns: 1fr;
+    }
+    .crm-data-call-row {
+        grid-template-columns: 1fr;
+    }
     .crm-lead-chips {
         grid-template-columns: 1fr;
     }

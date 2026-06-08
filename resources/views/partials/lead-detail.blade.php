@@ -58,16 +58,44 @@
                 @endif
             </div>
         </div>
-        @include('partials.lead-info-summary', ['lead' => $lead])
+        @include('partials.lead-info-summary', ['lead' => $lead, 'isInDataPool' => $isInDataPool])
+    </div>
+
+    @if($isInDataPool)
+    <div class="crm-panel crm-data-qualify-panel mb-3 p-4">
+        <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+            <div>
+                <h5 class="crm-lead-section-title mb-1">
+                    <i class="fas fa-headset text-primary mr-2"></i>Qualify this data
+                </h5>
+                <p class="text-muted small mb-0">Log each call and set status. When interested, manager can convert to a hot lead via Edit.</p>
+            </div>
+            @if(auth()->user()->canConvertLeads())
+            <button type="button" class="btn btn-sm btn-outline-primary js-lead-edit-drawer"
+                data-lead-id="{{ $lead->id }}" data-lead-name="{{ $lead->name }}">
+                <i class="fas fa-exchange-alt mr-1"></i> Convert to lead
+            </button>
+            @endif
+        </div>
+        @include('partials.lead-activities', [
+            'isAdmin' => $isAdmin,
+            'isInDataPool' => $isInDataPool,
+        ])
     </div>
 
     @include('partials.lead-history-tree', [
         'timelineByDate' => $timelineByDate,
         'isAdmin' => $isAdmin,
+        'isInDataPool' => true,
+    ])
+    @else
+    @include('partials.lead-history-tree', [
+        'timelineByDate' => $timelineByDate,
+        'isAdmin' => $isAdmin,
+        'isInDataPool' => false,
     ])
 
     <div class="row crm-lead-bottom-row">
-        @unless($isInDataPool)
         <div class="col-lg-6 mb-3">
             <div class="crm-panel crm-lead-side-panel h-100">
                 @include('partials.lead-contact-compose', [
@@ -78,26 +106,19 @@
                 ])
             </div>
         </div>
-        @endunless
-        <div class="{{ $isInDataPool ? 'col-lg-12' : 'col-lg-6' }} mb-3">
+        <div class="col-lg-6 mb-3">
             <div class="crm-panel crm-lead-side-panel h-100 p-4">
-                @if($isInDataPool)
-                <div class="alert alert-light border mb-3 py-2 small text-muted">
-                    <i class="fas fa-info-circle mr-1"></i>
-                    This is raw Data, not a hot Lead yet. WhatsApp, visits, and follow-ups unlock after convert to Leads.
-                    @can('convert_leads')<a href="{{ route('convert-leads.index') }}" class="alert-link">Convert to lead</a>@endcan
-                </div>
-                @endif
                 <h5 class="crm-lead-section-title mb-3">
                     <i class="fas fa-plus-circle text-primary mr-2"></i>Log activity
                 </h5>
                 @include('partials.lead-activities', [
                     'isAdmin' => $isAdmin,
-                    'isInDataPool' => $isInDataPool,
+                    'isInDataPool' => false,
                 ])
             </div>
         </div>
     </div>
+    @endif
 </div>
 
 @include('partials.lead-edit-drawer', ['isAdmin' => $isAdmin])

@@ -24,14 +24,8 @@
         <div class="hero-inner d-flex flex-wrap justify-content-between align-items-center gap-3">
             <div>
                 <h1><i class="fas fa-database mr-2"></i>Data</h1>
-                <p class="hero-sub mb-0">Raw data rows — assign team, track calls, convert interested rows to hot Leads.</p>
+                <p class="hero-sub mb-0">Raw data rows — assign team, track calls, edit and convert interested rows to hot Leads.</p>
             </div>
-            <a href="{{ route('convert-leads.index', ['interested_only' => 1]) }}" class="btn btn-hero">
-                <i class="fas fa-exchange-alt mr-1"></i> Convert to lead
-                @if(($stats['interested'] ?? 0) > 0)
-                <span class="badge badge-light ml-1">{{ $stats['interested'] }}</span>
-                @endif
-            </a>
         </div>
     </div>
 
@@ -41,4 +35,8 @@
         'canManageLeads' => $canManageLeads ?? true,
     ])
 </div>
+
+@if($canManageLeads ?? false)
+@include('partials.lead-edit-drawer', ['isAdmin' => false])
+@endif
 @stop

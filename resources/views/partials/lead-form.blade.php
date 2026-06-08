@@ -217,3 +217,25 @@
         @endunless
     </div>
 </div>
+
+@if(($dataPool ?? false) && ($canConvertLeads ?? false))
+<div class="crm-form-section">
+    <div class="crm-form-section-header">
+        <span class="crm-form-section-icon emerald"><i class="fas fa-exchange-alt"></i></span>
+        <div>
+            <h3 class="crm-form-section-title">Move to leads</h3>
+            <p class="crm-form-section-desc">When the client is interested, convert this row to a hot lead in your pipeline</p>
+        </div>
+    </div>
+    <div class="crm-form-field mb-0">
+        <label class="d-flex align-items-start gap-2 mb-0" style="cursor:pointer;">
+            <input type="checkbox" name="convert_to_lead" value="1" class="mt-1"
+                {{ old('convert_to_lead') ? 'checked' : '' }}>
+            <span>
+                <strong>Convert to hot lead</strong>
+                <span class="d-block text-muted small">Removes this row from Data and shows it in Leads after you save.</span>
+            </span>
+        </label>
+    </div>
+</div>
+@endif
