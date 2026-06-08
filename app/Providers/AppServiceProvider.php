@@ -37,6 +37,14 @@ class AppServiceProvider extends ServiceProvider
         });
 
         Gate::define('staff', function ($user) {
+            return in_array($user->role, ['staff', 'sales_manager'], true);
+        });
+
+        Gate::define('convert_leads', function ($user) {
+            return $user->canConvertLeads();
+        });
+
+        Gate::define('agent', function ($user) {
             return $user->role === 'staff';
         });
     }

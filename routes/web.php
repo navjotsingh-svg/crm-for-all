@@ -84,6 +84,9 @@ Route::middleware(['auth', 'super_admin'])->prefix('superadmin')->name('superadm
 /* Tenant CRM — agency admin */
 Route::middleware(['auth', 'admin', 'tenant'])->group(function () {
     Route::get('/admin/dashboard', [ProfileController::class, 'companyDashboard'])->name('dashboard');
+    Route::get('/admin/data', [\App\Http\Controllers\Admin\DataController::class, 'index'])->name('data.index');
+    Route::get('/admin/data/create', [\App\Http\Controllers\Admin\DataController::class, 'create'])->name('data.create');
+    Route::post('/admin/data/create', [\App\Http\Controllers\Admin\DataController::class, 'store'])->name('data.store');
     Route::get('/admin/lead-distribution', [LeadDistributionController::class, 'index'])->name('lead-distribution.index');
     Route::put('/admin/lead-distribution', [LeadDistributionController::class, 'update'])->name('lead-distribution.update');
     Route::post('/admin/lead-distribution/run', [LeadDistributionController::class, 'runNow'])->name('lead-distribution.run');
@@ -138,9 +141,18 @@ Route::middleware(['auth', 'admin', 'tenant'])->group(function () {
     Route::post('admin/visits/{visit}/complete', [LeadActivityController::class, 'completeVisit'])->name('all-leads.visits.complete');
 });
 
+/* Tenant CRM — data pool (assign, review, convert) */
+Route::middleware(['auth', 'tenant'])->group(function () {
+    Route::get('/view-data', [\App\Http\Controllers\Admin\DataController::class, 'viewIndex'])->name('view-data.index');
+    Route::post('/data/bulk-assign', [\App\Http\Controllers\Admin\DataController::class, 'bulkAssign'])->name('data.bulk-assign');
+    Route::get('/convert-leads', [\App\Http\Controllers\Admin\DataController::class, 'convertIndex'])->name('convert-leads.index');
+    Route::post('/convert-leads', [\App\Http\Controllers\Admin\DataController::class, 'convertLeads'])->name('convert-leads.store');
+});
+
 /* Tenant CRM — agents */
 Route::middleware(['auth', 'staff', 'tenant'])->group(function () {
     Route::get('/staff/dashboard', [ProfileController::class, 'companyDashboard'])->name('company-dashboard');
+    Route::get('/my-data', [\App\Http\Controllers\Admin\DataController::class, 'staffIndex'])->name('my-data.index');
     Route::get('leads/{lead}/edit-form', [LeadController::class, 'editForm'])->name('leads.edit-form');
     Route::resource('leads', LeadController::class);
     Route::post('staff/leads/{id}/status', [LeadController::class, 'updateStatus'])->name('leads.update-status');

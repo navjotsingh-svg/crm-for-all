@@ -1,5 +1,6 @@
 @php
     $isAdmin = $isAdmin ?? (auth()->user()->role === 'admin');
+    $isInDataPool = $isInDataPool ?? ($lead->isInDataPool() ?? false);
     $followRoute = $isAdmin ? route('all-leads.followup', $lead->id) : route('leads.followup', $lead->id);
     $callRoute = $isAdmin ? route('all-leads.calls.store', $lead->id) : route('leads.calls.store', $lead->id);
     $visitRoute = $isAdmin ? route('all-leads.visits.store', $lead->id) : route('leads.visits.store', $lead->id);
@@ -38,6 +39,7 @@
         </form>
     </details>
 
+    @unless($isInDataPool)
     <details class="crm-lead-action-block tone-followup">
         <summary><i class="fas fa-calendar-check"></i> Schedule follow-up</summary>
         <form method="POST" action="{{ $followRoute }}" class="crm-lead-action-form">
@@ -70,4 +72,5 @@
             <button type="submit" class="btn btn-sm btn-block crm-lead-submit tone-visit-btn">Save visit</button>
         </form>
     </details>
+    @endunless
 </div>

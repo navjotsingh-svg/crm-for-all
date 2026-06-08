@@ -42,6 +42,7 @@ class LeadActivityController extends Controller
     {
         $lead = $this->findLead($leadId);
         $this->authorizeLead($lead);
+        $this->rejectDataPoolLead($lead);
 
         LeadCall::create([
             'lead_id' => $lead->id,
@@ -59,6 +60,7 @@ class LeadActivityController extends Controller
     {
         $lead = $this->findLead($leadId);
         $this->authorizeLead($lead);
+        $this->rejectDataPoolLead($lead);
 
         $request->validate([
             'visit_date' => 'required|date',
@@ -117,7 +119,14 @@ class LeadActivityController extends Controller
 
     private function findLead($id): Lead
     {
-        return Lead::findOrFail($id);
+        return Lead::with('dumpLead')->findOrFail($id);
+    }
+
+    private function rejectDataPoolLead(Lead $lead): void
+    {
+        if ($lead->isInDataPool()) {
+            abort(403, 'This action is not available for data pool leads. Convert to active leads first.');
+        }
     }
 
     private function authorizeLead(Lead $lead): void

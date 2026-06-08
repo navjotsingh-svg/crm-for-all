@@ -349,6 +349,7 @@ return [
         'can'  => 'super_admin',
     ],
     ['header' => 'CRM', 'can' => 'admin'],
+    ['header' => 'CRM', 'can' => 'sales_manager'],
     [
         'text' => 'Reports',
         'url'  => 'reports',
@@ -386,10 +387,34 @@ return [
         'can'  => 'staff',
     ],
     [
+        'text' => 'Data',
+        'url'  => 'my-data',
+        'icon' => 'fas fa-database',
+        'can'  => 'agent',
+    ],
+    [
         'text' => 'Leads',
         'url'  => 'all-leads',
         'icon' => 'fas fa-user-plus',
         'can'  => 'admin',
+    ],
+    [
+        'text' => 'Data',
+        'url'  => 'admin/data',
+        'icon' => 'fas fa-file-import',
+        'can'  => 'admin',
+    ],
+    [
+        'text' => 'View data',
+        'url'  => 'view-data',
+        'icon' => 'fas fa-table',
+        'can'  => 'sales_manager',
+    ],
+    [
+        'text' => 'Convert leads',
+        'url'  => 'convert-leads',
+        'icon' => 'fas fa-exchange-alt',
+        'can'  => 'convert_leads',
     ],
     [
         'text' => 'Integrations',
@@ -413,12 +438,6 @@ return [
         'text' => 'Status',
         'url'  => 'status',
         'icon' => 'fas fa-info-circle',
-        'can'  => 'admin',
-    ],
-    [
-        'text' => 'Dump Leads',
-        'url'  => 'dump-leads',
-        'icon' => 'fas fa-trash-alt',
         'can'  => 'admin',
     ],
     [

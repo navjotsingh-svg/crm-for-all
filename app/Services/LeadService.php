@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\DumpLead;
 use App\Models\FollowUp;
 use App\Models\Lead;
 use App\Models\User;
@@ -16,6 +17,21 @@ class LeadService
     public function sources(): array
     {
         return config('lead_sources.sources', []);
+    }
+
+    public function dataStatuses(): array
+    {
+        return config('data_statuses.statuses', ['New', 'Not connected', 'Interested', 'Not interested']);
+    }
+
+    public function dataConvertibleStatuses(): array
+    {
+        return config('data_statuses.convertible', ['Interested']);
+    }
+
+    public function defaultDataStatus(): string
+    {
+        return config('data_statuses.default', 'New');
     }
 
     public function stages(): array
@@ -117,6 +133,22 @@ class LeadService
         app(LeadScoreService::class)->refresh($lead);
 
         return $lead->fresh();
+    }
+
+    public function createInDataPool(array $data, string $syncSource = 'import'): Lead
+    {
+        if (empty($data['status'])) {
+            $data['status'] = $this->defaultDataStatus();
+        }
+
+        $lead = $this->create($data, $syncSource);
+
+        DumpLead::firstOrCreate(
+            ['lead_id' => $lead->id],
+            ['user_id' => Auth::id(), 'remark' => '']
+        );
+
+        return $lead;
     }
 
     public function update(Lead $lead, array $data): Lead

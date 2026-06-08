@@ -10,6 +10,7 @@
     @include('partials.lead-form', [
         'lead' => $lead,
         'isAdmin' => $isAdmin,
+        'dataPool' => $dataPool ?? false,
         'users' => $users,
         'projects' => $projects,
         'statuses' => $statuses,

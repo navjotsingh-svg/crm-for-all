@@ -12,6 +12,7 @@
         'Booked' => 'status-booked',
         'On Hold' => 'status-hold',
         'Dead' => 'status-dead',
+        'Not interested' => 'status-dead',
         default => 'status-default',
     };
     $options = $statusOptions ?? collect();

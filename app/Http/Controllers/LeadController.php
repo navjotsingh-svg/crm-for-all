@@ -354,26 +354,38 @@ public function pasteImport(Request $request, LeadService $leadService)
         }
 
         try {
-            $leadService->create([
+            $payload = [
                 'name' => $name,
                 'phone' => $phone,
                 'location' => $location,
                 'source' => $request->source,
-                'status' => config('meta.default_status', 'New'),
+                'status' => $request->input('redirect') === 'data'
+                    ? config('data_statuses.default', 'New')
+                    : config('meta.default_status', 'New'),
                 'user_id' => $request->user_id,
-            ], 'import');
+            ];
+            if ($request->input('redirect') === 'data') {
+                $leadService->createInDataPool($payload, 'import');
+            } else {
+                $leadService->create($payload, 'import');
+            }
             $success++;
         } catch (\InvalidArgumentException) {
             $duplicates[] = $phone;
         }
     }
 
-    $msg = "{$success} leads imported.";
+    $label = $request->input('redirect') === 'data' ? 'data row(s)' : 'leads';
+    $msg = "{$success} {$label} imported.";
     if ($duplicates) {
         $msg .= ' Duplicates skipped: '.implode(', ', $duplicates);
     }
     if ($invalid) {
         $msg .= ' Invalid: '.implode(' | ', $invalid);
+    }
+
+    if ($request->input('redirect') === 'data' && auth()->user()->role === 'admin') {
+        return redirect()->route('data.index')->with('success', $msg);
     }
 
     $route = auth()->user()->role === 'admin' ? 'all-leads.index' : 'leads.index';
@@ -400,9 +412,6 @@ public function bulkAssign(Request $request)
     Lead::whereIn('id', $leadIds)
         ->where('company_id', auth()->user()->company_id)
         ->update(['user_id' => $assignee->id]);
-    \DB::table('dump_leads')
-        ->whereIn('lead_id', $leadIds)
-        ->delete();
 
     app(\App\Services\LeadActivityLogger::class)->logBulkAssign($leadIds, $assignee->id);
 
@@ -414,12 +423,25 @@ public function import(Request $request)
         'file' => 'required|mimes:xlsx,xls'
     ]);
    // dd($request->file('file'));
-    Excel::import(new LeadsImport, $request->file('file'));
-    if(auth()->user()->role != 'admin'){
-        return redirect()->route('leads.index')->with('success', 'Leads imported successfully');
-    } else {
-        return redirect()->route('all-leads.index')->with('success', 'Leads imported successfully');
+    if ($request->input('redirect') === 'data') {
+        app()->instance('leads.import_to_data_pool', true);
     }
+
+    Excel::import(new LeadsImport, $request->file('file'));
+
+    if (app()->bound('leads.import_to_data_pool')) {
+        app()->forgetInstance('leads.import_to_data_pool');
+    }
+
+    if ($request->input('redirect') === 'data' && auth()->user()->role === 'admin') {
+        return redirect()->route('data.index')->with('success', 'Data imported successfully.');
+    }
+
+    if (auth()->user()->role != 'admin') {
+        return redirect()->route('leads.index')->with('success', 'Leads imported successfully');
+    }
+
+    return redirect()->route('all-leads.index')->with('success', 'Leads imported successfully');
 }
 
 public function followUp(Request $request)
@@ -496,6 +518,9 @@ public function create()
 {
     $canManageLeads = $this->canManageLeads();
     $isAdmin = auth()->user()->role === 'admin';
+    if (request('pool') === 'data' && $isAdmin) {
+        return redirect()->route('data.create');
+    }
 
     return view(
         $isAdmin ? 'admin_leads.create' : 'leads.create',
@@ -510,9 +535,17 @@ public function store(LeadRequest $request, LeadService $leadService)
     }
 
     try {
-        $leadService->create($request->validated(), 'manual');
+        if ($request->input('data_pool')) {
+            $leadService->createInDataPool($request->validated(), 'manual');
+        } else {
+            $leadService->create($request->validated(), 'manual');
+        }
     } catch (\InvalidArgumentException $e) {
         return back()->with('error', $e->getMessage())->withInput();
+    }
+
+    if ($request->input('data_pool') && auth()->user()->role === 'admin') {
+        return redirect()->route('data.index')->with('success', 'Data row added successfully.');
     }
 
     return redirect()->route(auth()->user()->role === 'admin' ? 'all-leads.index' : 'leads.index')
@@ -521,7 +554,7 @@ public function store(LeadRequest $request, LeadService $leadService)
 
 public function show($id)
 {
-    $lead = Lead::with(['followUps.user', 'user', 'calls.user', 'visits.user', 'activityLogs.user'])->findOrFail($id);
+    $lead = Lead::with(['followUps.user', 'user', 'calls.user', 'visits.user', 'activityLogs.user', 'dumpLead'])->findOrFail($id);
     $this->authorizeLead($lead);
     $isAdmin = auth()->user()->role === 'admin';
     $canManageLeads = $this->canManageLeads();
@@ -534,12 +567,15 @@ public function show($id)
 
     $timelineByDate = app(\App\Services\LeadTimelineService::class)->groupedByDate($lead);
 
+    $isInDataPool = $lead->isInDataPool();
+
     return view($isAdmin ? 'admin_leads.show' : 'leads.show', compact(
         'lead',
         'isAdmin',
         'canManageLeads',
         'timelineByDate',
-        'scoreService'
+        'scoreService',
+        'isInDataPool'
     ));
 }
 
@@ -570,18 +606,25 @@ public function edit($id)
 
 public function editForm($id)
 {
-    $lead = Lead::findOrFail($id);
+    $lead = Lead::with('dumpLead')->findOrFail($id);
     $this->authorizeLead($lead);
     $isAdmin = auth()->user()->role === 'admin';
+
+    $formData = $this->leadFormData($this->canManageLeads());
+    if ($lead->isInDataPool()) {
+        $formData['statuses'] = collect(app(LeadService::class)->dataStatuses())
+            ->map(fn ($name) => (object) ['name' => $name]);
+    }
 
     return view('partials.lead-edit-drawer-form', array_merge(
         [
             'lead' => $lead,
+            'dataPool' => $lead->isInDataPool(),
             'updateRoute' => $isAdmin
                 ? route('all-leads.update', $lead->id)
                 : route('leads.update', $lead->id),
         ],
-        $this->leadFormData($this->canManageLeads())
+        $formData
     ));
 }
 
@@ -623,10 +666,13 @@ public function update(LeadRequest $request, $id, LeadService $leadService)
 
 public function updateStatus(Request $request, $id): JsonResponse|RedirectResponse
 {
-    $lead = Lead::findOrFail($id);
+    $lead = Lead::with('dumpLead')->findOrFail($id);
     $this->authorizeLead($lead);
 
-    $validStatuses = Status::where('staus', 1)->orderBy('name')->pluck('name')->all();
+    $leadService = app(LeadService::class);
+    $validStatuses = $lead->isInDataPool()
+        ? $leadService->dataStatuses()
+        : Status::where('staus', 1)->orderBy('name')->pluck('name')->all();
 
     $request->validate([
         'status' => ['required', 'string', 'max:100', Rule::in($validStatuses)],
@@ -654,8 +700,12 @@ public function destroy($id){
 }
 
 public function storeFollowUp(Request $request, $id){
-    $lead = Lead::findOrFail($id);
+    $lead = Lead::with('dumpLead')->findOrFail($id);
     $this->authorizeLead($lead);
+
+    if ($lead->isInDataPool()) {
+        abort(403, 'Follow-ups are not available for data pool leads. Convert to active leads first.');
+    }
 
     FollowUp::create([
         'lead_id' => $id,
@@ -669,9 +719,9 @@ public function storeFollowUp(Request $request, $id){
 }
 public function storeDump(Request $request,$id){
     DumpLead::create([
-        'lead_id'=> $id,
-        'user_id'=> auth()->id(),
-        'remark'=>$request->remark
+        'lead_id' => $id,
+        'user_id' => auth()->id(),
+        'remark' => $request->remark ?? '',
     ]);
     Lead::where('id', $id)->where('user_id', auth()->id())->update(['user_id' => null]);
     return redirect()->route('leads.index')->with('success', 'Lead removed successfully');

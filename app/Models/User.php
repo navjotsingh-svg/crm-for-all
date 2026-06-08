@@ -108,6 +108,12 @@ class User extends Authenticatable
         return $this->isTenantAdmin() || $this->isSalesManager() || $this->isSeniorStaff();
     }
 
+    /** Admin or sales manager — convert data pool leads into the active pipeline. */
+    public function canConvertLeads(): bool
+    {
+        return $this->isTenantAdmin() || $this->isSalesManager();
+    }
+
     public function staffLevelLabel(): ?string
     {
         if (! $this->isStaff()) {

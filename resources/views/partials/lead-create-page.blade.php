@@ -13,7 +13,8 @@
     $propertyTypes = $propertyTypes ?? collect();
     $stateOptions = $stateOptions ?? collect();
     $budgetOptions = $budgetOptions ?? collect();
-    $indexRoute = $isAdmin ? route('all-leads.index') : route('leads.index');
+    $dataPool = $dataPool ?? false;
+    $indexRoute = $dataPool && $isAdmin ? route('data.index') : ($isAdmin ? route('all-leads.index') : route('leads.index'));
     $storeRoute = $isAdmin ? route('all-leads.store') : route('leads.store');
     $importRoute = $isAdmin ? route('all-leads.import') : route('leads.import');
     $pasteRoute = $isAdmin ? route('leads.pasteImport') : route('staff.paste-import');
@@ -30,13 +31,14 @@
     <div class="crm-master-hero mb-3">
         <div class="hero-inner">
             <div>
-                <h1><i class="fas fa-user-plus mr-2"></i>Add lead</h1>
-                <p class="hero-sub">{{ $canManageLeads ? 'Create manually, import in bulk, or connect Meta lead ads' : 'Add a new prospect to your sales pipeline' }}</p>
+                <h1><i class="fas fa-user-plus mr-2"></i>{{ $dataPool ? 'Add to data pool' : 'Add lead' }}</h1>
+                <p class="hero-sub">{{ $dataPool ? 'This lead stays in Data until converted to the active pipeline' : ($canManageLeads ? 'Create manually, import in bulk, or connect Meta lead ads' : 'Add a new prospect to your sales pipeline') }}</p>
             </div>
-            <a href="{{ $indexRoute }}" class="btn btn-hero"><i class="fas fa-arrow-left mr-1"></i> All leads</a>
+            <a href="{{ $indexRoute }}" class="btn btn-hero"><i class="fas fa-arrow-left mr-1"></i> {{ $dataPool ? 'Back to Data' : 'All leads' }}</a>
         </div>
     </div>
 
+    @unless($dataPool)
     <ul class="nav crm-form-tabs" id="leadTabs" role="tablist">
         <li class="nav-item">
             <a class="nav-link active" href="#" data-tab="single" role="tab"><i class="fas fa-user-edit"></i> Single lead</a>
@@ -55,13 +57,18 @@
         </li>
         @endif
     </ul>
+    @endunless
 
     <div id="singleTab">
         <form method="POST" action="{{ $storeRoute }}">
             @csrf
+            @if($dataPool)
+            <input type="hidden" name="data_pool" value="1">
+            @endif
             @include('partials.lead-form', [
                 'isAdmin' => $isAdmin,
                 'canManageLeads' => $canManageLeads,
+                'dataPool' => $dataPool,
                 'users' => $users,
                 'projects' => $projects,
                 'statuses' => $statuses,
@@ -76,13 +83,14 @@
                 <div>
                     <a href="{{ $indexRoute }}" class="btn btn-light border mr-2" style="border-radius:10px;">Cancel</a>
                     <button type="submit" class="btn btn-primary crm-btn-save text-white">
-                        <i class="fas fa-check mr-1"></i> Create lead
+                        <i class="fas fa-check mr-1"></i> {{ $dataPool ? 'Add to data pool' : 'Create lead' }}
                     </button>
                 </div>
             </div>
         </form>
     </div>
 
+    @unless($dataPool)
     <div id="bulkTab" style="display:none;">
         <div class="crm-form-section">
             <form method="POST" action="{{ $importRoute }}" enctype="multipart/form-data">
@@ -144,8 +152,10 @@
     </div>
 
     @endif
+    @endunless
 </div>
 
+@if(!$dataPool)
 <script>
 document.querySelectorAll('#leadTabs .nav-link[data-tab]').forEach(link => {
     link.addEventListener('click', function(e) {
@@ -162,3 +172,4 @@ document.querySelectorAll('#leadTabs .nav-link[data-tab]').forEach(link => {
     });
 });
 </script>
+@endif

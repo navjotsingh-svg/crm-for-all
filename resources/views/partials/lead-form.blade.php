@@ -2,7 +2,9 @@
     $lead = $lead ?? null;
     $isAdmin = $isAdmin ?? (auth()->user()->role === 'admin');
     $canManageLeads = $canManageLeads ?? auth()->user()->canManageAllLeads();
-    $defaultStatus = old('status', $lead->status ?? optional($statuses->first())->name ?? 'New');
+    $dataPool = $dataPool ?? false;
+    $hideFollowUp = ($hideFollowUp ?? false) || $dataPool;
+    $defaultStatus = old('status', $lead->status ?? ($dataPool ? config('data_statuses.default', 'New') : (optional($statuses->first())->name ?? 'New')));
 @endphp
 
 <div class="crm-form-section">
@@ -85,8 +87,8 @@
     <div class="crm-form-section-header">
         <span class="crm-form-section-icon amber"><i class="fas fa-filter"></i></span>
         <div>
-            <h3 class="crm-form-section-title">Pipeline &amp; deal</h3>
-            <p class="crm-form-section-desc">Status, source, project interest and budget</p>
+            <h3 class="crm-form-section-title">{{ $dataPool ? 'Qualification' : 'Pipeline &amp; deal' }}</h3>
+            <p class="crm-form-section-desc">{{ $dataPool ? 'Simple call outcome and source' : 'Status, source, project interest and budget' }}</p>
         </div>
     </div>
     <div class="row">
@@ -99,6 +101,7 @@
             </select>
             @error('status')<div class="invalid-feedback">{{ $message }}</div>@enderror
         </div>
+        @unless($dataPool)
         <div class="col-md-4 crm-form-field mb-3">
             <label>Stage</label>
             <select name="stage" class="form-control custom-select">
@@ -108,6 +111,7 @@
                 @endforeach
             </select>
         </div>
+        @endunless
         <div class="col-md-4 crm-form-field mb-3">
             <label>Source <span class="text-danger">*</span></label>
             <select name="source" class="form-control custom-select @error('source') is-invalid @enderror" required>
@@ -117,6 +121,7 @@
             </select>
             @error('source')<div class="invalid-feedback">{{ $message }}</div>@enderror
         </div>
+        @unless($dataPool)
         <div class="col-md-4 crm-form-field mb-3">
             <label>Interested project</label>
             <select name="project" class="form-control custom-select">
@@ -146,6 +151,7 @@
             </select>
             @error('budget')<div class="invalid-feedback">{{ $message }}</div>@enderror
         </div>
+        @endunless
         @if($canManageLeads)
         <div class="col-md-6 crm-form-field mb-3">
             <label>Assign to agent</label>
@@ -186,8 +192,8 @@
     <div class="crm-form-section-header">
         <span class="crm-form-section-icon slate"><i class="fas fa-sticky-note"></i></span>
         <div>
-            <h3 class="crm-form-section-title">Notes &amp; marketing</h3>
-            <p class="crm-form-section-desc">Internal notes and campaign tags (optional)</p>
+            <h3 class="crm-form-section-title">{{ $dataPool ? 'Notes' : 'Notes &amp; marketing' }}</h3>
+            <p class="crm-form-section-desc">{{ $dataPool ? 'Internal notes about this lead (optional)' : 'Internal notes and campaign tags (optional)' }}</p>
         </div>
     </div>
     <div class="row">
@@ -195,6 +201,7 @@
             <label>Notes</label>
             <textarea name="notes" class="form-control" rows="3" placeholder="Requirements, preferences, conversation summary…">{{ old('notes', $lead->notes ?? '') }}</textarea>
         </div>
+        @unless($dataPool)
         <div class="col-md-4 crm-form-field mb-3">
             <label>UTM source</label>
             <input type="text" name="utm_source" class="form-control" value="{{ old('utm_source', $lead->utm_source ?? '') }}" placeholder="google">
@@ -207,5 +214,6 @@
             <label>UTM campaign</label>
             <input type="text" name="utm_campaign" class="form-control" value="{{ old('utm_campaign', $lead->utm_campaign ?? '') }}" placeholder="summer-sale">
         </div>
+        @endunless
     </div>
 </div>

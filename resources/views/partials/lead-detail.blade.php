@@ -8,6 +8,13 @@
     $editRoute = $isAdmin ? route('all-leads.edit', $lead->id) : route('leads.edit', $lead->id);
     $initials = collect(explode(' ', $lead->name))->map(fn($w) => strtoupper(substr($w, 0, 1)))->take(2)->join('');
     $timelineByDate = $timelineByDate ?? collect();
+    $isInDataPool = $isInDataPool ?? ($lead->isInDataPool() ?? false);
+    $backRoute = match (true) {
+        $isInDataPool && ($isAdmin ?? false) => route('data.index'),
+        $isInDataPool && auth()->user()->canManageAllLeads() => route('view-data.index'),
+        $isInDataPool => route('my-data.index'),
+        default => $indexRoute,
+    };
 @endphp
 
 <div class="crm-master-wrap crm-lead-detail-page">
@@ -34,12 +41,17 @@
                 </div>
             </div>
             <div class="crm-lead-profile-actions">
-                <a href="{{ $indexRoute }}" class="crm-lead-action-btn ghost"><i class="fas fa-arrow-left"></i> Back</a>
+                <a href="{{ $backRoute }}" class="crm-lead-action-btn ghost"><i class="fas fa-arrow-left"></i> Back</a>
+                @if($isInDataPool)
+                <span class="badge badge-warning align-self-center mr-2">Data — not a hot lead yet</span>
+                @endif
                 <button type="button" class="crm-lead-action-btn primary js-lead-edit-drawer"
                     data-lead-id="{{ $lead->id }}" data-lead-name="{{ $lead->name }}"><i class="fas fa-edit"></i> Edit</button>
                 @if($lead->phone)
                 <a href="tel:{{ $lead->phone }}" class="crm-lead-action-btn call"><i class="fas fa-phone"></i></a>
+                @unless($isInDataPool)
                 <button type="button" class="crm-lead-action-btn wa crm-hero-btn-whatsapp" data-compose-tab="#tab-whatsapp"><i class="fab fa-whatsapp"></i></button>
+                @endunless
                 @endif
                 @if($lead->email)
                 <button type="button" class="crm-lead-action-btn mail crm-hero-btn-email" data-compose-tab="#tab-email"><i class="far fa-envelope"></i></button>
@@ -55,6 +67,7 @@
     ])
 
     <div class="row crm-lead-bottom-row">
+        @unless($isInDataPool)
         <div class="col-lg-6 mb-3">
             <div class="crm-panel crm-lead-side-panel h-100">
                 @include('partials.lead-contact-compose', [
@@ -65,12 +78,23 @@
                 ])
             </div>
         </div>
-        <div class="col-lg-6 mb-3">
+        @endunless
+        <div class="{{ $isInDataPool ? 'col-lg-12' : 'col-lg-6' }} mb-3">
             <div class="crm-panel crm-lead-side-panel h-100 p-4">
+                @if($isInDataPool)
+                <div class="alert alert-light border mb-3 py-2 small text-muted">
+                    <i class="fas fa-info-circle mr-1"></i>
+                    This is raw Data, not a hot Lead yet. WhatsApp, visits, and follow-ups unlock after convert to Leads.
+                    @can('convert_leads')<a href="{{ route('convert-leads.index') }}" class="alert-link">Convert to lead</a>@endcan
+                </div>
+                @endif
                 <h5 class="crm-lead-section-title mb-3">
                     <i class="fas fa-plus-circle text-primary mr-2"></i>Log activity
                 </h5>
-                @include('partials.lead-activities', ['isAdmin' => $isAdmin])
+                @include('partials.lead-activities', [
+                    'isAdmin' => $isAdmin,
+                    'isInDataPool' => $isInDataPool,
+                ])
             </div>
         </div>
     </div>

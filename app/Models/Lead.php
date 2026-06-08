@@ -56,6 +56,15 @@ class Lead extends Model
     public function dumpLeads(){
         return $this->hasMany(DumpLead::class, 'lead_id');
     }
+
+    public function isInDataPool(): bool
+    {
+        if ($this->relationLoaded('dumpLead')) {
+            return $this->dumpLead !== null;
+        }
+
+        return $this->dumpLead()->exists();
+    }
     public function getStatusClassAttribute(){
     return match($this->status){
         'Cold' => 'badge-cold',
