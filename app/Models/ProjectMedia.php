@@ -5,7 +5,7 @@ namespace App\Models;
 use App\Models\Concerns\BelongsToTenant;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Support\Facades\Storage;
+use App\Support\ProjectMediaStorage;
 
 class ProjectMedia extends Model
 {
@@ -31,7 +31,7 @@ class ProjectMedia extends Model
             return null;
         }
 
-        return Storage::disk('public')->url($this->file_path);
+        return ProjectMediaStorage::url($this->file_path);
     }
 
     public function isImage(): bool

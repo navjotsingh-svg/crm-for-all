@@ -4,9 +4,9 @@ namespace App\Services;
 
 use App\Models\Project;
 use App\Models\ProjectMedia;
+use App\Support\ProjectMediaStorage;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
-use Illuminate\Support\Facades\Storage;
 
 class ProjectMediaService
 {
@@ -80,9 +80,7 @@ class ProjectMediaService
 
     private function storeFile(Project $project, UploadedFile $file, string $folder): string
     {
-        $companyId = $project->company_id ?? 'shared';
-
-        return $file->store("projects/{$companyId}/{$project->id}/{$folder}", 'public');
+        return ProjectMediaStorage::store($project, $file, $folder);
     }
 
     private function removeMarkedMedia(Request $request): void
@@ -101,8 +99,6 @@ class ProjectMediaService
 
     private function deleteFile(?string $path): void
     {
-        if ($path && Storage::disk('public')->exists($path)) {
-            Storage::disk('public')->delete($path);
-        }
+        ProjectMediaStorage::delete($path);
     }
 }

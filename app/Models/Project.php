@@ -5,7 +5,7 @@ namespace App\Models;
 use App\Models\Concerns\BelongsToTenant;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use Illuminate\Support\Facades\Storage;
+use App\Support\ProjectMediaStorage;
 
 class Project extends Model
 {
@@ -84,7 +84,7 @@ class Project extends Model
             return null;
         }
 
-        return Storage::disk('public')->url($this->hero_image);
+        return ProjectMediaStorage::url($this->hero_image);
     }
 
     public function isCommercial(): bool

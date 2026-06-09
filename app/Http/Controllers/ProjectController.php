@@ -9,7 +9,7 @@ use App\Services\PlanLimitService;
 use App\Services\ProjectMediaService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
+use App\Support\ProjectMediaStorage;
 use Illuminate\View\View;
 
 class ProjectController extends Controller
@@ -95,11 +95,11 @@ class ProjectController extends Controller
         $project->load('media');
 
         if ($project->hero_image) {
-            Storage::disk('public')->delete($project->hero_image);
+            ProjectMediaStorage::delete($project->hero_image);
         }
 
         foreach ($project->media as $item) {
-            Storage::disk('public')->delete($item->file_path);
+            ProjectMediaStorage::delete($item->file_path);
         }
         ProjectMedia::withoutGlobalScopes()->where('project_id', $project->id)->delete();
 
