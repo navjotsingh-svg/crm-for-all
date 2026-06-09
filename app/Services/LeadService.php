@@ -82,7 +82,7 @@ class LeadService
             throw new \InvalidArgumentException('A lead with this phone number already exists.');
         }
 
-        $assigneeId = $data['user_id'] ?? null;
+        $assigneeId = ! empty($data['user_id']) ? (int) $data['user_id'] : null;
         if ($user?->isStaff() && ! $user->canManageAllLeads()) {
             $assigneeId = $user->id;
         }
@@ -190,7 +190,9 @@ class LeadService
             'utm_source' => $data['utm_source'] ?? $lead->utm_source,
             'utm_medium' => $data['utm_medium'] ?? $lead->utm_medium,
             'utm_campaign' => $data['utm_campaign'] ?? $lead->utm_campaign,
-            'user_id' => array_key_exists('user_id', $data) ? $data['user_id'] : $lead->user_id,
+            'user_id' => array_key_exists('user_id', $data)
+                ? (! empty($data['user_id']) ? (int) $data['user_id'] : null)
+                : $lead->user_id,
         ]);
 
         $lead = $lead->fresh();

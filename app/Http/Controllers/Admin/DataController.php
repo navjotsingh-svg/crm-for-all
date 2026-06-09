@@ -143,6 +143,51 @@ class DataController extends Controller
         return back()->with('success', count($leadIds).' data row(s) assigned to '.$assignee->name.'.');
     }
 
+    public function bulkConvertInterested(Request $request, LeadService $leadService): RedirectResponse
+    {
+        if (! auth()->user()->canConvertLeads()) {
+            abort(403, 'Unauthorized');
+        }
+
+        $companyId = auth()->user()->company_id;
+        $convertible = $leadService->dataConvertibleStatuses();
+        $dumpIds = DumpLead::query()->pluck('lead_id');
+
+        $query = Lead::query()
+            ->when($companyId, fn ($q) => $q->where('company_id', $companyId))
+            ->whereIn('id', $dumpIds)
+            ->whereIn('status', $convertible);
+
+        if ($request->boolean('convert_all')) {
+            // All interested rows in the data pool.
+        } elseif ($request->filled('lead_ids')) {
+            $request->validate([
+                'lead_ids' => 'required|array|min:1',
+                'lead_ids.*' => 'integer|exists:leads,id',
+            ]);
+            $validIds = DumpLead::query()
+                ->whereIn('lead_id', $request->lead_ids)
+                ->pluck('lead_id');
+            $query->whereIn('id', $validIds);
+        } else {
+            return back()->with('error', 'Select data rows to convert, or use convert all interested.');
+        }
+
+        $leads = $query->get();
+
+        if ($leads->isEmpty()) {
+            return back()->with('error', 'No interested data rows found to convert.');
+        }
+
+        foreach ($leads as $lead) {
+            $leadService->convertDataToLead($lead);
+        }
+
+        $count = $leads->count();
+
+        return back()->with('success', "{$count} interested data row(s) converted to hot leads.");
+    }
+
     private function renderDataPage(Request $request, LeadService $leadService, array $options): View
     {
         $companyId = auth()->user()->company_id;
@@ -161,6 +206,7 @@ class DataController extends Controller
             'showImport' => $options['showImport'] ?? false,
             'isAdmin' => $options['isAdmin'] ?? false,
             'canManageLeads' => $options['canManageLeads'] ?? false,
+            'canConvertLeads' => auth()->user()->canConvertLeads(),
             'statusOptions' => collect($leadService->dataStatuses()),
         ]));
     }

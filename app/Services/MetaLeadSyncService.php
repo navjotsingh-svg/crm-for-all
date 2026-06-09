@@ -380,10 +380,6 @@ class MetaLeadSyncService
             }
         }
 
-        if (! $assignee && $companyId) {
-            $assignee = User::where('company_id', $companyId)->where('role', 'admin')->value('id');
-        }
-
         $data['user_id'] = $assignee;
         $data['company_id'] = $companyId;
         $data['created_by'] = $assignee;

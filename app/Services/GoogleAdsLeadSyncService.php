@@ -152,10 +152,6 @@ class GoogleAdsLeadSyncService
                 $assignee = null;
             }
         }
-        if (! $assignee) {
-            $assignee = User::where('company_id', $company->id)->where('role', 'admin')->value('id');
-        }
-
         $data['user_id'] = $assignee;
         $data['company_id'] = $company->id;
         $data['created_by'] = $assignee;

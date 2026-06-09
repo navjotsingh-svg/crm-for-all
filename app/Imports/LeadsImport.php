@@ -11,7 +11,6 @@ class LeadsImport implements ToCollection
     public function collection(Collection $rows)
     {
         $leadService = app(LeadService::class);
-        $userId = auth()->id();
         $companyId = auth()->user()?->company_id;
 
         foreach ($rows as $index => $row) {
@@ -50,7 +49,6 @@ class LeadsImport implements ToCollection
                     'status' => $status,
                     'notes' => $note ?: null,
                     'source' => $source,
-                    'user_id' => $userId,
                 ];
                 if (app()->bound('leads.import_to_data_pool')) {
                     $leadService->createInDataPool($payload, 'import');

@@ -149,6 +149,7 @@ Route::middleware(['auth', 'admin', 'tenant'])->group(function () {
 Route::middleware(['auth', 'tenant'])->group(function () {
     Route::get('/view-data', [\App\Http\Controllers\Admin\DataController::class, 'viewIndex'])->name('view-data.index');
     Route::post('/data/bulk-assign', [\App\Http\Controllers\Admin\DataController::class, 'bulkAssign'])->name('data.bulk-assign');
+    Route::post('/data/convert-interested', [\App\Http\Controllers\Admin\DataController::class, 'bulkConvertInterested'])->name('data.bulk-convert-interested');
 });
 
 /* Tenant CRM — agents */

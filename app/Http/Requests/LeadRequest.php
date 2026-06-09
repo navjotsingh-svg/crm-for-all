@@ -20,6 +20,7 @@ class LeadRequest extends FormRequest
             'stage' => $this->stage ?: null,
             'project' => $this->project ?: null,
             'property_type' => $this->property_type ?: null,
+            'user_id' => $this->filled('user_id') ? $this->user_id : null,
         ]);
     }
 

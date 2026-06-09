@@ -5,6 +5,8 @@
     $showRoute = $isAdmin ? 'all-leads.show' : 'leads.show';
     $statusUpdateRoute = $isAdmin ? 'all-leads.update-status' : 'leads.update-status';
     $bulkAssignRoute = route('data.bulk-assign');
+    $bulkConvertRoute = route('data.bulk-convert-interested');
+    $canConvertLeads = $canConvertLeads ?? false;
     $stats = $stats ?? ['total' => 0, 'unassigned' => 0, 'interested' => 0];
     $statusOptions = $statusOptions ?? collect();
 @endphp
@@ -38,7 +40,7 @@
 <div class="alert alert-light border mb-3 py-2 small">
     <i class="fas fa-info-circle text-primary mr-1"></i>
     @if($canManageLeads)
-    <strong>Data</strong> = raw rows from anywhere. Use <a href="{{ route('data-distribution.index') }}">Data distribution</a> or manual assign → agents call and qualify → edit row and <strong>Convert to hot lead</strong> when interested.
+    <strong>Data</strong> = raw rows from anywhere. Use <a href="{{ route('data-distribution.index') }}">Data distribution</a> or manual assign → agents call and qualify → convert interested rows to hot Leads (one-by-one or bulk).
     @else
     Call your assigned data rows. When the client is interested, update status — your manager converts qualified data to hot Leads.
     @endif
@@ -113,7 +115,7 @@
     <form method="POST" action="{{ $bulkAssignRoute }}" id="dataBulkAssignForm">
         @csrf
         <div class="p-3 border-bottom bg-light">
-            <div class="d-flex flex-wrap align-items-center gap-2">
+            <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
                 <span class="font-weight-bold small text-muted mr-2"><i class="fas fa-user-check mr-1"></i> Assign to team</span>
                 <select name="user_id" class="form-control custom-select" style="max-width:220px" required>
                     <option value="">Select agent…</option>
@@ -123,6 +125,27 @@
                 </select>
                 <button type="submit" class="btn btn-success btn-sm btn-filter">Apply to selected</button>
             </div>
+            @if($canConvertLeads)
+            <div class="d-flex flex-wrap align-items-center gap-2 pt-2 border-top">
+                <span class="font-weight-bold small text-muted mr-2"><i class="fas fa-exchange-alt mr-1"></i> Convert to leads</span>
+                <form method="POST" action="{{ $bulkConvertRoute }}" id="dataBulkConvertForm" class="d-inline-flex flex-wrap align-items-center gap-2 mb-0">
+                    @csrf
+                    <button type="submit" name="convert_mode" value="selected" class="btn btn-outline-primary btn-sm btn-filter"
+                        onclick="return confirm('Convert selected interested data rows to hot leads?');">
+                        Convert selected
+                    </button>
+                </form>
+                <form method="POST" action="{{ $bulkConvertRoute }}" class="d-inline mb-0">
+                    @csrf
+                    <input type="hidden" name="convert_all" value="1">
+                    <button type="submit" class="btn btn-primary btn-sm btn-filter"
+                        {{ ($stats['interested'] ?? 0) < 1 ? 'disabled' : '' }}
+                        onclick="return confirm('Convert all {{ number_format($stats['interested'] ?? 0) }} interested data row(s) to hot leads?');">
+                        <i class="fas fa-star mr-1"></i> Convert all interested ({{ number_format($stats['interested'] ?? 0) }})
+                    </button>
+                </form>
+            </div>
+            @endif
         </div>
     @else
         <div class="p-3 border-bottom bg-light text-muted small">
@@ -148,7 +171,7 @@
                 @forelse($leads as $lead)
                 <tr>
                     @if($canManageLeads)
-                    <td><input type="checkbox" name="lead_ids[]" value="{{ $lead->id }}" form="dataBulkAssignForm"></td>
+                    <td><input type="checkbox" name="lead_ids[]" value="{{ $lead->id }}" form="dataBulkAssignForm" class="js-data-lead-checkbox"></td>
                     @endif
                     <td>
                         <a href="{{ route($showRoute, $lead->id) }}" class="font-weight-bold">{{ $lead->name }}</a>
@@ -221,9 +244,27 @@
 @if($canManageLeads)
 <script>
 document.getElementById('selectAllData')?.addEventListener('change', function () {
-    document.querySelectorAll('#dataBulkAssignForm input[name="lead_ids[]"]').forEach(function (cb) {
+    document.querySelectorAll('.js-data-lead-checkbox').forEach(function (cb) {
         cb.checked = this.checked;
     }, this);
+});
+
+document.getElementById('dataBulkConvertForm')?.addEventListener('submit', function (e) {
+    var form = e.target;
+    form.querySelectorAll('input[name="lead_ids[]"]').forEach(function (el) { el.remove(); });
+    var checked = document.querySelectorAll('.js-data-lead-checkbox:checked');
+    if (!checked.length) {
+        e.preventDefault();
+        alert('Select at least one data row to convert.');
+        return;
+    }
+    checked.forEach(function (cb) {
+        var input = document.createElement('input');
+        input.type = 'hidden';
+        input.name = 'lead_ids[]';
+        input.value = cb.value;
+        form.appendChild(input);
+    });
 });
 </script>
 @endif

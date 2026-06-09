@@ -362,7 +362,7 @@ public function pasteImport(Request $request, LeadService $leadService)
                 'status' => $request->input('redirect') === 'data'
                     ? config('data_statuses.default', 'New')
                     : config('meta.default_status', 'New'),
-                'user_id' => $request->user_id,
+                'user_id' => $request->filled('user_id') ? $request->user_id : null,
             ];
             if ($request->input('redirect') === 'data') {
                 $leadService->createInDataPool($payload, 'import');
