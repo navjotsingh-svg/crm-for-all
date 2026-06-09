@@ -53,10 +53,6 @@ class Lead extends Model
     public function dumpLead(){
         return $this->hasOne(DumpLead::class, 'lead_id'); 
     }
-    public function dumpLeads(){
-        return $this->hasMany(DumpLead::class, 'lead_id');
-    }
-
     public function isInDataPool(): bool
     {
         if ($this->relationLoaded('dumpLead')) {

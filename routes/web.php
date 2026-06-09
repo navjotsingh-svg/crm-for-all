@@ -122,7 +122,6 @@ Route::middleware(['auth', 'admin', 'tenant'])->group(function () {
     Route::post('/all-leads-import', [LeadController::class, 'import'])->name('all-leads.import');
     Route::post('/leads-paste-import', [LeadController::class, 'pasteImport'])->name('leads.pasteImport');
     Route::post('/leads-bulk-assign', [LeadController::class, 'bulkAssign'])->name('leads.bulkAssign');
-    Route::get('dump-leads', [LeadController::class, 'dumpLeads'])->name('dump-leads');
     Route::get('project-leads/{id}', [LeadController::class, 'projectLeads'])->name('project-leads');
     Route::get('status-leads/{id}', [LeadController::class, 'statusLeads'])->name('status-leads');
     Route::get('all-new-leads', [LeadController::class, 'allNewLeads'])->name('all-new-leads');
@@ -160,7 +159,6 @@ Route::middleware(['auth', 'staff', 'tenant'])->group(function () {
     Route::resource('leads', LeadController::class);
     Route::post('staff/leads/{id}/status', [LeadController::class, 'updateStatus'])->name('leads.update-status');
     Route::post('staff/leads/{id}/follow-up', [LeadController::class, 'storeFollowUp'])->name('leads.followup');
-    Route::post('staff/leads/{id}/dump', [LeadController::class, 'storeDump'])->name('leads.dump');
     Route::get('follow-up', [LeadController::class, 'followUp'])->name('follow-up');
     Route::post('/leads-import', [LeadController::class, 'import'])->name('leads.import');
     Route::post('/staff-leads-paste-import', [LeadController::class, 'pasteImport'])->name('staff.paste-import');

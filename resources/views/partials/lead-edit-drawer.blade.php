@@ -229,11 +229,7 @@ body.crm-lead-drawer-open {
             })
             .then(function (data) {
                 closeDrawer();
-                if (data.redirect) {
-                    window.location.href = data.redirect;
-                } else {
-                    window.location.reload();
-                }
+                window.location.reload();
             })
             .catch(function (err) {
                 if (submitBtn) submitBtn.disabled = false;

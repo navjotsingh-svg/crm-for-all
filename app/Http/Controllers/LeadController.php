@@ -283,37 +283,6 @@ public function allNewLeads()
     ]));
 }
 
-public function dumpLeads(Request $request){
-    $perPage = request('per_page', 10);
-    $dumpLead = DumpLead::pluck('lead_id')->toarray();
-    $leads = Lead::with(['user'])
-    ->when(request('search'), function($q){
-        $q->where(function($sub){
-            $sub->where('name', 'like', '%' . request('search') . '%')
-                ->orWhere('phone', 'like', '%' . request('search') . '%');
-        });
-    })
-    ->when(request('status'), function($q){
-        $q->where('status', request('status'));
-    })
-    ->when(request('user_id'), function($q){
-        $userId = request('user_id');
-        $q->whereHas('dumpLead', function($q2) use ($userId){
-            $q2->where('user_id', $userId);
-        });
-    })
-    ->whereIn('leads.id', $dumpLead)
-    ->latest()
-    ->paginate($perPage);
-
-   // dd($leads);
-    $projects = Lead::whereNotNull('project')->select('project')->distinct()->pluck('project');
-    $users = $this->tenantUsers()->select('id', 'name')->get();
-    $statusOptions = Status::where('staus', 1)->orderBy('name')->pluck('name');
-
-    return view('admin_leads.dump_leads', compact('leads', 'users', 'projects', 'statusOptions'));
-}
-
 public function pasteImport(Request $request, LeadService $leadService)
 {
     if (! auth()->user()->canManageAllLeads()) {
@@ -665,14 +634,15 @@ public function update(LeadRequest $request, $id, LeadService $leadService)
 
     if ($fromDrawer) {
         if ($request->expectsJson()) {
+            session()->flash('success', $message);
+
             return response()->json([
                 'success' => true,
                 'message' => $message,
-                'redirect' => route($showRoute, $lead->id),
             ]);
         }
 
-        return redirect()->route($showRoute, $lead->id)->with('success', $message);
+        return back()->with('success', $message);
     }
 
     if ($convertToLead) {
@@ -736,16 +706,6 @@ public function storeFollowUp(Request $request, $id){
 
     return back();
 }
-public function storeDump(Request $request,$id){
-    DumpLead::create([
-        'lead_id' => $id,
-        'user_id' => auth()->id(),
-        'remark' => $request->remark ?? '',
-    ]);
-    Lead::where('id', $id)->where('user_id', auth()->id())->update(['user_id' => null]);
-    return redirect()->route('leads.index')->with('success', 'Lead removed successfully');
-}
-
 public function verify(Request $request, MetaLeadSyncService $metaSync, ?Company $company = null)
 {
     $token = (string) $request->query('hub_verify_token', '');

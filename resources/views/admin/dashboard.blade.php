@@ -100,14 +100,14 @@
                     </div>
                     <i class="fab fa-whatsapp stat-icon"></i>
                 </a>
-                <a href="{{ route('dump-leads') }}" class="crm-stat-card crm-stat-card--compact crm-gradient-rose d-block">
+                <a href="{{ route('data.index') }}" class="crm-stat-card crm-stat-card--compact crm-gradient-indigo d-block">
                     <span class="stat-glow"></span>
                     <div class="stat-body">
-                        <div class="stat-label">Dump leads</div>
-                        <p class="stat-value">{{ number_format($totalDump) }}</p>
-                        <div class="stat-sub">Archived</div>
+                        <div class="stat-label">Data pool</div>
+                        <p class="stat-value">{{ number_format($dataPoolCount ?? 0) }}</p>
+                        <div class="stat-sub">Raw rows to qualify</div>
                     </div>
-                    <i class="fas fa-archive stat-icon"></i>
+                    <i class="fas fa-database stat-icon"></i>
                 </a>
             </div>
         </div>

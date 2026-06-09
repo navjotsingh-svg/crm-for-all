@@ -102,6 +102,7 @@ class ProfileController extends Controller
                 'myDataNew'
             ));
         } else {
+            $companyId = auth()->user()->company_id;
             //$todayFollowUps = FollowUp::whereDate('follow_up_date', today())->count();
             $todayFollowUps = FollowUp::whereDate('follow_up_date', '<=', today())
                 ->where('complete', 0)
@@ -112,7 +113,10 @@ class ProfileController extends Controller
             $todayLeads = Lead::whereDate('created_at', Carbon::today())
                 ->whereNotIn('id', $dumpIds)
                 ->count();
-            $totalDump = DumpLead::count();
+            $dataPoolCount = Lead::query()
+                ->when($companyId, fn ($q) => $q->where('company_id', $companyId))
+                ->whereIn('id', $dumpIds)
+                ->count();
             $projects = Project::withCount(['leads as leads_count' => function ($q) use ($dumpIds) {
                 $q->whereNotIn('id', $dumpIds);
             }])->get();
@@ -125,7 +129,6 @@ class ProfileController extends Controller
                 ->where('is_active', true)
                 ->count();
 
-            $companyId = auth()->user()->company_id;
             $reportService = app(ReportService::class);
             $leadStats = $reportService->leadReport($companyId);
             $staffStats = $reportService->staffPerformance($companyId, today()->startOfWeek(), today());
@@ -178,7 +181,7 @@ class ProfileController extends Controller
                 'totalLeads',
                 'todayLeads',
                 'todayFollowUps',
-                'totalDump',
+                'dataPoolCount',
                 'projects',
                 'status',
                 'staffCount',
