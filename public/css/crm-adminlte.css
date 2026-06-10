@@ -384,3 +384,19 @@ body.crm-admin-ui .content-header h1 {
         display: none !important;
     }
 }
+.main-sidebar.crm-sidebar .crm-brand-img-full {
+    display: block;
+    width: 100% !important;
+    max-width: 100% !important;
+    height: auto !important;
+    max-height: 76px !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    background: transparent !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    object-fit: contain;
+    object-position: center center;
+    opacity: 1 !important;
+    float: none !important;
+}
