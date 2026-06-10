@@ -1,8 +1,13 @@
 <?php
 
 namespace App\Providers;
-use Illuminate\Support\Facades\Gate;
 
+use App\Support\CronLog;
+use Illuminate\Console\Events\ScheduledTaskFailed;
+use Illuminate\Console\Events\ScheduledTaskFinished;
+use Illuminate\Console\Events\ScheduledTaskStarting;
+use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -20,6 +25,26 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        Event::listen(ScheduledTaskStarting::class, function (ScheduledTaskStarting $event): void {
+            CronLog::info('Scheduler event: task starting', [
+                'task' => CronLog::taskLabel($event->task),
+                'expression' => $event->task->expression,
+            ]);
+        });
+
+        Event::listen(ScheduledTaskFinished::class, function (ScheduledTaskFinished $event): void {
+            CronLog::info('Scheduler event: task finished', [
+                'task' => CronLog::taskLabel($event->task),
+            ]);
+        });
+
+        Event::listen(ScheduledTaskFailed::class, function (ScheduledTaskFailed $event): void {
+            CronLog::error('Scheduler event: task failed', [
+                'task' => CronLog::taskLabel($event->task),
+                'exception' => $event->exception->getMessage(),
+            ]);
+        });
+
         Gate::define('super_admin', function ($user) {
             return $user->role === 'super_admin';
         });
