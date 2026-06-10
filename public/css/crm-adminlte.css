@@ -56,6 +56,61 @@ body.crm-admin-ui .wrapper {
     box-shadow: 0 4px 12px rgba(59, 130, 246, 0.4);
 }
 
+.main-sidebar.crm-sidebar .crm-brand-link--realtyiq {
+    padding: 0.7rem 0.75rem !important;
+    justify-content: center;
+    background: rgba(255, 255, 255, 0.03) !important;
+    min-height: 92px;
+}
+
+.main-sidebar.crm-sidebar .crm-brand-logo-wrap {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    padding: 0.45rem 0.55rem;
+    background: #ffffff;
+    border: 1px solid rgba(226, 232, 240, 0.95);
+    border-radius: 12px;
+    box-shadow:
+        0 4px 18px rgba(0, 0, 0, 0.2),
+        0 1px 0 rgba(255, 255, 255, 0.8) inset;
+}
+
+.main-sidebar.crm-sidebar .crm-brand-img-full {
+    display: block;
+    width: 100% !important;
+    max-width: 100% !important;
+    height: auto !important;
+    max-height: 76px !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    background: transparent !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    object-fit: contain;
+    object-position: center center;
+    opacity: 1 !important;
+    float: none !important;
+}
+
+.sidebar-mini.sidebar-collapse .main-sidebar.crm-sidebar .crm-brand-link--realtyiq {
+    padding: 0.5rem !important;
+}
+
+.sidebar-mini.sidebar-collapse .main-sidebar.crm-sidebar .crm-brand-logo-wrap {
+    padding: 0.35rem;
+    border-radius: 10px;
+}
+
+.sidebar-mini.sidebar-collapse .main-sidebar.crm-sidebar .crm-brand-img-full {
+    width: 36px !important;
+    max-width: 36px !important;
+    max-height: 36px !important;
+    object-fit: cover;
+    object-position: center top;
+}
+
 .main-sidebar.crm-sidebar .crm-brand-icon {
     width: 42px;
     height: 42px;

@@ -4,6 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>@yield('title', config('saas.name'))</title>
+    <link rel="icon" href="{{ asset(config('saas.logo_path', 'img/realtyiq-logo.png')) }}" type="image/png">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
     <style>
@@ -22,7 +23,10 @@
 <body>
     <nav class="navbar navbar-expand-lg bg-white border-bottom sticky-top">
         <div class="container">
-            <a class="navbar-brand" href="{{ route('home') }}">{{ config('saas.name') }}</a>
+            <a class="navbar-brand d-flex align-items-center gap-2" href="{{ route('home') }}">
+                <img src="{{ config('saas.logo_url') ?: asset(config('saas.logo_path', 'img/realtyiq-logo.png')) }}"
+                     alt="{{ config('saas.name') }}" style="height:48px;width:auto;max-width:200px;object-fit:contain;">
+            </a>
             <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#nav">
                 <span class="navbar-toggler-icon"></span>
             </button>
@@ -48,7 +52,7 @@
 
     <footer class="bg-dark text-white-50 py-5 mt-5">
         <div class="container text-center">
-            <p class="mb-1">&copy; {{ date('Y') }} {{ config('saas.name') }}. Real estate CRM for agencies.</p>
+            <p class="mb-1">&copy; {{ date('Y') }} {{ config('saas.name') }}. {{ config('saas.tagline') }}</p>
             <div class="small mb-2">
                 <a href="{{ route('privacy') }}" class="text-white-50 text-decoration-none me-3">Privacy Policy</a>
                 <a href="{{ route('data-deletion') }}" class="text-white-50 text-decoration-none">Data Deletion</a>

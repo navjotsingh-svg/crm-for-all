@@ -1,9 +1,10 @@
 <?php
 
 return [
-    'name' => env('SAAS_NAME', 'RealEstate CRM'),
+    'name' => env('SAAS_NAME', 'RealtyIQ'),
+    'logo_path' => env('SAAS_LOGO_PATH', 'img/realtyiq-logo.png'),
     'logo_url' => env('SAAS_LOGO_URL'),
-    'tagline' => env('SAAS_TAGLINE', 'Multi-tenant CRM for real estate agencies'),
+    'tagline' => env('SAAS_TAGLINE', 'Real Estate Sales OS'),
     'trial_days' => (int) env('SAAS_TRIAL_DAYS', 14),
-    'support_email' => env('SAAS_SUPPORT_EMAIL', 'support@realtylq.com'),
+    'support_email' => env('SAAS_SUPPORT_EMAIL', 'support@realtyiq.com'),
 ];

@@ -8,7 +8,7 @@
 
                 {{-- Logo --}}
                 <a href="{{ route('dashboard') }}" class="flex items-center gap-2">
-                    <img src="{{ asset('img/logo.png') }}" class="h-10 w-auto">
+                    <img src="{{ asset(config('saas.logo_path', 'img/realtyiq-logo.png')) }}" alt="{{ config('saas.name') }}" class="h-10 w-auto">
                     <span class="font-semibold text-gray-700 hidden sm:block">Dashboard</span>
                 </a>
 

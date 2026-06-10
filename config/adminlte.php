@@ -14,7 +14,7 @@ return [
     |
     */
 
-    'title' => 'RealEstate CRM',
+    'title' => 'RealtyIQ',
     'title_prefix' => '',
     'title_postfix' => '',
 
@@ -63,11 +63,11 @@ return [
     |
     */
 
-    'logo_img' => '/img/logo.png',
-    'logo_img_class' => 'brand-image',
+    'logo_img' => '/img/realtyiq-logo.png',
+    'logo_img_class' => 'brand-image crm-brand-img-full',
     'logo_img_xl' => null,
     'logo_img_xl_class' => 'brand-image-xs',
-    'logo_img_alt' => 'Admin Logo',
+    'logo_img_alt' => 'RealtyIQ',
 
     /*
     |--------------------------------------------------------------------------
@@ -85,8 +85,8 @@ return [
     'auth_logo' => [
         'enabled' => false,
         'img' => [
-            'path' => 'img/logo.png',
-            'alt' => 'Auth Logo',
+            'path' => 'img/realtyiq-logo.png',
+            'alt' => 'RealtyIQ',
             'class' => '',
             'width' => 50,
             'height' => 50,
@@ -112,8 +112,8 @@ return [
         'enabled' => true,
         'mode' => 'fullscreen',
         'img' => [
-            'path' => 'img/logo.png',
-            'alt' => 'Preloader Image',
+            'path' => 'img/realtyiq-logo.png',
+            'alt' => 'RealtyIQ',
             'effect' => 'animation__shake',
             'width' => 60,
             'height' => 60,

@@ -1,6 +1,6 @@
 @extends('layouts.marketing')
 
-@section('title', $appName . ' — Real Estate CRM')
+@section('title', $appName . ' — ' . config('saas.tagline'))
 
 @section('content')
 <style>
