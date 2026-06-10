@@ -384,7 +384,7 @@ body.crm-admin-ui .content-header h1 {
         display: none !important;
     }
 }
-.main-sidebar.crm-sidebar .crm-brand-img-full {
+.crm-brand-img-full {
     display: block;
     width: 100% !important;
     max-width: 100% !important;
@@ -400,3 +400,17 @@ body.crm-admin-ui .content-header h1 {
     opacity: 1 !important;
     float: none !important;
 }
+.crm-brand-logo-wrap {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    padding: 0.45rem 0.55rem;
+    background: #ffffff !important;
+    border: 1px solid rgba(226, 232, 240, 0.95);
+    border-radius: 12px;
+    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.2);
+}
+
+
+

@@ -1,5 +1,11 @@
 <?php
 
+$crmThemeCss = 'css/crm-adminlte.css';
+$crmThemeCssFile = public_path($crmThemeCss);
+if (is_readable($crmThemeCssFile)) {
+    $crmThemeCss .= '?v=' . filemtime($crmThemeCssFile);
+}
+
 return [
 
     /*
@@ -497,7 +503,7 @@ return [
                 [
                     'type' => 'css',
                     'asset' => true,
-                    'location' => 'css/crm-adminlte.css',
+                    'location' => $crmThemeCss,
                 ],
             ],
         ],
