@@ -186,4 +186,9 @@ Route::get('/clear-cache', function () {
     return 'Cache cleared!';
 });
 
+Route::get('/cron/scheduler', function () {
+    Artisan::call('schedule:run');
+    return 'OK';
+});
+
 require __DIR__.'/auth.php';
