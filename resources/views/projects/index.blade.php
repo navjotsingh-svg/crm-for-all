@@ -109,6 +109,7 @@
                                 </div>
                             </div>
                         </td>
+                        
                         <td>{{ $project->locationDisplay() }}</td>
                         <td class="small">
                             @if($project->total_towers || $project->total_floors)
