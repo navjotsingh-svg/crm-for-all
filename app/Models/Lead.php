@@ -50,6 +50,11 @@ class Lead extends Model
     {
         return $this->hasMany(SiteVisit::class);
     }
+
+    public function tasks()
+    {
+        return $this->hasMany(LeadTask::class);
+    }
     public function dumpLead(){
         return $this->hasOne(DumpLead::class, 'lead_id'); 
     }

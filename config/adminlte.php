@@ -356,6 +356,7 @@ return [
     ],
     ['header' => 'CRM', 'can' => 'admin'],
     ['header' => 'CRM', 'can' => 'sales_manager'],
+    ['header' => 'CRM', 'can' => 'staff'],
     [
         'text' => 'Reports',
         'url'  => 'reports',
@@ -387,6 +388,12 @@ return [
         'can'  => 'staff',
     ],
     [
+        'text' => 'Tasks',
+        'url'  => 'tasks',
+        'icon' => 'fas fa-tasks',
+        'can'  => 'staff',
+    ],
+    [
         'text' => 'Leads',
         'url'  => 'leads',
         'icon' => 'fas fa-user-plus',
@@ -397,6 +404,12 @@ return [
         'url'  => 'my-data',
         'icon' => 'fas fa-database',
         'can'  => 'agent',
+    ],
+    [
+        'text' => 'Tasks',
+        'url'  => 'tasks',
+        'icon' => 'fas fa-tasks',
+        'can'  => 'admin',
     ],
     [
         'text' => 'Leads',
@@ -504,6 +517,11 @@ return [
                     'type' => 'css',
                     'asset' => true,
                     'location' => $crmThemeCss,
+                ],
+                [
+                    'type' => 'js',
+                    'asset' => true,
+                    'location' => 'js/crm-task-reminders.js',
                 ],
             ],
         ],

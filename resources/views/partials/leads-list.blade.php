@@ -127,6 +127,14 @@
     $resetUrl = $currentStatus
         ? $indexRoute.'?'.http_build_query(['status' => $currentStatus])
         : $indexRoute;
+
+    $listColumns = $listColumns ?? [];
+    $columnCatalog = $columnCatalog ?? [];
+    $tableColspan = count($listColumns) + 1;
+    $columnsSaveRoute = $isAdmin ? route('all-leads.list-columns.update') : route('leads.list-columns.update');
+    $columnsResetRoute = $isAdmin ? route('all-leads.list-columns.reset') : route('leads.list-columns.reset');
+    $taskAssignableUsers = $taskAssignableUsers ?? collect();
+    $tasksStoreRoute = route('tasks.store');
 @endphp
 
 <div class="crm-master-wrap">
@@ -470,155 +478,85 @@
                 <span class="text-muted font-weight-normal">(filtered)</span>
                 @endif
             </span>
-            @if($leads->isNotEmpty())
-            <span class="text-muted small">
-                Showing {{ $leads->firstItem() }}–{{ $leads->lastItem() }}
-            </span>
-            @endif
+            <div class="crm-list-toolbar-actions">
+                @if($leads->isNotEmpty())
+                <span class="text-muted small d-none d-md-inline">
+                    Showing {{ $leads->firstItem() }}–{{ $leads->lastItem() }}
+                </span>
+                @endif
+                @include('partials.lead-list-columns-picker', [
+                    'columnCatalog' => $columnCatalog,
+                    'listColumns' => $listColumns,
+                    'columnsSaveRoute' => $columnsSaveRoute,
+                    'columnsResetRoute' => $columnsResetRoute,
+                ])
+            </div>
         </div>
 
-        @if($canManageLeads)
-        <form method="POST" action="{{ $bulkAssignRoute }}" id="bulk-assign-leads">
-            @csrf
-            <div class="crm-bulk-bar">
-                <span class="bulk-title"><i class="fas fa-user-check mr-1"></i> Bulk assign</span>
-                <select name="user_id" class="form-control form-control-sm" style="max-width:220px;border-radius:8px;" required>
-                    <option value="">Select agent…</option>
-                    @foreach($users as $user)
-                    <option value="{{ $user->id }}">{{ $user->name }}</option>
-                    @endforeach
-                </select>
-                <button type="submit" class="btn btn-sm btn-success" style="border-radius:8px;font-weight:600;">
-                    Apply to selected
-                </button>
+        <div class="crm-lead-selection-bar" id="leadSelectionBar" role="region" aria-label="Bulk actions">
+            <div class="crm-selection-left">
+                <span class="crm-selection-badge" id="selectedLeadCount">0</span>
+                <span class="crm-selection-label">selected</span>
+                <button type="button" class="crm-selection-clear js-clear-lead-selection">Clear</button>
             </div>
-        @endif
+            <div class="crm-selection-actions">
+                <button type="button" class="crm-selection-btn crm-selection-btn--primary js-open-create-task">
+                    <i class="fas fa-tasks"></i>
+                    <span>Create Task</span>
+                </button>
+                @if($canManageLeads)
+                <span class="crm-selection-divider" aria-hidden="true"></span>
+                <form method="POST" action="{{ $bulkAssignRoute }}" id="bulk-assign-leads" class="crm-selection-assign">
+                    @csrf
+                    <label class="crm-selection-assign-label" for="bulkAssignUser">
+                        <i class="fas fa-user-check"></i> Assign to
+                    </label>
+                    <select name="user_id" id="bulkAssignUser" class="crm-selection-select" required>
+                        <option value="">Select agent…</option>
+                        @foreach($users as $user)
+                        <option value="{{ $user->id }}">{{ $user->name }}</option>
+                        @endforeach
+                    </select>
+                    <button type="submit" class="crm-selection-btn crm-selection-btn--success">Apply</button>
+                </form>
+                @endif
+            </div>
+        </div>
 
         <div class="table-responsive">
             <table class="table">
                 <thead>
                     <tr>
-                        @if($canManageLeads)<th width="40"><input type="checkbox" id="selectAllLeads" title="Select all"></th>@endif
-                        <th>Lead</th>
-                        <th>Contact</th>
-                        @if($canManageLeads)<th class="crm-hide-mobile">Project</th>@endif
-                        <th>Status</th>
-                        <th class="crm-hide-mobile">Score</th>
-                        @if($canManageLeads)<th class="crm-hide-mobile">Owner</th>@endif
-                        <th class="crm-hide-mobile">Added</th>
-                        <th class="text-right">Actions</th>
+                        <th width="40"><input type="checkbox" id="selectAllLeads" title="Select all"></th>
+                        @foreach($listColumns as $column)
+                        <th class="{{ ! empty($column['mobile']) ? 'crm-hide-mobile' : '' }} {{ $column['key'] === 'actions' ? 'text-right' : '' }}">
+                            {{ $column['label'] }}
+                        </th>
+                        @endforeach
                     </tr>
                 </thead>
                 <tbody>
                     @forelse($leads as $lead)
                     @php
-                        $initials = collect(explode(' ', $lead->name))->map(fn($w) => strtoupper(substr($w, 0, 1)))->take(2)->join('');
                         $stageStepIndex = $leadStageStepIndex($lead->stage);
                     @endphp
                     <tr>
-                        @if($canManageLeads)
-                        <td><input type="checkbox" name="lead_ids[]" value="{{ $lead->id }}"></td>
-                        @endif
-                        <td>
-                            <div class="crm-lead-cell">
-                                <span class="crm-lead-avatar">{{ $initials ?: '?' }}</span>
-                                <div class="flex-grow-1 min-width-0">
-                                    <a href="{{ route($showRoute, $lead->id) }}" class="crm-lead-name">{{ $lead->name }}</a>
-                                    <div class="crm-lead-meta">
-                                        @if($lead->email)<span><i class="far fa-envelope mr-1"></i>{{ Str::limit($lead->email, 28) }}</span>@endif
-                                        @if($lead->city || $lead->state)
-                                        <span class="{{ $lead->email ? 'd-block' : '' }}">
-                                            <i class="fas fa-map-marker-alt mr-1"></i>{{ trim(implode(', ', array_filter([$lead->city, $lead->state]))) }}
-                                        </span>
-                                        @endif
-                                    </div>
-                                    <div class="crm-lead-tags">
-                                        @if($lead->source)
-                                        <span class="crm-source-tag {{ $lead->sync_source === 'meta' ? 'meta' : '' }}">
-                                            @if($lead->sync_source === 'meta')<i class="fab fa-facebook-f mr-1"></i>@endif
-                                            {{ Str::limit($lead->source, 20) }}
-                                        </span>
-                                        @endif
-                                        @if($lead->budget)
-                                        <span class="crm-budget-tag"><i class="fas fa-rupee-sign mr-1" style="font-size:0.6rem"></i>{{ Str::limit($lead->budget, 18) }}</span>
-                                        @endif
-                                    </div>
-                                    @if($stageStepIndex !== null)
-                                    <div class="crm-stage-track" title="{{ $lead->stage }}">
-                                        @foreach($leadPipelineSteps as $idx => $step)
-                                        @php
-                                            $stepTone = $step['tone'] ?? '';
-                                            $isActive = $stageStepIndex === $idx;
-                                            $isDone = $stageStepIndex !== null && $idx < $stageStepIndex;
-                                            $dotClass = trim(($isDone ? 'done' : '').' '.($isActive ? 'active' : '').' '.($isActive && $stepTone === 'lost' ? 'lost' : '').' '.($isActive && $lead->stage === 'Closed won' ? 'won' : ''));
-                                        @endphp
-                                        <span class="crm-stage-dot {{ $dotClass }}">{{ $step['label'] }}</span>
-                                        @if(!$loop->last)
-                                        <span class="crm-stage-line {{ $isDone ? 'done' : '' }} {{ $isActive && $stepTone !== 'lost' ? 'active' : '' }}"></span>
-                                        @endif
-                                        @endforeach
-                                    </div>
-                                    @elseif($lead->stage)
-                                    <small class="text-muted d-block mt-1"><i class="fas fa-flag mr-1"></i>{{ $lead->stage }}</small>
-                                    @endif
-                                </div>
-                            </div>
-                        </td>
-                        <td>
-                            <a href="tel:{{ $lead->phone }}" class="crm-phone-link">
-                                <span class="call-icon"><i class="fas fa-phone-alt"></i></span>
-                                {{ $lead->phone }}
-                            </a>
-                            @if($lead->alternate_phone)
-                            <div class="text-muted small mt-1">Alt: {{ $lead->alternate_phone }}</div>
-                            @endif
-                        </td>
-                        @if($canManageLeads)
-                        <td class="crm-hide-mobile">
-                            @if($lead->project)
-                            <span class="crm-project-pill" title="{{ $lead->project }}">{{ $lead->project }}</span>
-                            @else
-                            <span class="text-muted">—</span>
-                            @endif
-                        </td>
-                        @endif
-                        <td class="crm-status-cell">
-                            @include('partials.lead-status-select', [
-                                'lead' => $lead,
-                                'statusOptions' => $statusOptions,
-                                'updateUrl' => route($statusUpdateRoute, $lead->id),
-                            ])
-                        </td>
-                        <td class="crm-hide-mobile">
-                            @php $sc = (int) ($lead->lead_score ?? 0); $st = app(\App\Services\LeadScoreService::class)->scoreTone($sc); @endphp
-                            <span class="crm-lead-score-pill tone-{{ $st }}" style="font-size:0.72rem;padding:0.2rem 0.5rem;">{{ $sc }}</span>
-                        </td>
-                        @if($canManageLeads)
-                        <td class="crm-hide-mobile">
-                            @if($lead->user)
-                            <span class="crm-owner-pill"><span class="dot"></span>{{ $lead->user->name }}</span>
-                            @else
-                            <span class="crm-owner-pill unassigned"><span class="dot"></span>Unassigned</span>
-                            @endif
-                        </td>
-                        @endif
-                        <td class="crm-hide-mobile">
-                            <div class="crm-date-cell">
-                                <div class="date-main">{{ $lead->created_at->format('M d, Y') }}</div>
-                                <div class="date-sub">{{ $lead->created_at->diffForHumans() }}</div>
-                            </div>
-                        </td>
-                        <td class="text-right">
-                            <div class="crm-row-actions">
-                                <a href="{{ route($showRoute, $lead->id) }}" class="btn btn-sm btn-outline-info crm-btn-icon" title="View"><i class="fas fa-eye"></i></a>
-                                <button type="button" class="btn btn-sm btn-outline-primary crm-btn-icon js-lead-edit-drawer" title="Edit"
-                                    data-lead-id="{{ $lead->id }}" data-lead-name="{{ $lead->name }}"><i class="fas fa-edit"></i></button>
-                            </div>
-                        </td>
+                        <td><input type="checkbox" class="js-lead-select" name="lead_ids[]" value="{{ $lead->id }}"></td>
+                        @foreach($listColumns as $column)
+                        @include('partials.lead-list-column-cell', [
+                            'column' => $column,
+                            'lead' => $lead,
+                            'stageStepIndex' => $stageStepIndex,
+                            'leadPipelineSteps' => $leadPipelineSteps,
+                            'showRoute' => $showRoute,
+                            'statusUpdateRoute' => $statusUpdateRoute,
+                            'statusOptions' => $statusOptions,
+                        ])
+                        @endforeach
                     </tr>
                     @empty
                     <tr>
-                        <td colspan="{{ $canManageLeads ? 9 : 6 }}">
+                        <td colspan="{{ $tableColspan }}">
                             <div class="crm-empty-state">
                                 <i class="fas fa-search"></i>
                                 <p class="mb-2">No leads match your filters</p>
@@ -635,10 +573,6 @@
                 </tbody>
             </table>
         </div>
-
-        @if($canManageLeads)
-        </form>
-        @endif
 
         @if($leads->total() > 0)
         <div class="crm-pagination-wrap">
@@ -709,11 +643,81 @@
     }
 })();
 
-@if($canManageLeads)
-document.getElementById('selectAllLeads')?.addEventListener('change', function() {
-    document.querySelectorAll('input[name="lead_ids[]"]').forEach(cb => cb.checked = this.checked);
-});
-@endif
+(function () {
+    var bar = document.getElementById('leadSelectionBar');
+    var countEl = document.getElementById('selectedLeadCount');
+    var selectAll = document.getElementById('selectAllLeads');
+
+    function selectedBoxes() {
+        return Array.from(document.querySelectorAll('.js-lead-select:checked'));
+    }
+
+    window.crmGetSelectedLeadIds = function () {
+        return selectedBoxes().map(function (cb) { return cb.value; });
+    };
+
+    function syncSelectionUi() {
+        var count = selectedBoxes().length;
+        if (countEl) countEl.textContent = String(count);
+        if (bar) bar.classList.toggle('is-visible', count > 0);
+        if (selectAll) {
+            var all = document.querySelectorAll('.js-lead-select');
+            selectAll.checked = all.length > 0 && count === all.length;
+            selectAll.indeterminate = count > 0 && count < all.length;
+        }
+    }
+
+    function syncRowHighlight(cb) {
+        var row = cb.closest('tr');
+        if (row) row.classList.toggle('is-selected', cb.checked);
+    }
+
+    document.querySelectorAll('.js-lead-select').forEach(function (cb) {
+        cb.addEventListener('change', function () {
+            syncRowHighlight(cb);
+            syncSelectionUi();
+        });
+        syncRowHighlight(cb);
+    });
+
+    selectAll?.addEventListener('change', function () {
+        document.querySelectorAll('.js-lead-select').forEach(function (cb) {
+            cb.checked = selectAll.checked;
+            syncRowHighlight(cb);
+        });
+        syncSelectionUi();
+    });
+
+    document.querySelector('.js-clear-lead-selection')?.addEventListener('click', function (e) {
+        e.preventDefault();
+        document.querySelectorAll('.js-lead-select').forEach(function (cb) {
+            cb.checked = false;
+            syncRowHighlight(cb);
+        });
+        if (selectAll) { selectAll.checked = false; selectAll.indeterminate = false; }
+        syncSelectionUi();
+    });
+
+    var bulkForm = document.getElementById('bulk-assign-leads');
+    bulkForm?.addEventListener('submit', function (e) {
+        var ids = window.crmGetSelectedLeadIds();
+        if (!ids.length) {
+            e.preventDefault();
+            alert('Select at least one lead.');
+            return;
+        }
+        bulkForm.querySelectorAll('input[name="lead_ids[]"]').forEach(function (el) { el.remove(); });
+        ids.forEach(function (id) {
+            var input = document.createElement('input');
+            input.type = 'hidden';
+            input.name = 'lead_ids[]';
+            input.value = id;
+            bulkForm.appendChild(input);
+        });
+    });
+
+    syncSelectionUi();
+})();
 
 (function () {
     var statusClassMap = {
@@ -776,3 +780,11 @@ document.getElementById('selectAllLeads')?.addEventListener('change', function()
 </script>
 
 @include('partials.lead-edit-drawer', ['isAdmin' => $isAdmin])
+@include('partials.task-create-modal', [
+    'taskAssignableUsers' => $taskAssignableUsers,
+    'defaultOwnerId' => auth()->id(),
+    'canAssignOthers' => auth()->user()->canManageAllLeads(),
+    'storeRoute' => $tasksStoreRoute,
+    'redirectAfter' => null,
+])
+@include('partials.task-styles')

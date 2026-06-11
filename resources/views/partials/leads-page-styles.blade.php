@@ -640,7 +640,7 @@
 }
 
 .crm-lead-name {
-    font-weight: 700;
+    font-weight: 500;
     color: #1e293b;
     font-size: 0.95rem;
     text-decoration: none !important;
@@ -721,25 +721,206 @@
 .crm-stage-line.done { background: #22c55e; }
 .crm-stage-line.active { background: #93c5fd; }
 
-.crm-bulk-bar {
-    background: linear-gradient(90deg, #f0fdf4 0%, #ecfdf5 100%);
-    border-bottom: 1px solid #bbf7d0;
-    padding: 0.85rem 1.25rem;
-    display: flex;
-    flex-wrap: wrap;
+/* —— Lead selection / bulk actions bar —— */
+.crm-lead-selection-bar {
+    display: none;
     align-items: center;
-    gap: 0.75rem;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+    padding: 0.7rem 1.15rem;
+    background: linear-gradient(90deg, #eff6ff 0%, #f8fafc 55%, #f0fdf4 100%);
+    border-bottom: 1px solid #dbeafe;
+    border-top: 3px solid #3b82f6;
+    animation: crmSelectionIn 0.2s ease;
 }
 
-.crm-bulk-bar .bulk-title {
+@keyframes crmSelectionIn {
+    from { opacity: 0; transform: translateY(-4px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.crm-lead-selection-bar.is-visible {
+    display: flex;
+}
+
+.crm-selection-left {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex-shrink: 0;
+}
+
+.crm-selection-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 1.65rem;
+    height: 1.65rem;
+    padding: 0 0.45rem;
+    border-radius: 999px;
+    background: #2563eb;
+    color: #fff;
     font-size: 0.8rem;
     font-weight: 700;
-    color: #166534;
+    line-height: 1;
+}
+
+.crm-selection-label {
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: #1e3a8a;
+}
+
+.crm-selection-clear {
+    border: none;
+    background: transparent;
+    color: #64748b;
+    font-size: 0.82rem;
+    font-weight: 500;
+    padding: 0.2rem 0.45rem;
+    border-radius: 6px;
+    cursor: pointer;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}
+
+.crm-selection-clear:hover {
+    color: #1e40af;
+    background: rgba(59, 130, 246, 0.08);
+    text-decoration: none;
+}
+
+.crm-selection-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    flex-wrap: wrap;
+    margin-left: auto;
+}
+
+.crm-selection-divider {
+    width: 1px;
+    height: 28px;
+    background: #cbd5e1;
+    flex-shrink: 0;
+}
+
+.crm-selection-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.45rem 0.9rem;
+    border-radius: 9px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    border: 1px solid transparent;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background 0.15s, border-color 0.15s, box-shadow 0.15s;
+}
+
+.crm-selection-btn--primary {
+    background: #2563eb;
+    color: #fff;
+    box-shadow: 0 2px 8px rgba(37, 99, 235, 0.28);
+}
+
+.crm-selection-btn--primary:hover {
+    background: #1d4ed8;
+    color: #fff;
+}
+
+.crm-selection-btn--success {
+    background: #fff;
+    color: #15803d;
+    border-color: #86efac;
+}
+
+.crm-selection-btn--success:hover {
+    background: #f0fdf4;
+    border-color: #4ade80;
+}
+
+.crm-selection-assign {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex-wrap: nowrap;
+    margin: 0;
+}
+
+.crm-selection-assign-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    margin: 0;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: #475569;
+    white-space: nowrap;
+}
+
+.crm-selection-select {
+    height: 34px;
+    min-width: 160px;
+    max-width: 200px;
+    padding: 0 0.65rem;
+    font-size: 0.82rem;
+    border: 1px solid #cbd5e1;
+    border-radius: 9px;
+    background: #fff;
+    color: #0f172a;
+}
+
+.crm-selection-select:focus {
+    outline: none;
+    border-color: #3b82f6;
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
+}
+
+.crm-leads-table-wrap tbody tr.is-selected {
+    background: #eff6ff !important;
+}
+
+.crm-leads-table-wrap tbody tr.is-selected td {
+    border-color: #dbeafe;
+}
+
+.crm-leads-table-wrap tbody tr.is-selected:hover {
+    background: #dbeafe !important;
+}
+
+@media (max-width: 767px) {
+    .crm-lead-selection-bar {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .crm-selection-actions {
+        margin-left: 0;
+        width: 100%;
+    }
+
+    .crm-selection-assign {
+        flex-wrap: wrap;
+        width: 100%;
+    }
+
+    .crm-selection-select {
+        flex: 1;
+        min-width: 0;
+        max-width: none;
+    }
+
+    .crm-selection-divider {
+        display: none;
+    }
 }
 
 .crm-phone-link {
     color: #1e293b;
-    font-weight: 600;
+    font-weight: 400;
     text-decoration: none !important;
     display: inline-flex;
     align-items: center;

@@ -463,6 +463,10 @@ a.crm-report-metric--link.is-alert:hover {
     grid-template-rows: repeat(2, minmax(0, 1fr));
 }
 
+.crm-dash-stats-grid--9 {
+    grid-template-rows: repeat(3, minmax(0, 1fr));
+}
+
 .crm-dash-stats-grid--4 {
     grid-template-rows: minmax(0, 1fr);
 }
@@ -888,6 +892,7 @@ a.crm-report-metric--link.is-alert:hover {
 
     .crm-dash-stats-grid,
     .crm-dash-stats-grid--8,
+    .crm-dash-stats-grid--9,
     .crm-dash-stats-grid--4 {
         grid-template-columns: repeat(2, minmax(0, 1fr));
         grid-template-rows: auto;
@@ -927,7 +932,8 @@ a.crm-report-metric--link.is-alert:hover {
 
 @media (max-width: 575px) {
     .crm-dash-stats-grid,
-    .crm-dash-stats-grid--8 {
+    .crm-dash-stats-grid--8,
+    .crm-dash-stats-grid--9 {
         grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 0.4rem;
     }
@@ -1087,6 +1093,255 @@ a.crm-schedule-name:hover {
     color: #94a3b8;
     padding: 0.5rem 0;
     list-style: none;
+}
+
+/* Dashboard tasks widget */
+.crm-dashboard-tasks .crm-tasks-dash-body {
+    padding: 1rem 1.25rem 1.25rem;
+}
+.crm-tasks-dash-metrics {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+}
+.crm-tasks-dash-metric {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.15rem;
+    padding: 0.75rem 1rem;
+    background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+}
+.crm-tasks-dash-metric-value {
+    font-size: 1.5rem;
+    font-weight: 800;
+    line-height: 1;
+    color: #0f172a;
+    font-variant-numeric: tabular-nums;
+}
+.crm-tasks-dash-metric-label {
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: #64748b;
+}
+.crm-tasks-dash-metric--today {
+    background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
+    border-color: #fde68a;
+}
+.crm-tasks-dash-metric--today .crm-tasks-dash-metric-value {
+    color: #b45309;
+}
+.crm-tasks-dash-metric--overdue {
+    background: linear-gradient(135deg, #fef2f2 0%, #fee2e2 100%);
+    border-color: #fecaca;
+}
+.crm-tasks-dash-metric--overdue .crm-tasks-dash-metric-value {
+    color: #b91c1c;
+}
+.crm-tasks-dash-metric--overdue.has-alert {
+    box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.15);
+}
+.crm-tasks-dash-block {
+    background: #fff;
+    border: 1px solid #e8eef4;
+    border-radius: 14px;
+    padding: 0;
+    height: 100%;
+    min-height: 10rem;
+    overflow: hidden;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+}
+.crm-tasks-dash-block-head {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    padding: 0.85rem 1rem;
+    background: #f8fafc;
+    border-bottom: 1px solid #e8eef4;
+}
+.crm-tasks-dash-block-icon {
+    width: 2rem;
+    height: 2rem;
+    border-radius: 10px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.85rem;
+    flex-shrink: 0;
+}
+.crm-tasks-dash-block-icon.tone-today {
+    background: #fef3c7;
+    color: #d97706;
+}
+.crm-tasks-dash-block-icon.tone-overdue {
+    background: #fee2e2;
+    color: #dc2626;
+}
+.crm-tasks-dash-block-icon.tone-upcoming {
+    background: #e0f2fe;
+    color: #0284c7;
+}
+.crm-tasks-dash-block-titles {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+.crm-tasks-dash-block-label {
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: #0f172a;
+    line-height: 1.2;
+}
+.crm-tasks-dash-block-count {
+    font-size: 0.72rem;
+    color: #64748b;
+    margin-top: 0.1rem;
+}
+.crm-tasks-dash-list {
+    list-style: none !important;
+    margin: 0;
+    padding: 0.5rem 0.75rem 0.75rem;
+}
+.crm-tasks-dash-list li {
+    list-style: none !important;
+}
+.crm-tasks-dash-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    padding: 0.65rem 0.5rem;
+    border-bottom: 1px solid #f1f5f9;
+}
+.crm-tasks-dash-item:last-child {
+    border-bottom: none;
+    padding-bottom: 0.25rem;
+}
+.crm-tasks-dash-item.is-overdue {
+    background: rgba(254, 226, 226, 0.35);
+    margin: 0.15rem 0;
+    padding: 0.65rem 0.5rem;
+    border-radius: 10px;
+    border-bottom: none;
+}
+.crm-tasks-dash-time {
+    flex: 0 0 4.25rem;
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: #334155;
+    line-height: 1.35;
+    font-variant-numeric: tabular-nums;
+    padding-top: 0.1rem;
+}
+.crm-tasks-dash-main {
+    flex: 1;
+    min-width: 0;
+}
+.crm-tasks-dash-row {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.5rem;
+}
+.crm-tasks-dash-subject {
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: #0f172a;
+    text-decoration: none;
+    line-height: 1.35;
+    min-width: 0;
+}
+a.crm-tasks-dash-subject:hover {
+    color: #2563eb;
+}
+.crm-tasks-dash-priority {
+    flex-shrink: 0;
+    font-size: 0.62rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    padding: 0.2rem 0.45rem;
+    border-radius: 50px;
+    line-height: 1.2;
+}
+.crm-tasks-dash-priority.priority-high {
+    background: #fee2e2;
+    color: #b91c1c;
+}
+.crm-tasks-dash-priority.priority-normal {
+    background: #e0f2fe;
+    color: #0369a1;
+}
+.crm-tasks-dash-priority.priority-low {
+    background: #f1f5f9;
+    color: #64748b;
+}
+.crm-tasks-dash-lead {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    margin-top: 0.25rem;
+    font-size: 0.76rem;
+    color: #64748b;
+    text-decoration: none;
+}
+.crm-tasks-dash-lead i {
+    font-size: 0.65rem;
+    opacity: 0.7;
+}
+a.crm-tasks-dash-lead:hover {
+    color: #2563eb;
+}
+.crm-tasks-dash-meta {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    margin-top: 0.2rem;
+    font-size: 0.72rem;
+    color: #94a3b8;
+}
+.crm-tasks-dash-meta i {
+    font-size: 0.65rem;
+}
+.crm-tasks-dash-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 1.75rem 1rem;
+    text-align: center;
+    color: #94a3b8;
+    font-size: 0.82rem;
+}
+.crm-tasks-dash-empty i {
+    font-size: 1.35rem;
+    opacity: 0.45;
+}
+@media (max-width: 991px) {
+    .crm-tasks-dash-metrics {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 0.5rem;
+    }
+    .crm-tasks-dash-metric {
+        padding: 0.6rem 0.75rem;
+    }
+    .crm-tasks-dash-metric-value {
+        font-size: 1.25rem;
+    }
+}
+@media (max-width: 575px) {
+    .crm-tasks-dash-metrics {
+        grid-template-columns: 1fr;
+    }
+    .crm-tasks-dash-time {
+        flex: 0 0 3.5rem;
+        font-size: 0.7rem;
+    }
 }
 
 /* Lead distribution — compact half-width */

@@ -27,3 +27,5 @@ Schedule::command('data:distribute')
     ->before(fn () => CronLog::info('Starting scheduled task', ['task' => 'data:distribute']))
     ->onSuccess(fn () => CronLog::info('Scheduled task finished', ['task' => 'data:distribute', 'status' => 'success']))
     ->onFailure(fn () => CronLog::error('Scheduled task failed', ['task' => 'data:distribute', 'status' => 'failed']));
+
+Schedule::command('tasks:reminders')->everyMinute()->name('tasks-reminders');

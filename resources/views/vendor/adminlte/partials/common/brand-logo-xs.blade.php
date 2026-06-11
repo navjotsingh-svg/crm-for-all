@@ -4,7 +4,7 @@
     $dashboard_url = match (auth()->user()?->role) {
         'super_admin' => route('superadmin.dashboard'),
         'organization' => route('organization.dashboard'),
-        'staff' => route('company-dashboard'),
+        'staff', 'sales_manager' => route('company-dashboard'),
         'admin' => route('dashboard'),
         default => url('/'),
     };
@@ -19,27 +19,30 @@
 <style>
     /* Inline fallback so sidebar logo stays readable when server caches old CSS */
     .main-sidebar.crm-sidebar .crm-brand-link--realtyiq {
-        padding: 0.7rem 0.75rem !important;
+        padding: 0.55rem 0.65rem !important;
         justify-content: center !important;
-        min-height: 92px;
+        min-height: auto;
+        overflow: hidden;
     }
     .main-sidebar.crm-sidebar .crm-brand-logo-wrap {
         display: flex;
         align-items: center;
         justify-content: center;
         width: 100%;
-        padding: 0.45rem 0.55rem;
+        max-height: 52px;
+        padding: 0.3rem 0.4rem;
         background: #ffffff !important;
         border: 1px solid rgba(226, 232, 240, 0.95);
-        border-radius: 12px;
+        border-radius: 10px;
         box-shadow: 0 4px 18px rgba(0, 0, 0, 0.2);
+        overflow: hidden;
     }
     .main-sidebar.crm-sidebar .crm-brand-img-full {
         display: block !important;
         width: 100% !important;
         max-width: 100% !important;
         height: auto !important;
-        max-height: 76px !important;
+        max-height: 44px !important;
         padding: 0 !important;
         margin: 0 !important;
         background: transparent !important;

@@ -26,6 +26,7 @@ class User extends Authenticatable
         'company_id',
         'organization_id',
         'is_active',
+        'preferences',
     ];
 
     /**
@@ -49,6 +50,7 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
             'is_active' => 'boolean',
+            'preferences' => 'array',
         ];
     }
 

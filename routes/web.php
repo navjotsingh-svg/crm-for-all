@@ -122,6 +122,8 @@ Route::middleware(['auth', 'admin', 'tenant'])->group(function () {
     Route::post('/all-leads-import', [LeadController::class, 'import'])->name('all-leads.import');
     Route::post('/leads-paste-import', [LeadController::class, 'pasteImport'])->name('leads.pasteImport');
     Route::post('/leads-bulk-assign', [LeadController::class, 'bulkAssign'])->name('leads.bulkAssign');
+    Route::post('/admin/leads/list-columns', [\App\Http\Controllers\LeadListColumnController::class, 'update'])->name('all-leads.list-columns.update');
+    Route::post('/admin/leads/list-columns/reset', [\App\Http\Controllers\LeadListColumnController::class, 'reset'])->name('all-leads.list-columns.reset');
     Route::get('project-leads/{id}', [LeadController::class, 'projectLeads'])->name('project-leads');
     Route::get('status-leads/{id}', [LeadController::class, 'statusLeads'])->name('status-leads');
     Route::get('all-new-leads', [LeadController::class, 'allNewLeads'])->name('all-new-leads');
@@ -144,11 +146,18 @@ Route::middleware(['auth', 'admin', 'tenant'])->group(function () {
     Route::post('admin/visits/{visit}/complete', [LeadActivityController::class, 'completeVisit'])->name('all-leads.visits.complete');
 });
 
-/* Tenant CRM — data pool (assign, review, convert) */
+/* Tenant CRM — data pool (assign, review, convert) + tasks */
 Route::middleware(['auth', 'tenant'])->group(function () {
     Route::get('/view-data', [\App\Http\Controllers\Admin\DataController::class, 'viewIndex'])->name('view-data.index');
     Route::post('/data/bulk-assign', [\App\Http\Controllers\Admin\DataController::class, 'bulkAssign'])->name('data.bulk-assign');
     Route::post('/data/convert-interested', [\App\Http\Controllers\Admin\DataController::class, 'bulkConvertInterested'])->name('data.bulk-convert-interested');
+
+    Route::get('/tasks', [\App\Http\Controllers\LeadTaskController::class, 'index'])->name('tasks.index');
+    Route::post('/tasks', [\App\Http\Controllers\LeadTaskController::class, 'store'])->name('tasks.store');
+    Route::patch('/tasks/{task}', [\App\Http\Controllers\LeadTaskController::class, 'update'])->name('tasks.update');
+    Route::post('/tasks/{task}/complete', [\App\Http\Controllers\LeadTaskController::class, 'complete'])->name('tasks.complete');
+    Route::get('/tasks/reminders/pending', [\App\Http\Controllers\LeadTaskController::class, 'pendingReminders'])->name('tasks.reminders.pending');
+    Route::post('/tasks/{task}/reminders/ack', [\App\Http\Controllers\LeadTaskController::class, 'acknowledgeReminder'])->name('tasks.reminders.ack');
 });
 
 /* Tenant CRM — agents */
@@ -163,6 +172,8 @@ Route::middleware(['auth', 'staff', 'tenant'])->group(function () {
     Route::post('/leads-import', [LeadController::class, 'import'])->name('leads.import');
     Route::post('/staff-leads-paste-import', [LeadController::class, 'pasteImport'])->name('staff.paste-import');
     Route::post('/staff-leads-bulk-assign', [LeadController::class, 'bulkAssign'])->name('staff.bulk-assign');
+    Route::post('/staff/leads/list-columns', [\App\Http\Controllers\LeadListColumnController::class, 'update'])->name('leads.list-columns.update');
+    Route::post('/staff/leads/list-columns/reset', [\App\Http\Controllers\LeadListColumnController::class, 'reset'])->name('leads.list-columns.reset');
     Route::get('new-leads', [LeadController::class, 'allNewLeads'])->name('new-leads');
     Route::get('staff-project-leads/{id}', [LeadController::class, 'projectLeads'])->name('staff-project-leads');
     Route::get('staff-status-leads/{id}', [LeadController::class, 'statusLeads'])->name('staff-status-leads');

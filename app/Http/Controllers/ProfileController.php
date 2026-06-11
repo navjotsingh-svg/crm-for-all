@@ -19,6 +19,7 @@ use App\Services\DataDistributionSettingsService;
 use App\Services\LeadDistributionService;
 use App\Services\LeadDistributionSettingsService;
 use App\Services\LeadService;
+use App\Services\LeadTaskService;
 use App\Services\ReportService;
 use Carbon\Carbon;
 
@@ -34,9 +35,33 @@ class ProfileController extends Controller
         ]);
     }
 
-    public function companyDashboard(Request $request){
+    public function companyDashboard(Request $request)
+    {
+        $isAdmin = auth()->user()->role === 'admin';
+        $data = $isAdmin
+            ? $this->adminDashboardData()
+            : $this->staffDashboardData();
+
+        if ($this->isDashboardPartialRequest($request)) {
+            return view(
+                $isAdmin ? 'partials.dashboard-admin-body' : 'partials.dashboard-staff-body',
+                $data
+            );
+        }
+
+        return view($isAdmin ? 'admin.dashboard' : 'staff.dashboard', $data);
+    }
+
+    private function isDashboardPartialRequest(Request $request): bool
+    {
+        return $request->header('X-Dashboard-Refresh') === '1'
+            || $request->ajax()
+            || $request->boolean('partial');
+    }
+
+    private function staffDashboardData(): array
+    {
         $dumpIds = DumpLead::pluck('lead_id');
-        if(auth()->user()->role != 'admin'){
             $totalLeads = Lead::where('user_id', Auth::id())->whereNotIn('id', function ($q) {
                 $q->select('lead_id')->from('dump_leads');
             })->count();
@@ -88,7 +113,9 @@ class ProfileController extends Controller
                 ->where('status', $leadService->defaultDataStatus())
                 ->count();
 
-            return view('staff.dashboard', compact(
+            $dashboardTasks = app(LeadTaskService::class)->dashboardSummary(auth()->user());
+
+            return compact(
                 'totalLeads',
                 'todayLeads',
                 'todayFollowUps',
@@ -99,10 +126,15 @@ class ProfileController extends Controller
                 'dashboardCalendar',
                 'myDataCount',
                 'myDataInterested',
-                'myDataNew'
-            ));
-        } else {
-            $companyId = auth()->user()->company_id;
+                'myDataNew',
+                'dashboardTasks'
+            );
+    }
+
+    private function adminDashboardData(): array
+    {
+        $dumpIds = DumpLead::pluck('lead_id');
+        $companyId = auth()->user()->company_id;
             //$todayFollowUps = FollowUp::whereDate('follow_up_date', today())->count();
             $todayFollowUps = FollowUp::whereDate('follow_up_date', '<=', today())
                 ->where('complete', 0)
@@ -176,8 +208,9 @@ class ProfileController extends Controller
             $dashboardSchedule = $reportService->dashboardSchedule($companyId);
             $dashboardCalendar = $reportService->dashboardCalendarWeek($companyId);
             $bestCallingHours = $reportService->bestCallingHours($companyId);
+            $dashboardTasks = app(LeadTaskService::class)->dashboardSummary(auth()->user());
 
-            return view('admin.dashboard', compact(
+            return compact(
                 'totalLeads',
                 'todayLeads',
                 'todayFollowUps',
@@ -196,9 +229,9 @@ class ProfileController extends Controller
                 'dataDistribution',
                 'dashboardSchedule',
                 'dashboardCalendar',
-                'bestCallingHours'
-            ));
-        }
+                'bestCallingHours',
+                'dashboardTasks'
+            );
     }
 
     /**

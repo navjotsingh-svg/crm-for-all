@@ -244,10 +244,16 @@ public function index(Request $request)
     $stageOptions = $leadService->stages();
     $propertyTypeOptions = $leadService->propertyTypes();
 
+    $columnService = app(\App\Services\LeadListColumnService::class);
+    $listColumns = $columnService->resolvedColumns(auth()->user(), $canManageLeads);
+    $columnCatalog = array_values($columnService->catalog($canManageLeads));
+    $taskAssignableUsers = app(\App\Services\LeadTaskService::class)->assignableUsers(auth()->user());
+
     return view($isAdmin ? 'admin_leads.index' : 'leads.index', compact(
         'leads', 'users', 'projects', 'cities', 'sourceOptions', 'statusOptions',
         'stateOptions', 'budgetOptions', 'stageOptions', 'propertyTypeOptions',
-        'stats', 'statusBreakdown', 'filteredTotal', 'isAdmin', 'canManageLeads'
+        'stats', 'statusBreakdown', 'filteredTotal', 'isAdmin', 'canManageLeads',
+        'listColumns', 'columnCatalog', 'taskAssignableUsers'
     ));
 }
 
