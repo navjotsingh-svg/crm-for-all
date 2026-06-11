@@ -132,6 +132,30 @@ class LeadTimelineService
             ]);
         }
 
+        foreach ($lead->leadNotes ?? [] as $note) {
+            $events->push([
+                'type' => 'note',
+                'at' => $note->created_at,
+                'title' => 'Note added',
+                'subtitle' => null,
+                'user' => $note->author?->name,
+                'meta' => $note->body,
+                'id' => $note->id,
+            ]);
+        }
+
+        foreach ($lead->attachments ?? [] as $attachment) {
+            $events->push([
+                'type' => 'attachment',
+                'at' => $attachment->created_at,
+                'title' => 'File attached',
+                'subtitle' => $attachment->original_name,
+                'user' => $attachment->uploader?->name,
+                'meta' => $attachment->humanSize(),
+                'id' => $attachment->id,
+            ]);
+        }
+
         return $events;
     }
 }

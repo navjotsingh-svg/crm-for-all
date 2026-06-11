@@ -35,7 +35,13 @@ class LeadActivityController extends Controller
             'called_at' => $request->called_at ?? now(),
         ]);
 
-        return $this->backToLead($lead)->with('success', 'Call logged successfully.');
+        $redirect = $this->backToLead($lead)->with('success', 'Call logged successfully.');
+
+        if (! $lead->isInDataPool()) {
+            return $redirect->with('prompt_follow_up', true);
+        }
+
+        return $redirect;
     }
 
     public function logWhatsapp($leadId): RedirectResponse

@@ -11,7 +11,7 @@
     <div class="modal-dialog modal-dialog-centered" role="document" style="max-width:520px;">
         <div class="modal-content">
             <div class="modal-header">
-                <h5 class="modal-title font-weight-bold">Create Task</h5>
+                <h5 class="modal-title">Create Task</h5>
                 <button type="button" class="close" data-dismiss="modal"><span>&times;</span></button>
             </div>
             <form id="createTaskForm">

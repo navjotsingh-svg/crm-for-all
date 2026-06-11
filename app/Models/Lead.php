@@ -55,6 +55,16 @@ class Lead extends Model
     {
         return $this->hasMany(LeadTask::class);
     }
+
+    public function leadNotes()
+    {
+        return $this->hasMany(LeadNote::class)->orderByDesc('created_at');
+    }
+
+    public function attachments()
+    {
+        return $this->hasMany(LeadAttachment::class)->orderByDesc('created_at');
+    }
     public function dumpLead(){
         return $this->hasOne(DumpLead::class, 'lead_id'); 
     }

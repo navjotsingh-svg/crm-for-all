@@ -19,36 +19,51 @@
         <summary><i class="fas fa-phone"></i> Log call</summary>
         <form method="POST" action="{{ $callRoute }}" class="crm-lead-action-form">
             @csrf
-            <div class="form-row">
-                <div class="col-6 mb-2">
-                    <select name="call_type" class="form-control form-control-sm" required>
+            <div class="crm-field-row">
+                <div class="crm-field-group">
+                    <label class="crm-field-label" for="call_type_{{ $lead->id }}">Type</label>
+                    <select name="call_type" id="call_type_{{ $lead->id }}" class="form-control form-control-sm" required>
                         <option value="outbound">Outbound</option>
                         <option value="inbound">Inbound</option>
                     </select>
                 </div>
-                <div class="col-6 mb-2">
-                    <input type="number" name="duration_minutes" class="form-control form-control-sm" placeholder="Minutes" min="0">
+                <div class="crm-field-group">
+                    <label class="crm-field-label" for="call_duration_{{ $lead->id }}">Duration (min)</label>
+                    <input type="number" name="duration_minutes" id="call_duration_{{ $lead->id }}" class="form-control form-control-sm" placeholder="0" min="0">
                 </div>
             </div>
-            <select name="outcome" class="form-control form-control-sm mb-2">
-                <option value="">Outcome</option>
-                <option value="connected">Connected</option>
-                <option value="no_answer">No answer</option>
-                <option value="busy">Busy</option>
-                <option value="voicemail">Voicemail</option>
-                <option value="callback">Callback</option>
-            </select>
-            <textarea name="notes" class="form-control form-control-sm mb-2" rows="2" placeholder="Notes"></textarea>
+            <div class="crm-field-group">
+                <label class="crm-field-label" for="call_outcome_{{ $lead->id }}">Outcome</label>
+                <select name="outcome" id="call_outcome_{{ $lead->id }}" class="form-control form-control-sm">
+                    <option value="">Select outcome…</option>
+                    <option value="connected">Connected</option>
+                    <option value="no_answer">No answer</option>
+                    <option value="busy">Busy</option>
+                    <option value="voicemail">Voicemail</option>
+                    <option value="callback">Callback</option>
+                </select>
+            </div>
+            <div class="crm-field-group">
+                <label class="crm-field-label" for="call_notes_{{ $lead->id }}">Notes</label>
+                <textarea name="notes" id="call_notes_{{ $lead->id }}" class="form-control form-control-sm" rows="2" placeholder="Call summary…"></textarea>
+            </div>
             <button type="submit" class="btn btn-sm btn-block crm-lead-submit tone-call-btn">Save call</button>
         </form>
     </details>
 
-    <details class="crm-lead-action-block tone-followup">
+    <details class="crm-lead-action-block tone-followup" id="lead-followup-section">
         <summary><i class="fas fa-calendar-check"></i> Schedule follow-up</summary>
-        <form method="POST" action="{{ $followRoute }}" class="crm-lead-action-form">
+        <form method="POST" action="{{ $followRoute }}" class="crm-lead-action-form" id="lead-followup-form">
             @csrf
-            <input type="date" name="follow_up_date" class="form-control form-control-sm mb-2" required>
-            <input type="text" name="remark" class="form-control form-control-sm mb-2" placeholder="Remark">
+            <div class="crm-field-group">
+                <label class="crm-field-label" for="follow_up_date_{{ $lead->id }}">Follow-up date</label>
+                <input type="date" name="follow_up_date" id="follow_up_date_{{ $lead->id }}" class="form-control form-control-sm" required
+                    min="{{ today()->format('Y-m-d') }}">
+            </div>
+            <div class="crm-field-group">
+                <label class="crm-field-label" for="follow_remark_{{ $lead->id }}">Remark</label>
+                <input type="text" name="remark" id="follow_remark_{{ $lead->id }}" class="form-control form-control-sm" placeholder="e.g. Call back about site visit">
+            </div>
             <button type="submit" class="btn btn-sm btn-block crm-lead-submit tone-followup-btn">Schedule</button>
         </form>
     </details>
@@ -57,21 +72,32 @@
         <summary><i class="fas fa-map-marker-alt"></i> Site visit</summary>
         <form method="POST" action="{{ $visitRoute }}" class="crm-lead-action-form">
             @csrf
-            <div class="form-row">
-                <div class="col-7 mb-2">
-                    <input type="date" name="visit_date" class="form-control form-control-sm" value="{{ today()->format('Y-m-d') }}" required>
+            <div class="crm-field-row">
+                <div class="crm-field-group crm-field-group--wide">
+                    <label class="crm-field-label" for="visit_date_{{ $lead->id }}">Date</label>
+                    <input type="date" name="visit_date" id="visit_date_{{ $lead->id }}" class="form-control form-control-sm" value="{{ today()->format('Y-m-d') }}" required>
                 </div>
-                <div class="col-5 mb-2">
-                    <input type="time" name="visit_time" class="form-control form-control-sm">
+                <div class="crm-field-group crm-field-group--narrow">
+                    <label class="crm-field-label" for="visit_time_{{ $lead->id }}">Time</label>
+                    <input type="time" name="visit_time" id="visit_time_{{ $lead->id }}" class="form-control form-control-sm">
                 </div>
             </div>
-            <input type="text" name="location" class="form-control form-control-sm mb-2" placeholder="Location" value="{{ $lead->location }}">
-            <select name="status" class="form-control form-control-sm mb-2">
-                <option value="scheduled">Scheduled</option>
-                <option value="completed">Completed</option>
-                <option value="cancelled">Cancelled</option>
-            </select>
-            <textarea name="notes" class="form-control form-control-sm mb-2" rows="2" placeholder="Notes"></textarea>
+            <div class="crm-field-group">
+                <label class="crm-field-label" for="visit_location_{{ $lead->id }}">Location</label>
+                <input type="text" name="location" id="visit_location_{{ $lead->id }}" class="form-control form-control-sm" placeholder="Site / area" value="{{ $lead->location }}">
+            </div>
+            <div class="crm-field-group">
+                <label class="crm-field-label" for="visit_status_{{ $lead->id }}">Status</label>
+                <select name="status" id="visit_status_{{ $lead->id }}" class="form-control form-control-sm">
+                    <option value="scheduled">Scheduled</option>
+                    <option value="completed">Completed</option>
+                    <option value="cancelled">Cancelled</option>
+                </select>
+            </div>
+            <div class="crm-field-group">
+                <label class="crm-field-label" for="visit_notes_{{ $lead->id }}">Notes</label>
+                <textarea name="notes" id="visit_notes_{{ $lead->id }}" class="form-control form-control-sm" rows="2" placeholder="Visit details…"></textarea>
+            </div>
             <button type="submit" class="btn btn-sm btn-block crm-lead-submit tone-visit-btn">Save visit</button>
         </form>
     </details>

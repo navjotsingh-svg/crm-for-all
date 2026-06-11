@@ -6,6 +6,8 @@ use App\Http\Controllers\LandingController;
 use App\Http\Controllers\LeadController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ProjectController;
+use App\Http\Controllers\ProjectShareController;
+use App\Http\Controllers\PublicProjectController;
 use App\Http\Controllers\StatusController;
 use App\Http\Controllers\SubscriptionController;
 use App\Http\Controllers\SuperAdmin\DashboardController as SuperAdminDashboardController;
@@ -35,6 +37,7 @@ Route::get('/data-deletion/status/{code}', [FacebookDataDeletionController::clas
 Route::post('/facebook/data-deletion', [FacebookDataDeletionController::class, 'callback'])->name('facebook.data-deletion');
 Route::get('/signup', [TenantRegistrationController::class, 'create'])->name('tenant.register');
 Route::post('/signup', [TenantRegistrationController::class, 'store'])->name('tenant.register.store');
+Route::get('/property/{shareToken}', [PublicProjectController::class, 'show'])->name('projects.public.show');
 
 Route::get('/', [AuthenticatedSessionController::class, 'create'])->name('login');
 Route::post('login', [AuthenticatedSessionController::class, 'store'])->name('loginUser');
@@ -116,6 +119,7 @@ Route::middleware(['auth', 'admin', 'tenant'])->group(function () {
     Route::get('all-leads/{lead}/edit-form', [LeadController::class, 'editForm'])->name('all-leads.edit-form');
     Route::resource('all-leads', LeadController::class);
     Route::resource('projects', ProjectController::class);
+    Route::get('/property-links', [ProjectShareController::class, 'index'])->name('property-links.index');
     Route::resource('status', StatusController::class);
     Route::post('admin/all-leads/{id}/status', [LeadController::class, 'updateStatus'])->name('all-leads.update-status');
     Route::post('admin/all-leads/{id}/follow-up', [LeadController::class, 'storeFollowUp'])->name('all-leads.followup');
@@ -144,6 +148,11 @@ Route::middleware(['auth', 'admin', 'tenant'])->group(function () {
     Route::post('admin/all-leads/{id}/visits', [LeadActivityController::class, 'storeVisit'])->name('all-leads.visits.store');
     Route::post('admin/visits/{visit}/update', [LeadActivityController::class, 'updateVisit'])->name('all-leads.visits.update');
     Route::post('admin/visits/{visit}/complete', [LeadActivityController::class, 'completeVisit'])->name('all-leads.visits.complete');
+    Route::post('admin/all-leads/{lead}/notes', [\App\Http\Controllers\LeadDocumentController::class, 'storeNotes'])->name('all-leads.notes.store');
+    Route::delete('admin/all-leads/{lead}/notes/{note}', [\App\Http\Controllers\LeadDocumentController::class, 'destroyNote'])->name('all-leads.notes.destroy');
+    Route::post('admin/all-leads/{lead}/attachments', [\App\Http\Controllers\LeadDocumentController::class, 'storeAttachments'])->name('all-leads.attachments.store');
+    Route::get('admin/all-leads/{lead}/attachments/{attachment}/download', [\App\Http\Controllers\LeadDocumentController::class, 'downloadAttachment'])->name('all-leads.attachments.download');
+    Route::delete('admin/all-leads/{lead}/attachments/{attachment}', [\App\Http\Controllers\LeadDocumentController::class, 'destroyAttachment'])->name('all-leads.attachments.destroy');
 });
 
 /* Tenant CRM — data pool (assign, review, convert) + tasks */
@@ -182,11 +191,17 @@ Route::middleware(['auth', 'staff', 'tenant'])->group(function () {
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
     Route::get('/my-activity', [StaffActivityController::class, 'index'])->name('my-activity');
+    Route::get('/staff/property-links', [ProjectShareController::class, 'index'])->name('staff.property-links.index');
     Route::post('staff/leads/{id}/calls', [LeadActivityController::class, 'storeCall'])->name('leads.calls.store');
     Route::post('staff/leads/{id}/whatsapp', [LeadActivityController::class, 'logWhatsapp'])->name('leads.whatsapp.log');
     Route::post('staff/leads/{id}/visits', [LeadActivityController::class, 'storeVisit'])->name('leads.visits.store');
     Route::post('staff/visits/{visit}/update', [LeadActivityController::class, 'updateVisit'])->name('leads.visits.update');
     Route::post('staff/visits/{visit}/complete', [LeadActivityController::class, 'completeVisit'])->name('leads.visits.complete');
+    Route::post('staff/leads/{lead}/notes', [\App\Http\Controllers\LeadDocumentController::class, 'storeNotes'])->name('leads.notes.store');
+    Route::delete('staff/leads/{lead}/notes/{note}', [\App\Http\Controllers\LeadDocumentController::class, 'destroyNote'])->name('leads.notes.destroy');
+    Route::post('staff/leads/{lead}/attachments', [\App\Http\Controllers\LeadDocumentController::class, 'storeAttachments'])->name('leads.attachments.store');
+    Route::get('staff/leads/{lead}/attachments/{attachment}/download', [\App\Http\Controllers\LeadDocumentController::class, 'downloadAttachment'])->name('leads.attachments.download');
+    Route::delete('staff/leads/{lead}/attachments/{attachment}', [\App\Http\Controllers\LeadDocumentController::class, 'destroyAttachment'])->name('leads.attachments.destroy');
 });
 
 Route::get('/clear-cache', function () {

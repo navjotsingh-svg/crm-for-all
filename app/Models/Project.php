@@ -4,8 +4,10 @@ namespace App\Models;
 
 use App\Models\Concerns\BelongsToTenant;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use App\Support\ProjectMediaStorage;
+use Illuminate\Support\Str;
 
 class Project extends Model
 {
@@ -38,13 +40,34 @@ class Project extends Model
         'description',
         'staus',
         'company_id',
+        'share_token',
+        'public_enabled',
     ];
+
+    protected static function booted(): void
+    {
+        static::creating(function (Project $project) {
+            if (empty($project->share_token)) {
+                $project->share_token = static::generateShareToken();
+            }
+        });
+    }
+
+    public static function generateShareToken(): string
+    {
+        do {
+            $token = Str::lower(Str::random(12));
+        } while (static::withoutGlobalScopes()->where('share_token', $token)->exists());
+
+        return $token;
+    }
 
     protected function casts(): array
     {
         return [
             'unit_types' => 'array',
             'amenities' => 'array',
+            'public_enabled' => 'boolean',
             'possession_date' => 'date',
             'area_min' => 'decimal:2',
             'area_max' => 'decimal:2',
@@ -53,9 +76,50 @@ class Project extends Model
         ];
     }
 
+    public function company(): BelongsTo
+    {
+        return $this->belongsTo(Company::class);
+    }
+
     public function leads()
     {
         return $this->hasMany(Lead::class, 'project', 'name');
+    }
+
+    public function publicUrl(): string
+    {
+        return route('projects.public.show', $this->share_token);
+    }
+
+    public function isPubliclyVisible(): bool
+    {
+        return (bool) $this->public_enabled
+            && (int) $this->staus === 1
+            && ! empty($this->share_token);
+    }
+
+    public function amenityLabels(): array
+    {
+        $options = config('projects.amenity_options', []);
+
+        return collect($this->amenities ?? [])
+            ->map(fn ($key) => $options[$key] ?? ucfirst(str_replace('_', ' ', $key)))
+            ->filter()
+            ->values()
+            ->all();
+    }
+
+    public function highlightLines(): array
+    {
+        if (! $this->highlights) {
+            return [];
+        }
+
+        return collect(preg_split('/\r\n|\r|\n/', $this->highlights))
+            ->map(fn ($line) => trim($line))
+            ->filter()
+            ->values()
+            ->all();
     }
 
     public function media(): HasMany

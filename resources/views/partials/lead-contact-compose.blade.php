@@ -7,12 +7,14 @@
     $defaultEmailBody = "Hi {$lead->name},\n\n";
 @endphp
 
-<div class="crm-contact-compose p-4" id="leadContactCompose">
-    <h5 class="crm-lead-section-title mb-3">
-        <i class="fas fa-paper-plane text-primary mr-2"></i>Message lead
-    </h5>
+<div class="crm-contact-compose" id="leadContactCompose">
+    <div class="crm-lead-panel-head">
+        <h5 class="crm-lead-section-title mb-0">
+            <i class="fas fa-paper-plane text-primary mr-2"></i>Message lead
+        </h5>
+    </div>
 
-    <ul class="nav nav-pills crm-compose-tabs mb-3" role="tablist">
+    <ul class="nav nav-pills crm-compose-tabs" role="tablist">
         <li class="nav-item">
             <a class="nav-link active" id="tab-whatsapp" data-toggle="tab" href="#compose-whatsapp" role="tab">
                 <i class="fab fa-whatsapp mr-1"></i> WhatsApp
@@ -28,9 +30,9 @@
     <div class="tab-content">
         <div class="tab-pane fade show active" id="compose-whatsapp" role="tabpanel">
             @if($whatsappPrimary || $whatsappAlt)
-            <div class="form-group mb-3">
-                <label class="small font-weight-bold text-muted text-uppercase">Send to</label>
-                <select id="waPhoneSelect" class="form-control custom-select">
+            <div class="crm-field-group">
+                <label class="crm-field-label" for="waPhoneSelect">Send to</label>
+                <select id="waPhoneSelect" class="form-control form-control-sm custom-select">
                     @if($whatsappPrimary)
                     <option value="{{ $whatsappPrimary }}" data-display="{{ $lead->phone }}">Primary — {{ $lead->phone }}</option>
                     @endif
@@ -39,22 +41,22 @@
                     @endif
                 </select>
             </div>
-            <div class="form-group mb-2">
-                <label class="small font-weight-bold text-muted text-uppercase">Message</label>
-                <textarea id="waMessage" class="form-control crm-compose-textarea" rows="3" placeholder="Type your message…">{{ $defaultWaGreeting }}</textarea>
+            <div class="crm-field-group">
+                <label class="crm-field-label" for="waMessage">Message</label>
+                <textarea id="waMessage" class="form-control form-control-sm crm-compose-textarea" rows="3" placeholder="Type your message…">{{ $defaultWaGreeting }}</textarea>
             </div>
-            <div class="crm-compose-templates mb-3">
-                <span class="small text-muted mr-2">Quick:</span>
+            <div class="crm-compose-templates">
+                <span class="crm-compose-templates-label">Quick</span>
                 <button type="button" class="btn btn-sm btn-outline-secondary crm-template-btn" data-target="waMessage" data-text="{{ e($defaultWaGreeting) }}">Greeting</button>
                 <button type="button" class="btn btn-sm btn-outline-secondary crm-template-btn" data-target="waMessage" data-text="{{ e('Hi '.$lead->name.', thank you for your interest. When would be a good time to connect?') }}">Follow-up</button>
                 @if($lead->project)
                 <button type="button" class="btn btn-sm btn-outline-secondary crm-template-btn" data-target="waMessage" data-text="{{ e('Hi '.$lead->name.', sharing details about '.$lead->project.'. Please let me know if you have any questions.') }}">Project</button>
                 @endif
             </div>
-            <button type="button" id="btnOpenWhatsApp" class="btn btn-whatsapp-compose">
+            <button type="button" id="btnOpenWhatsApp" class="btn btn-sm btn-whatsapp-compose">
                 <i class="fab fa-whatsapp mr-1"></i> Open in WhatsApp
             </button>
-            <p class="small text-muted mt-2 mb-0">
+            <p class="crm-compose-hint mb-0">
                 <i class="fas fa-mobile-alt mr-1"></i> Opens WhatsApp app on your phone with this message ready to send.
             </p>
             @else
@@ -64,22 +66,22 @@
 
         <div class="tab-pane fade" id="compose-email" role="tabpanel">
             @if($lead->email)
-            <div class="form-group mb-3">
-                <label class="small font-weight-bold text-muted text-uppercase">To</label>
-                <input type="email" id="emailTo" class="form-control" value="{{ $lead->email }}" readonly>
+            <div class="crm-field-group">
+                <label class="crm-field-label" for="emailTo">To</label>
+                <input type="email" id="emailTo" class="form-control form-control-sm" value="{{ $lead->email }}" readonly>
             </div>
-            <div class="form-group mb-3">
-                <label class="small font-weight-bold text-muted text-uppercase">Subject</label>
-                <input type="text" id="emailSubject" class="form-control" value="{{ $defaultEmailSubject }}">
+            <div class="crm-field-group">
+                <label class="crm-field-label" for="emailSubject">Subject</label>
+                <input type="text" id="emailSubject" class="form-control form-control-sm" value="{{ $defaultEmailSubject }}">
             </div>
-            <div class="form-group mb-3">
-                <label class="small font-weight-bold text-muted text-uppercase">Message</label>
-                <textarea id="emailBody" class="form-control crm-compose-textarea" rows="3" placeholder="Type your email…">{{ $defaultEmailBody }}</textarea>
+            <div class="crm-field-group">
+                <label class="crm-field-label" for="emailBody">Message</label>
+                <textarea id="emailBody" class="form-control form-control-sm crm-compose-textarea" rows="3" placeholder="Type your email…">{{ $defaultEmailBody }}</textarea>
             </div>
-            <button type="button" id="btnOpenEmail" class="btn btn-email-compose">
+            <button type="button" id="btnOpenEmail" class="btn btn-sm btn-email-compose">
                 <i class="far fa-envelope mr-1"></i> Open in email app
             </button>
-            <p class="small text-muted mt-2 mb-0">
+            <p class="crm-compose-hint mb-0">
                 <i class="fas fa-info-circle mr-1"></i> Opens your default mail app (Gmail, Outlook, etc.) with this draft.
             </p>
             @else
@@ -93,62 +95,19 @@
 @once
 @push('css')
 <style>
-.crm-contact-compose .crm-compose-tabs .nav-link {
-    border-radius: 10px;
-    font-weight: 600;
-    font-size: 0.85rem;
-    color: #64748b;
-    padding: 0.45rem 1rem;
+.crm-compose-templates-label {
+    font-size: 0.68rem;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: #94a3b8;
+    margin-right: 0.35rem;
 }
-.crm-contact-compose .crm-compose-tabs .nav-link.active {
-    background: linear-gradient(135deg, #0ea5e9 0%, #2563eb 100%);
-    color: #fff;
-}
-.crm-contact-compose .crm-compose-tabs .nav-link.disabled {
-    opacity: 0.45;
-    pointer-events: none;
-}
-.crm-compose-textarea {
-    border-radius: 12px;
-    border-color: #e2e8f0;
-    font-size: 0.9rem;
-    resize: vertical;
-    min-height: 72px;
-}
-.crm-contact-compose-half h5 {
-    font-size: 1rem;
-}
-.crm-compose-textarea:focus {
-    border-color: #3b82f6;
-    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
-}
-.btn-whatsapp-compose {
-    background: #25d366;
-    color: #fff;
-    font-weight: 700;
-    border-radius: 10px;
-    padding: 0.55rem 1.25rem;
-    border: none;
-}
-.btn-whatsapp-compose:hover {
-    background: #1ebe57;
-    color: #fff;
-}
-.btn-email-compose {
-    background: linear-gradient(135deg, #0ea5e9 0%, #2563eb 100%);
-    color: #fff;
-    font-weight: 700;
-    border-radius: 10px;
-    padding: 0.55rem 1.25rem;
-    border: none;
-}
-.btn-email-compose:hover {
-    color: #fff;
-    opacity: 0.92;
-}
-.crm-compose-templates .btn {
-    border-radius: 8px;
+.crm-compose-hint {
     font-size: 0.75rem;
+    color: #94a3b8;
+    margin-top: 0.65rem;
+    line-height: 1.4;
 }
 .crm-hero-btn-whatsapp {
     background: #25d366 !important;

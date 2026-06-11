@@ -454,10 +454,22 @@ return [
         'can'  => 'admin',
     ],
     [
+        'text' => 'Property links',
+        'url'  => 'property-links',
+        'icon' => 'fas fa-link',
+        'can'  => 'admin',
+    ],
+    [
         'text' => 'Status',
         'url'  => 'status',
         'icon' => 'fas fa-info-circle',
         'can'  => 'admin',
+    ],
+    [
+        'text' => 'Property links',
+        'url'  => 'staff/property-links',
+        'icon' => 'fas fa-link',
+        'can'  => 'staff',
     ],
     [
         'text' => 'My Activity',

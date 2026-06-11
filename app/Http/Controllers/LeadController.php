@@ -529,7 +529,16 @@ public function store(LeadRequest $request, LeadService $leadService)
 
 public function show($id)
 {
-    $lead = Lead::with(['followUps.user', 'user', 'calls.user', 'visits.user', 'activityLogs.user', 'dumpLead'])->findOrFail($id);
+    $lead = Lead::with([
+        'followUps.user',
+        'user',
+        'calls.user',
+        'visits.user',
+        'activityLogs.user',
+        'dumpLead',
+        'leadNotes.author',
+        'attachments.uploader',
+    ])->findOrFail($id);
     $this->authorizeLead($lead);
     $isAdmin = auth()->user()->role === 'admin';
     $canManageLeads = $this->canManageLeads();

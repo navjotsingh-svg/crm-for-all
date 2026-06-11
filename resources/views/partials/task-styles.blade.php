@@ -67,8 +67,8 @@
 
 .crm-tasks-stat .val {
     display: block;
-    font-size: 1.35rem;
-    font-weight: 700;
+    font-size: 1.15rem;
+    font-weight: 600;
     color: #0f172a;
     line-height: 1.1;
 }
@@ -132,8 +132,8 @@
 .crm-task-column--deferred .crm-task-column-title i { color: #d97706; }
 
 .crm-task-column-title h3 {
-    font-size: 0.88rem;
-    font-weight: 700;
+    font-size: 0.84rem;
+    font-weight: 600;
     margin: 0;
     color: #334155;
     letter-spacing: -0.01em;
@@ -149,8 +149,8 @@
     border-radius: 999px;
     background: #e2e8f0;
     color: #475569;
-    font-size: 0.75rem;
-    font-weight: 700;
+    font-size: 0.72rem;
+    font-weight: 600;
 }
 
 .crm-task-column-body {
@@ -198,8 +198,8 @@
 }
 
 .crm-task-subject {
-    font-size: 0.88rem;
-    font-weight: 600;
+    font-size: 0.84rem;
+    font-weight: 500;
     color: #0f172a;
     line-height: 1.35;
     flex: 1;
@@ -239,7 +239,7 @@
     padding: 0.15rem 0.45rem;
     border-radius: 999px;
     font-size: 0.68rem;
-    font-weight: 700;
+    font-weight: 600;
     text-transform: uppercase;
     letter-spacing: 0.03em;
 }
@@ -330,7 +330,9 @@
     border-left: 3px solid #22c55e;
 }
 
-.crm-task-modal .modal-content { border-radius: 16px; border: none; }
+.crm-task-modal .modal-content { border-radius: 16px; border: none; font-size: 0.9rem; }
 .crm-task-modal .modal-header { border-bottom: 1px solid #f1f5f9; }
-.crm-task-modal label { font-size: 0.82rem; font-weight: 600; color: #475569; }
+.crm-task-modal .modal-title { font-size: 1rem; font-weight: 600; }
+.crm-task-modal label { font-size: 0.8rem; font-weight: 500; color: #475569; }
+.crm-task-modal .form-control { font-size: 0.875rem; }
 </style>

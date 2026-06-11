@@ -30,6 +30,24 @@
             @include('partials.project-type-fields')
             @include('partials.project-extended-fields')
 
+            @if($project->isPubliclyVisible())
+            <div class="alert alert-light border mb-4">
+                <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+                    <div>
+                        <strong class="d-block mb-1"><i class="fas fa-link text-primary mr-1"></i> Public property link</strong>
+                        <span class="text-muted small">Share this page with buyers</span>
+                    </div>
+                    <div class="input-group input-group-sm" style="max-width: 420px;">
+                        <input type="text" class="form-control js-share-url" readonly value="{{ $project->publicUrl() }}">
+                        <div class="input-group-append">
+                            <button type="button" class="btn btn-outline-primary js-copy-share-url" title="Copy"><i class="fas fa-copy"></i></button>
+                            <a href="{{ $project->publicUrl() }}" class="btn btn-outline-secondary" target="_blank" rel="noopener" title="Preview"><i class="fas fa-external-link-alt"></i></a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            @endif
+
             <div class="mb-4">
                 <label class="form-label fw-semibold d-block">Status</label>
                 <div class="form-check form-switch">
@@ -39,6 +57,17 @@
                     </label>
                 </div>
                 <input type="hidden" name="staus" id="statusValue" value="{{ $project->staus }}">
+            </div>
+
+            <div class="mb-4">
+                <label class="form-label fw-semibold d-block">Public share link</label>
+                <div class="form-check form-switch">
+                    <input class="form-check-input" type="checkbox" name="public_enabled" id="publicEnabledToggle" value="1" {{ old('public_enabled', $project->public_enabled) ? 'checked' : '' }}>
+                    <label class="form-check-label ms-2" for="publicEnabledToggle">
+                        Allow staff to share this project via public link
+                    </label>
+                </div>
+                <p class="text-muted small mb-0 mt-1">When off, the link is hidden from Property links and cannot be opened publicly.</p>
             </div>
 
             <div class="d-flex justify-content-end gap-2">
@@ -73,5 +102,23 @@
         toggle.addEventListener('change', updateStatusUI);
         updateStatusUI();
     }
+
+    document.querySelectorAll('.js-copy-share-url').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            var input = document.querySelector('.js-share-url');
+            if (!input) return;
+            var icon = btn.querySelector('i');
+            var done = function () {
+                if (icon) { icon.className = 'fas fa-check'; setTimeout(function () { icon.className = 'fas fa-copy'; }, 2000); }
+            };
+            if (navigator.clipboard && window.isSecureContext) {
+                navigator.clipboard.writeText(input.value).then(done);
+            } else {
+                input.select();
+                document.execCommand('copy');
+                done();
+            }
+        });
+    });
 </script>
 @stop

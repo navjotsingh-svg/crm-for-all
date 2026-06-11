@@ -24,9 +24,14 @@
                 <h1><i class="fas fa-building mr-2"></i>Projects</h1>
                 <p class="hero-sub">Properties and developments you sell</p>
             </div>
-            <a href="{{ route('projects.create') }}" class="btn btn-hero">
-                <i class="fas fa-plus mr-1"></i> Add project
-            </a>
+            <div class="d-flex flex-wrap gap-2">
+                <a href="{{ route('property-links.index') }}" class="btn btn-hero btn-hero-outline">
+                    <i class="fas fa-link mr-1"></i> Property links
+                </a>
+                <a href="{{ route('projects.create') }}" class="btn btn-hero">
+                    <i class="fas fa-plus mr-1"></i> Add project
+                </a>
+            </div>
         </div>
     </div>
 
@@ -79,6 +84,7 @@
                         <th>Specs</th>
                         <th>Type</th>
                         <th>State</th>
+                        <th>Share link</th>
                         <th class="text-right">Actions</th>
                     </tr>
                 </thead>
@@ -130,6 +136,19 @@
                             @if($project->staus == 1)<span class="crm-badge-active">Active</span>
                             @else<span class="crm-badge-inactive">Inactive</span>@endif
                         </td>
+                        <td class="pp-index-share">
+                            @if($project->isPubliclyVisible())
+                            <div class="input-group input-group-sm">
+                                <input type="text" class="form-control js-share-url" readonly value="{{ $project->publicUrl() }}">
+                                <div class="input-group-append">
+                                    <button type="button" class="btn btn-outline-primary js-copy-share-url" title="Copy link"><i class="fas fa-copy"></i></button>
+                                    <a href="{{ $project->publicUrl() }}" class="btn btn-outline-secondary" target="_blank" rel="noopener" title="Open"><i class="fas fa-external-link-alt"></i></a>
+                                </div>
+                            </div>
+                            @else
+                            <span class="text-muted small">Inactive / hidden</span>
+                            @endif
+                        </td>
                         <td class="text-right text-nowrap">
                             <a href="{{ route('project-leads', $project->id) }}" class="btn btn-sm btn-outline-secondary crm-btn-icon" title="Leads"><i class="fas fa-users"></i></a>
                             <a href="{{ route('projects.edit', $project->id) }}" class="btn btn-sm btn-outline-primary crm-btn-icon"><i class="fas fa-edit"></i></a>
@@ -141,7 +160,7 @@
                     </tr>
                     @empty
                     <tr>
-                        <td colspan="6" class="text-center py-5">
+                        <td colspan="7" class="text-center py-5">
                             <div class="crm-empty-state">
                                 <i class="fas fa-building d-block"></i>
                                 <p class="mb-0">No projects match your filters</p>
@@ -174,5 +193,35 @@
     color: #94a3b8;
     font-size: 1.1rem;
 }
+.pp-index-share { min-width: 220px; max-width: 280px; }
+.pp-index-share .form-control { font-size: 0.72rem; background: #f8fafc; }
+.btn-hero-outline {
+    background: rgba(255,255,255,0.12) !important;
+    border: 1px solid rgba(255,255,255,0.35) !important;
+    color: #fff !important;
+}
 </style>
+@stop
+
+@section('js')
+<script>
+document.querySelectorAll('.js-copy-share-url').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+        var wrap = btn.closest('.pp-index-share, .pp-share-card');
+        var input = wrap && wrap.querySelector('.js-share-url');
+        if (!input) return;
+        var done = function () {
+            var icon = btn.querySelector('i');
+            if (icon) { icon.className = 'fas fa-check'; setTimeout(function () { icon.className = 'fas fa-copy'; }, 2000); }
+        };
+        if (navigator.clipboard && window.isSecureContext) {
+            navigator.clipboard.writeText(input.value).then(done);
+        } else {
+            input.select();
+            document.execCommand('copy');
+            done();
+        }
+    });
+});
+</script>
 @stop

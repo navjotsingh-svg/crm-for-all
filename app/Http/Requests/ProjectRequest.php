@@ -56,6 +56,7 @@ class ProjectRequest extends FormRequest
             'highlights' => ['nullable', 'string', 'max:3000'],
             'description' => ['nullable', 'string', 'max:2000'],
             'staus' => ['nullable', 'in:0,1'],
+            'public_enabled' => ['nullable', 'boolean'],
             'hero_image' => ['nullable', 'image', 'max:5120'],
             'gallery_files' => ['nullable', 'array'],
             'gallery_files.*' => ['image', 'max:5120'],
@@ -87,6 +88,8 @@ class ProjectRequest extends FormRequest
         if ($this->has('staus')) {
             $this->merge(['staus' => (int) $this->input('staus')]);
         }
+
+        $this->merge(['public_enabled' => $this->boolean('public_enabled')]);
 
         if (! $this->has('unit_types')) {
             $this->merge(['unit_types' => []]);
