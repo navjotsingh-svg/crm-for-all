@@ -705,158 +705,234 @@
     color: #fff;
 }
 
-/* —— History tree —— */
-.crm-lead-detail-page .crm-history-panel {
-    border-radius: 4px;
+/* —— Zoho-style timeline —— */
+.crm-lead-detail-page .crm-zoho-timeline-wrap {
+    background: #fff;
     border: 1px solid #e5e7eb;
-    box-shadow: none;
+    border-radius: 4px;
+    padding: 0;
+    overflow: hidden;
 }
 
-.crm-history-tree {
-    padding-left: 0.25rem;
+.crm-zoho-timeline-head {
+    padding: 0.75rem 1rem 0;
+    border-bottom: 1px solid #f3f4f6;
 }
 
-.crm-history-date-branch {
-    position: relative;
-    margin-bottom: 1.5rem;
+.crm-zoho-timeline-history-title {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #111827;
+    margin: 0 0 0.65rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 2px solid #111827;
+    display: inline-block;
+    min-width: 3.5rem;
 }
 
-.crm-history-date-branch:last-child {
-    margin-bottom: 0;
+.crm-zoho-timeline-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.55rem 0 0.75rem;
 }
 
-.crm-history-date-node {
-    margin-bottom: 0.85rem;
-    padding-left: 0.5rem;
-}
-
-.crm-lead-detail-page .crm-history-date-badge {
+.crm-zoho-timeline-toolbar-label {
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: #374151;
     display: inline-flex;
     align-items: center;
-    background: #f3f4f6;
-    color: #374151;
+    gap: 0.4rem;
+}
+
+.crm-zoho-timeline-toolbar-label i {
     font-size: 0.75rem;
-    font-weight: 500;
-    padding: 0.2rem 0.55rem;
-    border-radius: 2px;
-    box-shadow: none;
+    color: #9ca3af;
 }
 
-.crm-history-children {
-    position: relative;
-    padding-left: 1.75rem;
-    margin-left: 0.65rem;
-    border-left: 2px solid #e2e8f0;
+.crm-zoho-timeline-count {
+    font-size: 0.75rem;
+    color: #9ca3af;
 }
 
-.crm-history-event {
-    display: flex;
-    gap: 0;
-    margin-bottom: 0.75rem;
-    position: relative;
+.crm-zoho-timeline-empty {
+    margin: 0;
+    padding: 1.25rem 1rem;
+    font-size: 0.8125rem;
+    color: #9ca3af;
 }
 
-.crm-history-event:last-child {
+.crm-zoho-timeline {
+    padding: 0.75rem 1rem 1rem;
+}
+
+.crm-zoho-tl-day {
+    margin-bottom: 0.5rem;
+}
+
+.crm-zoho-tl-day:last-child {
     margin-bottom: 0;
 }
 
-.crm-history-line {
-    position: absolute;
-    left: -1.75rem;
-    width: 1.75rem;
-    display: flex;
-    justify-content: center;
-    padding-top: 1.1rem;
+.crm-zoho-tl-date-row {
+    display: grid;
+    grid-template-columns: 4.5rem 2.5rem minmax(0, 1fr);
+    align-items: center;
+    margin-bottom: 0.35rem;
 }
 
-.crm-lead-detail-page .crm-history-dot {
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background: #fff;
-    border: 2px solid #9ca3af;
-    margin-left: -5px;
-    flex-shrink: 0;
+.crm-zoho-tl-date-cell {
+    display: flex;
+    justify-content: center;
+}
+
+.crm-zoho-tl-date-badge {
+    display: inline-block;
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: #374151;
+    background: #f3f4f6;
+    border: 1px solid #e5e7eb;
+    border-radius: 4px;
+    padding: 0.15rem 0.45rem;
+    line-height: 1.4;
+    white-space: nowrap;
+}
+
+.crm-zoho-tl-day-events {
+    position: relative;
+}
+
+.crm-zoho-tl-day-events::before {
+    content: '';
+    position: absolute;
+    left: calc(4.5rem + 1.25rem - 0.5px);
+    top: 0;
+    bottom: 0;
+    width: 1px;
+    background: #e5e7eb;
+    z-index: 0;
+}
+
+.crm-zoho-tl-event {
+    display: grid;
+    grid-template-columns: 4.5rem 2.5rem minmax(0, 1fr);
+    gap: 0;
+    align-items: start;
+    padding: 0.55rem 0;
+    position: relative;
+}
+
+.crm-zoho-tl-time {
+    grid-column: 1;
+    font-size: 0.75rem;
+    font-weight: 400;
+    color: #6b7280;
+    text-align: right;
+    padding-right: 0.65rem;
+    padding-top: 0.35rem;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}
+
+.crm-zoho-tl-rail {
+    grid-column: 2;
+    display: flex;
+    justify-content: center;
+    padding-top: 0.2rem;
+    position: relative;
     z-index: 1;
 }
 
-.crm-lead-detail-page .crm-history-event[class*="tone-"] .crm-history-dot {
-    border-color: #9ca3af;
-}
-
-.crm-lead-detail-page .crm-history-card {
-    flex: 1;
+.crm-zoho-tl-marker {
+    width: 1.65rem;
+    height: 1.65rem;
+    border-radius: 50%;
     background: #fff;
-    border: 1px solid #f3f4f6;
-    border-radius: 4px;
-    padding: 0.6rem 0.75rem;
-    margin-left: 0.5rem;
-    box-shadow: none;
-}
-
-.crm-lead-detail-page .crm-history-card:hover {
-    border-color: #e5e7eb;
-}
-
-.crm-history-card-head {
-    display: flex;
-    align-items: flex-start;
-    gap: 0.65rem;
-    flex-wrap: wrap;
-}
-
-.crm-lead-detail-page .crm-history-icon {
-    width: 28px;
-    height: 28px;
-    border-radius: 4px;
-    display: flex;
+    border: 1px solid #d1d5db;
+    display: inline-flex;
     align-items: center;
     justify-content: center;
-    font-size: 0.8rem;
+    font-size: 0.62rem;
+    color: #6b7280;
     flex-shrink: 0;
-    background: #f9fafb;
-    color: #6b7280;
 }
 
-.crm-lead-detail-page .crm-history-event[class*="tone-"] .crm-history-icon {
-    background: #f9fafb;
-    color: #6b7280;
+.crm-zoho-tl-body {
+    grid-column: 3;
+    min-width: 0;
+    padding-top: 0.15rem;
+    padding-bottom: 0.15rem;
 }
 
-.crm-history-card-title {
-    flex: 1;
-    min-width: 140px;
+.crm-zoho-tl-title-row {
+    display: flex;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 0.35rem 0.65rem;
 }
 
-.crm-history-card-title strong {
-    display: block;
-    font-size: 0.84rem;
+.crm-zoho-tl-title {
+    font-size: 0.8125rem;
     font-weight: 600;
-    color: #0f172a;
+    color: #111827;
+    margin: 0;
+    line-height: 1.35;
 }
 
-.crm-history-time {
-    font-size: 0.72rem;
-    color: #94a3b8;
+.crm-zoho-tl-byline {
+    font-size: 0.75rem;
+    color: #9ca3af;
+    margin: 0.2rem 0 0;
+    line-height: 1.4;
+}
+
+.crm-zoho-tl-detail {
+    font-size: 0.75rem;
+    color: #6b7280;
+    margin: 0.25rem 0 0;
+    line-height: 1.45;
+    white-space: pre-wrap;
+}
+
+.crm-zoho-tl-tag {
+    font-size: 0.68rem;
     font-weight: 500;
+    color: #6b7280;
+    border: 1px solid #e5e7eb;
+    border-radius: 3px;
+    padding: 0.1rem 0.35rem;
+    line-height: 1.3;
 }
 
-.crm-history-sub {
-    font-size: 0.82rem;
-    color: #64748b;
-    padding-left: 2.85rem;
+.crm-zoho-tl-action {
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: #374151;
+    text-decoration: underline;
+    text-underline-offset: 2px;
 }
 
-.crm-history-meta,
-.crm-history-user {
-    font-size: 0.8rem;
-    color: #475569;
-    padding-left: 2.85rem;
+.crm-zoho-tl-action:hover {
+    color: #111827;
 }
 
-.crm-history-user {
-    color: #94a3b8;
-    margin-top: 0.35rem;
+@media (max-width: 576px) {
+    .crm-zoho-tl-date-row,
+    .crm-zoho-tl-event {
+        grid-template-columns: 3.25rem 2rem minmax(0, 1fr);
+    }
+
+    .crm-zoho-tl-day-events::before {
+        left: calc(3.25rem + 1rem - 0.5px);
+    }
+
+    .crm-zoho-tl-time {
+        font-size: 0.68rem;
+        padding-right: 0.35rem;
+    }
 }
 
 /* —— Data pool qualify panel —— */
@@ -1312,12 +1388,6 @@
 .crm-lead-doc-empty i {
     font-size: 1.1rem;
     opacity: 0.5;
-}
-.crm-lead-detail-page .crm-history-event.tone-note .crm-history-dot,
-.crm-lead-detail-page .crm-history-event.tone-attachment .crm-history-dot {
-    background: #fff;
-    border-color: #9ca3af;
-    box-shadow: none;
 }
 
 /* Post-call follow-up prompt */
