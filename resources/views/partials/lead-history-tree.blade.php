@@ -23,7 +23,6 @@
 <div class="crm-panel crm-history-panel p-4 mb-3">
     <div class="crm-timeline-head mb-4">
         <h5 class="crm-lead-section-title mb-0">
-            <i class="fas fa-stream text-primary mr-2"></i>
             @if($timelineMode)
             Timeline history
             @else

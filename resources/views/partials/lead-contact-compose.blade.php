@@ -9,9 +9,7 @@
 
 <div class="crm-contact-compose" id="leadContactCompose">
     <div class="crm-lead-panel-head">
-        <h5 class="crm-lead-section-title mb-0">
-            <i class="fas fa-paper-plane text-primary mr-2"></i>Message lead
-        </h5>
+        <h5 class="crm-lead-section-title mb-0">Message lead</h5>
     </div>
 
     <ul class="nav nav-pills crm-compose-tabs" role="tablist">

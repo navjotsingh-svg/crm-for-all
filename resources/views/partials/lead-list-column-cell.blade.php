@@ -33,10 +33,7 @@
 @elseif($colKey === 'contact')
 <td>
     @if($lead->phone)
-    <a href="tel:{{ $lead->phone }}" class="crm-phone-link">
-        <span class="call-icon"><i class="fas fa-phone-alt"></i></span>
-        {{ $lead->phone }}
-    </a>
+    <a href="tel:{{ $lead->phone }}" class="crm-phone-link">{{ $lead->phone }}</a>
     @else
     <span class="text-muted">—</span>
     @endif
@@ -62,7 +59,7 @@
 @elseif($colKey === 'project')
 <td class="{{ $mobileClass }}">
     @if($lead->project)
-    <span class="crm-project-pill" title="{{ $lead->project }}">{{ $lead->project }}</span>
+    <span class="crm-cell-text" title="{{ $lead->project }}">{{ $lead->project }}</span>
     @else
     <span class="text-muted">—</span>
     @endif
@@ -79,16 +76,12 @@
 <td class="{{ $mobileClass }}">{{ $lead->stage ?: '—' }}</td>
 @elseif($colKey === 'score')
 <td class="{{ $mobileClass }}">
-    @php $sc = (int) ($lead->lead_score ?? 0); $st = app(\App\Services\LeadScoreService::class)->scoreTone($sc); @endphp
-    <span class="crm-lead-score-pill tone-{{ $st }}" style="font-size:0.72rem;padding:0.2rem 0.5rem;">{{ $sc }}</span>
+    <span class="crm-lead-score-plain">{{ (int) ($lead->lead_score ?? 0) }}</span>
 </td>
 @elseif($colKey === 'source')
 <td class="{{ $mobileClass }}">
     @if($lead->source)
-    <span class="crm-source-tag {{ $lead->sync_source === 'meta' ? 'meta' : '' }}">
-        @if($lead->sync_source === 'meta')<i class="fab fa-facebook-f mr-1"></i>@endif
-        {{ Str::limit($lead->source, 24) }}
-    </span>
+    <span class="crm-cell-text">{{ Str::limit($lead->source, 24) }}</span>
     @else
     <span class="text-muted">—</span>
     @endif
@@ -96,9 +89,9 @@
 @elseif($colKey === 'origin')
 <td class="{{ $mobileClass }}">
     @if($lead->sync_source === 'meta')
-    <span class="crm-source-tag meta"><i class="fab fa-facebook-f mr-1"></i>Meta Ads</span>
+    <span class="crm-cell-text">Meta Ads</span>
     @elseif($lead->sync_source)
-    {{ ucfirst($lead->sync_source) }}
+    <span class="crm-cell-text">{{ ucfirst($lead->sync_source) }}</span>
     @else
     <span class="text-muted">Manual</span>
     @endif
@@ -114,9 +107,9 @@
 @elseif($colKey === 'owner')
 <td class="{{ $mobileClass }}">
     @if($lead->user)
-    <span class="crm-owner-pill"><span class="dot"></span>{{ $lead->user->name }}</span>
+    <span class="crm-cell-text">{{ $lead->user->name }}</span>
     @else
-    <span class="crm-owner-pill unassigned"><span class="dot"></span>Unassigned</span>
+    <span class="crm-cell-muted">Unassigned</span>
     @endif
 </td>
 @elseif($colKey === 'added')
@@ -144,9 +137,9 @@
 @elseif($colKey === 'actions')
 <td class="text-right">
     <div class="crm-row-actions">
-        <a href="{{ route($showRoute, $lead->id) }}" class="btn btn-sm btn-outline-info crm-btn-icon" title="View"><i class="fas fa-eye"></i></a>
-        <button type="button" class="btn btn-sm btn-outline-primary crm-btn-icon js-lead-edit-drawer" title="Edit"
-            data-lead-id="{{ $lead->id }}" data-lead-name="{{ $lead->name }}"><i class="fas fa-edit"></i></button>
+        <a href="{{ route($showRoute, $lead->id) }}" class="crm-row-action" title="View"><i class="far fa-eye"></i></a>
+        <button type="button" class="crm-row-action js-lead-edit-drawer" title="Edit"
+            data-lead-id="{{ $lead->id }}" data-lead-name="{{ $lead->name }}"><i class="far fa-edit"></i></button>
     </div>
 </td>
 @endif

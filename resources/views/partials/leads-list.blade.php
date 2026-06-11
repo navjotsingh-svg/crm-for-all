@@ -470,7 +470,7 @@
     <div class="crm-leads-table-wrap">
         <div class="crm-list-toolbar">
             <span class="result-count">
-                <i class="fas fa-list-ul mr-1 text-primary"></i>
+                <i class="fas fa-list-ul mr-1 text-muted"></i>
                 <strong>{{ number_format($leads->total()) }}</strong> lead{{ $leads->total() === 1 ? '' : 's' }}
                 @if($currentStatus)
                 <span class="text-muted font-weight-normal">· {{ $currentStatus === '__other__' ? 'Other' : $currentStatus }}</span>

@@ -9,6 +9,7 @@ use App\Http\Controllers\Api\ChatController;
 |--------------------------------------------------------------------------
 | Used by website widget & future WhatsApp integration
 */
+
 Route::post('/chat/start', [ChatController::class, 'start']);
 Route::post('/chat/reply', [ChatController::class, 'reply']);
 Route::post('/chat', [ChatController::class, 'reply']);

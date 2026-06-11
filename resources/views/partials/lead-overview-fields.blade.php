@@ -22,7 +22,7 @@
         <span class="crm-lead-overview-label">Phone</span>
         <span class="crm-lead-overview-value">
             @if($lead->phone)
-            <a href="tel:{{ $lead->phone }}" class="crm-phone-link"><i class="fas fa-phone-alt text-success mr-1"></i>{{ $lead->phone }}</a>
+            <a href="tel:{{ $lead->phone }}" class="crm-phone-link">{{ $lead->phone }}</a>
             @else
             —
             @endif
@@ -31,7 +31,7 @@
     <div class="crm-lead-overview-row">
         <span class="crm-lead-overview-label">Lead status</span>
         <span class="crm-lead-overview-value">
-            @include('partials.lead-status-badge', ['status' => $lead->status])
+            <span class="crm-overview-status">{{ $lead->status ?: '—' }}</span>
             <button type="button" class="crm-lead-overview-edit js-lead-edit-drawer"
                 data-lead-id="{{ $lead->id }}" data-lead-name="{{ $lead->name }}" title="Edit lead">
                 <i class="fas fa-pencil-alt"></i>

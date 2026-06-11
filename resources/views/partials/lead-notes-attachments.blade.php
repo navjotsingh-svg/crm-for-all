@@ -13,22 +13,22 @@
     $fileIcon = function (?string $mime, string $name) {
         $ext = strtolower(pathinfo($name, PATHINFO_EXTENSION));
         if (str_contains((string) $mime, 'pdf') || $ext === 'pdf') {
-            return 'fas fa-file-pdf text-danger';
+            return 'fas fa-file-pdf';
         }
         if (in_array($ext, ['doc', 'docx'], true)) {
-            return 'fas fa-file-word text-primary';
+            return 'fas fa-file-word';
         }
         if (in_array($ext, ['xls', 'xlsx', 'csv'], true)) {
-            return 'fas fa-file-excel text-success';
+            return 'fas fa-file-excel';
         }
         if (in_array($ext, ['png', 'jpg', 'jpeg', 'gif', 'webp'], true)) {
-            return 'fas fa-file-image text-info';
+            return 'fas fa-file-image';
         }
         if (in_array($ext, ['zip'], true)) {
-            return 'fas fa-file-archive text-warning';
+            return 'fas fa-file-archive';
         }
 
-        return 'fas fa-file-alt text-secondary';
+        return 'fas fa-file-alt';
     };
 @endphp
 
@@ -38,9 +38,7 @@
             <div class="crm-panel crm-lead-doc-panel h-100">
                 <div class="crm-lead-doc-head">
                     <div>
-                        <h5 class="crm-lead-section-title mb-1">
-                            <i class="fas fa-sticky-note text-warning mr-2"></i>Notes
-                        </h5>
+                        <h5 class="crm-lead-section-title mb-1">Notes</h5>
                         <p class="crm-lead-doc-sub mb-0">Add one or more notes — each is saved with date and author.</p>
                     </div>
                     <span class="crm-lead-doc-count">{{ $leadNotes->count() }}</span>
@@ -98,9 +96,7 @@
             <div class="crm-panel crm-lead-doc-panel h-100">
                 <div class="crm-lead-doc-head">
                     <div>
-                        <h5 class="crm-lead-section-title mb-1">
-                            <i class="fas fa-paperclip text-primary mr-2"></i>Attachments
-                        </h5>
+                        <h5 class="crm-lead-section-title mb-1">Attachments</h5>
                         <p class="crm-lead-doc-sub mb-0">Upload multiple documents (PDF, Word, Excel, images, ZIP).</p>
                     </div>
                     <span class="crm-lead-doc-count">{{ $leadAttachments->count() }}</span>

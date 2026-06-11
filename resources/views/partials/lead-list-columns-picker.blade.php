@@ -13,7 +13,7 @@
         ->all();
 @endphp
 
-<button type="button" class="btn btn-sm btn-outline-secondary crm-columns-btn" data-toggle="modal" data-target="#leadColumnsModal" title="Choose columns">
+<button type="button" class="btn btn-sm btn-link text-secondary crm-columns-btn px-2" data-toggle="modal" data-target="#leadColumnsModal" title="Choose columns">
     <i class="fas fa-columns mr-1"></i> Columns
 </button>
 
@@ -71,9 +71,14 @@
 
 <style>
 .crm-columns-btn {
-    border-radius: 8px;
-    font-weight: 600;
-    font-size: 0.82rem;
+    border-radius: 4px;
+    font-weight: 500;
+    font-size: 0.8125rem;
+    text-decoration: none !important;
+}
+.crm-columns-btn:hover {
+    color: #111827 !important;
+    background: #f3f4f6;
 }
 .crm-columns-modal {
     border-radius: 16px;

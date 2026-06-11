@@ -26,37 +26,35 @@
                 <span class="crm-lead-avatar-lg">{{ $initials }}</span>
                 <div>
                     <h1 class="crm-lead-name">{{ $lead->name }}</h1>
-                    <div class="crm-lead-tags">
-                        @include('partials.lead-score-badge', ['lead' => $lead, 'scoreService' => $scoreService ?? null])
-                        @include('partials.lead-status-badge', ['status' => $lead->status])
-                        @if($lead->user)
-                        <span class="crm-lead-tag agent"><i class="fas fa-user-tie"></i> {{ $lead->user->name }}</span>
-                        @endif
+                    <p class="crm-lead-meta-line">
+                        @if($lead->status)<span>{{ $lead->status }}</span>@endif
+                        <span>Score {{ (int) ($lead->lead_score ?? 0) }}</span>
+                        <span>{{ $lead->user->name ?? 'Unassigned' }}</span>
                         @if($lead->sync_source === 'meta')
-                        <span class="crm-lead-tag meta"><i class="fab fa-facebook-f"></i> Meta</span>
+                        <span>Meta</span>
                         @elseif($lead->sync_source === 'google_ads')
-                        <span class="crm-lead-tag google"><i class="fab fa-google"></i> Google Ads</span>
+                        <span>Google Ads</span>
                         @elseif($lead->sync_source === 'linkedin')
-                        <span class="crm-lead-tag linkedin"><i class="fab fa-linkedin-in"></i> LinkedIn</span>
+                        <span>LinkedIn</span>
                         @endif
-                    </div>
+                    </p>
                 </div>
             </div>
             <div class="crm-lead-profile-actions">
                 <a href="{{ $backRoute }}" class="crm-lead-action-btn ghost"><i class="fas fa-arrow-left"></i> Back</a>
                 @if($isInDataPool)
-                <span class="badge badge-warning align-self-center mr-2">Data — not a hot lead yet</span>
+                <span class="crm-lead-meta-note">Data — not a hot lead yet</span>
                 @endif
-                <button type="button" class="crm-lead-action-btn primary js-lead-edit-drawer"
-                    data-lead-id="{{ $lead->id }}" data-lead-name="{{ $lead->name }}"><i class="fas fa-edit"></i> Edit</button>
+                <button type="button" class="crm-lead-action-btn outline js-lead-edit-drawer"
+                    data-lead-id="{{ $lead->id }}" data-lead-name="{{ $lead->name }}">Edit</button>
                 @if($lead->phone)
-                <a href="tel:{{ $lead->phone }}" class="crm-lead-action-btn call"><i class="fas fa-phone"></i></a>
+                <a href="tel:{{ $lead->phone }}" class="crm-lead-action-btn icon-only" title="Call"><i class="fas fa-phone"></i></a>
                 @unless($isInDataPool)
-                <button type="button" class="crm-lead-action-btn wa crm-hero-btn-whatsapp" data-compose-tab="#tab-whatsapp"><i class="fab fa-whatsapp"></i></button>
+                <button type="button" class="crm-lead-action-btn icon-only crm-hero-btn-whatsapp" data-compose-tab="#tab-whatsapp" title="WhatsApp"><i class="fab fa-whatsapp"></i></button>
                 @endunless
                 @endif
                 @if($lead->email)
-                <button type="button" class="crm-lead-action-btn mail crm-hero-btn-email" data-compose-tab="#tab-email"><i class="far fa-envelope"></i></button>
+                <button type="button" class="crm-lead-action-btn icon-only crm-hero-btn-email" data-compose-tab="#tab-email" title="Email"><i class="far fa-envelope"></i></button>
                 @endif
             </div>
         </div>
@@ -115,9 +113,7 @@
                 <div class="crm-panel crm-data-qualify-panel mb-3 p-4" id="lead-qualify-section">
                     <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
                         <div>
-                            <h5 class="crm-lead-section-title mb-1">
-                                <i class="fas fa-headset text-primary mr-2"></i>Qualify this data
-                            </h5>
+                            <h5 class="crm-lead-section-title mb-1">Qualify this data</h5>
                             <p class="text-muted small mb-0">Log each call and set status. When interested, manager can convert to a hot lead via Edit.</p>
                         </div>
                         @if(auth()->user()->canConvertLeads())
@@ -147,9 +143,7 @@
                     <div class="col-lg-6 mb-3" id="lead-activity-section">
                         <div class="crm-panel crm-lead-side-panel crm-lead-side-panel--activity h-100">
                             <div class="crm-lead-panel-head">
-                                <h5 class="crm-lead-section-title mb-0">
-                                    <i class="fas fa-plus-circle text-primary mr-2"></i>Log activity
-                                </h5>
+                                <h5 class="crm-lead-section-title mb-0">Log activity</h5>
                             </div>
                             @include('partials.lead-activities', [
                                 'isAdmin' => $isAdmin,
