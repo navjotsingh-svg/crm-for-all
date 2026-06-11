@@ -16,6 +16,10 @@ class LeadTaskController extends Controller
     {
         $user = $request->user();
         $view = $request->get('view', 'open');
+        $layout = $request->get('layout', 'cards');
+        if (! in_array($layout, ['cards', 'list'], true)) {
+            $layout = 'cards';
+        }
 
         $query = LeadTask::query()
             ->with(['lead:id,name,phone', 'assignee:id,name'])
@@ -34,16 +38,18 @@ class LeadTaskController extends Controller
             'in_progress' => collect(),
             'deferred' => collect(),
         ];
+        $openTasks = collect();
         $completedTasks = collect();
 
         if ($view === 'completed') {
             $completedTasks = (clone $query)->where('status', 'completed')->latest('completed_at')->limit(100)->get();
         } else {
             $openQuery = (clone $query)->whereIn('status', ['not_started', 'in_progress', 'deferred']);
+            $openTasks = (clone $openQuery)->orderBy('due_at')->get();
             $board = [
-                'not_started' => (clone $openQuery)->where('status', 'not_started')->get(),
-                'in_progress' => (clone $openQuery)->where('status', 'in_progress')->get(),
-                'deferred' => (clone $openQuery)->where('status', 'deferred')->get(),
+                'not_started' => $openTasks->where('status', 'not_started')->values(),
+                'in_progress' => $openTasks->where('status', 'in_progress')->values(),
+                'deferred' => $openTasks->where('status', 'deferred')->values(),
             ];
         }
 
@@ -53,8 +59,10 @@ class LeadTaskController extends Controller
 
         return view('tasks.index', compact(
             'board',
+            'openTasks',
             'completedTasks',
             'view',
+            'layout',
             'assignableUsers',
             'isAdmin',
             'leadShowRoute'

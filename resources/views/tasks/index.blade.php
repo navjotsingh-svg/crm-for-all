@@ -8,6 +8,12 @@
 @php
     $openTotal = $board['not_started']->count() + $board['in_progress']->count() + $board['deferred']->count();
     $leadsRoute = $isAdmin ? route('all-leads.index') : route('leads.index');
+    $layout = $layout ?? 'cards';
+    $taskRouteParams = fn (array $extra = []) => array_filter(array_merge(
+        request()->only(['view', 'user_id']),
+        ['layout' => $layout],
+        $extra
+    ));
 @endphp
 
 <div class="crm-master-wrap crm-tasks-page">
@@ -26,10 +32,18 @@
             </div>
             <div class="crm-tasks-hero-actions">
                 <div class="crm-tasks-view-tabs" role="tablist">
-                    <a href="{{ route('tasks.index', ['view' => 'open']) }}"
+                    <a href="{{ route('tasks.index', $taskRouteParams(['view' => 'open'])) }}"
                        class="crm-tasks-view-tab {{ $view !== 'completed' ? 'is-active' : '' }}">Open</a>
-                    <a href="{{ route('tasks.index', ['view' => 'completed']) }}"
+                    <a href="{{ route('tasks.index', $taskRouteParams(['view' => 'completed'])) }}"
                        class="crm-tasks-view-tab {{ $view === 'completed' ? 'is-active' : '' }}">Completed</a>
+                </div>
+                <div class="crm-tasks-layout-toggle" role="group" aria-label="Layout">
+                    <a href="{{ route('tasks.index', $taskRouteParams(['layout' => 'list'])) }}"
+                       class="crm-tasks-layout-btn {{ $layout === 'list' ? 'is-active' : '' }}"
+                       title="List view"><i class="fas fa-list"></i></a>
+                    <a href="{{ route('tasks.index', $taskRouteParams(['layout' => 'cards'])) }}"
+                       class="crm-tasks-layout-btn {{ $layout === 'cards' ? 'is-active' : '' }}"
+                       title="Card view"><i class="fas fa-th-large"></i></a>
                 </div>
                 <a href="{{ $leadsRoute }}" class="btn btn-hero">
                     <i class="fas fa-plus mr-1"></i> Create from leads
@@ -39,43 +53,61 @@
     </div>
 
     @if($view !== 'completed')
-    <div class="crm-tasks-stats">
-        <div class="crm-tasks-stat">
-            <span class="val">{{ $openTotal }}</span>
-            <span class="lbl">Open tasks</span>
-        </div>
-        <div class="crm-tasks-stat tone-not-started">
-            <span class="val">{{ $board['not_started']->count() }}</span>
-            <span class="lbl">Not started</span>
-        </div>
-        <div class="crm-tasks-stat tone-progress">
-            <span class="val">{{ $board['in_progress']->count() }}</span>
-            <span class="lbl">In progress</span>
-        </div>
-        <div class="crm-tasks-stat tone-deferred">
-            <span class="val">{{ $board['deferred']->count() }}</span>
-            <span class="lbl">Deferred</span>
-        </div>
+    @php
+        $dueToday = $openTasks->filter(fn ($t) => $t->due_at->isToday())->count();
+        $overdue = $openTasks->filter(fn ($t) => $t->due_at->isPast() && ! $t->due_at->isToday())->count();
+        $taskKpis = [
+            ['tone' => 'total', 'icon' => 'fas fa-inbox', 'val' => $openTotal, 'label' => 'Open tasks', 'hint' => $dueToday > 0 ? "{$dueToday} due today" : 'All active tasks'],
+            ['tone' => 'not-started', 'icon' => 'far fa-circle', 'val' => $board['not_started']->count(), 'label' => 'Not started', 'hint' => 'Waiting to begin'],
+            ['tone' => 'progress', 'icon' => 'fas fa-spinner', 'val' => $board['in_progress']->count(), 'label' => 'In progress', 'hint' => 'Currently working'],
+            ['tone' => 'deferred', 'icon' => 'fas fa-pause-circle', 'val' => $board['deferred']->count(), 'label' => 'Deferred', 'hint' => $overdue > 0 ? "{$overdue} overdue" : 'Paused for later'],
+        ];
+    @endphp
+    <div class="crm-tasks-kpi">
+        @foreach($taskKpis as $kpi)
+        <article class="crm-tasks-kpi-card crm-tasks-kpi-card--{{ $kpi['tone'] }}">
+            <div class="crm-tasks-kpi-icon"><i class="{{ $kpi['icon'] }}"></i></div>
+            <div class="crm-tasks-kpi-body">
+                <span class="crm-tasks-kpi-val">{{ number_format($kpi['val']) }}</span>
+                <span class="crm-tasks-kpi-label">{{ $kpi['label'] }}</span>
+                <span class="crm-tasks-kpi-hint">{{ $kpi['hint'] }}</span>
+            </div>
+        </article>
+        @endforeach
     </div>
     @endif
 
     @if($view === 'completed')
-    <div class="crm-panel crm-panel-elevated">
-        <div class="crm-panel-header">
-            <h5><i class="fas fa-check-circle text-success mr-2"></i>Completed tasks</h5>
-            <span class="badge badge-light">{{ $completedTasks->count() }}</span>
-        </div>
-        <div class="crm-tasks-completed-list">
-            @forelse($completedTasks as $task)
-            @include('partials.task-card', ['task' => $task, 'leadShowRoute' => $leadShowRoute, 'compact' => true])
-            @empty
-            <div class="crm-empty-state">
-                <i class="fas fa-clipboard-check d-block"></i>
-                <p class="mb-0">No completed tasks yet.</p>
+        @if($layout === 'list')
+        @include('partials.task-list-table', [
+            'tasks' => $completedTasks,
+            'leadShowRoute' => $leadShowRoute,
+            'emptyMessage' => 'No completed tasks yet.',
+        ])
+        @else
+        <div class="crm-panel crm-panel-elevated">
+            <div class="crm-panel-header">
+                <h5><i class="fas fa-check-circle text-success mr-2"></i>Completed tasks</h5>
+                <span class="badge badge-light">{{ $completedTasks->count() }}</span>
             </div>
-            @endforelse
+            <div class="crm-tasks-completed-list">
+                @forelse($completedTasks as $task)
+                @include('partials.task-card', ['task' => $task, 'leadShowRoute' => $leadShowRoute, 'compact' => true])
+                @empty
+                <div class="crm-empty-state">
+                    <i class="fas fa-clipboard-check d-block"></i>
+                    <p class="mb-0">No completed tasks yet.</p>
+                </div>
+                @endforelse
+            </div>
         </div>
-    </div>
+        @endif
+    @elseif($layout === 'list')
+    @include('partials.task-list-table', [
+        'tasks' => $openTasks,
+        'leadShowRoute' => $leadShowRoute,
+        'emptyMessage' => 'No open tasks yet. Create tasks from your leads list.',
+    ])
     @else
     <div class="crm-task-board">
         @foreach([
@@ -112,7 +144,7 @@
     'defaultOwnerId' => auth()->id(),
     'canAssignOthers' => auth()->user()->canManageAllLeads(),
     'storeRoute' => route('tasks.store'),
-    'redirectAfter' => route('tasks.index'),
+    'redirectAfter' => route('tasks.index', $taskRouteParams()),
 ])
 @stop
 
