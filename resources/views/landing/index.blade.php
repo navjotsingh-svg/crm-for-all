@@ -528,9 +528,11 @@
                     <p class="text-muted small">{{ $plan->description }}</p>
                     <h3 class="text-primary">{{ inr($plan->price_monthly) }}<small class="fs-6 text-muted">/mo</small></h3>
                     <ul class="list-unstyled small text-start mt-3 mb-0">
-                        <li class="mb-2"><i class="fas fa-check text-success me-2"></i>{{ $plan->max_users }} users</li>
-                        <li class="mb-2"><i class="fas fa-check text-success me-2"></i>{{ number_format($plan->max_leads) }} leads</li>
-                        <li><i class="fas fa-check text-success me-2"></i>{{ $plan->max_projects }} projects</li>
+                        <li class="mb-2"><i class="fas fa-check text-success me-2"></i>{{ $plan->staffLimitLabel() }}</li>
+                        @if($ppu = $plan->pricePerUserDisplay())
+                        <li class="mb-2"><i class="fas fa-check text-success me-2"></i>{{ inr($ppu) }} per staff / month</li>
+                        @endif
+                        <li><i class="fas fa-check text-success me-2"></i>Unlimited leads &amp; projects</li>
                     </ul>
                     <a href="{{ route('tenant.register', ['plan' => $plan->slug]) }}" class="btn btn-outline-primary w-100 mt-3">Get started</a>
                 </div>

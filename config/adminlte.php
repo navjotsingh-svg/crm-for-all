@@ -349,9 +349,15 @@ return [
         'can'  => 'super_admin',
     ],
     [
-        'text' => 'Plans',
+        'text' => 'Staff packages',
         'url'  => 'superadmin/plans',
         'icon' => 'fas fa-tags',
+        'can'  => 'super_admin',
+    ],
+    [
+        'text' => 'Billing & revenue',
+        'url'  => 'superadmin/billing',
+        'icon' => 'fas fa-receipt',
         'can'  => 'super_admin',
     ],
     ['header' => 'CRM', 'can' => 'admin'],
@@ -361,6 +367,12 @@ return [
         'text' => 'Reports',
         'url'  => 'reports',
         'icon' => 'fas fa-chart-bar',
+        'can'  => 'admin',
+    ],
+    [
+        'text' => 'Billing',
+        'url'  => 'admin/billing',
+        'icon' => 'fas fa-credit-card',
         'can'  => 'admin',
     ],
     [

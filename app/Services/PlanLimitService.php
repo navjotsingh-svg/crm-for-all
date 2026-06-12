@@ -3,59 +3,126 @@
 namespace App\Services;
 
 use App\Models\Company;
-use App\Models\Lead;
-use App\Models\Project;
 use App\Models\User;
 
 class PlanLimitService
 {
-    public function canAddUser(Company $company): bool
+    /** Roles that consume a staff seat on the company plan. */
+    public function staffSeatRoles(): array
     {
-        $limits = $company->limits();
-        $count = User::withoutGlobalScopes()
+        return ['staff', 'sales_manager'];
+    }
+
+    public function staffSeatCount(Company $company): int
+    {
+        return User::withoutGlobalScopes()
             ->where('company_id', $company->id)
-            ->where('role', 'staff')
+            ->whereIn('role', $this->staffSeatRoles())
+            ->count();
+    }
+
+    public function activeStaffCount(Company $company): int
+    {
+        return User::withoutGlobalScopes()
+            ->where('company_id', $company->id)
+            ->whereIn('role', $this->staffSeatRoles())
             ->where('is_active', true)
             ->count();
+    }
 
-        return $count < $limits['max_users'];
+    public function effectiveStaffLimit(Company $company): ?int
+    {
+        $limits = $company->limits();
+
+        if (! empty($limits['max_users_unlimited'])) {
+            return null;
+        }
+
+        return (int) $limits['max_users'] + (int) ($company->extra_staff_seats ?? 0);
+    }
+
+    public function canAddUser(Company $company): bool
+    {
+        $limit = $this->effectiveStaffLimit($company);
+
+        if ($limit === null) {
+            return true;
+        }
+
+        return $this->staffSeatCount($company) < $limit;
+    }
+
+    public function seatsRemaining(Company $company): int
+    {
+        $limit = $this->effectiveStaffLimit($company);
+
+        if ($limit === null) {
+            return PHP_INT_MAX;
+        }
+
+        return max(0, $limit - $this->staffSeatCount($company));
+    }
+
+    public function isOverStaffLimit(Company $company): bool
+    {
+        $limit = $this->effectiveStaffLimit($company);
+
+        if ($limit === null) {
+            return false;
+        }
+
+        return $this->staffSeatCount($company) > $limit;
+    }
+
+    public function extraSeatsNeeded(Company $company): int
+    {
+        $limit = $this->effectiveStaffLimit($company);
+
+        if ($limit === null) {
+            return 0;
+        }
+
+        return max(0, $this->staffSeatCount($company) - $limit);
+    }
+
+    public function extraSeatPrice(Company $company): float
+    {
+        $plan = $company->plan;
+
+        if ($plan?->pricePerUserDisplay()) {
+            return (float) $plan->pricePerUserDisplay();
+        }
+
+        if ($plan && ! $plan->hasUnlimitedUsers() && (float) $plan->price_monthly > 0) {
+            return round((float) $plan->price_monthly / max(1, (int) $plan->max_users), 2);
+        }
+
+        return 0;
     }
 
     public function canAddLead(Company $company): bool
     {
-        $limits = $company->limits();
-        $count = Lead::withoutGlobalScopes()
-            ->where('company_id', $company->id)
-            ->count();
-
-        return $count < $limits['max_leads'];
+        return true;
     }
 
     public function canAddProject(Company $company): bool
     {
-        $limits = $company->limits();
-        $count = Project::withoutGlobalScopes()
-            ->where('company_id', $company->id)
-            ->count();
-
-        return $count < $limits['max_projects'];
+        return true;
     }
 
     public function usage(Company $company): array
     {
+        $limits = $company->limits();
+        $effectiveLimit = $this->effectiveStaffLimit($company);
+
         return [
-            'users' => User::withoutGlobalScopes()
-                ->where('company_id', $company->id)
-                ->where('role', 'staff')
-                ->where('is_active', true)
-                ->count(),
-            'leads' => Lead::withoutGlobalScopes()
-                ->where('company_id', $company->id)
-                ->count(),
-            'projects' => Project::withoutGlobalScopes()
-                ->where('company_id', $company->id)
-                ->count(),
-            'limits' => $company->limits(),
+            'users' => $this->staffSeatCount($company),
+            'active_users' => $this->activeStaffCount($company),
+            'limits' => $limits,
+            'extra_staff_seats' => (int) ($company->extra_staff_seats ?? 0),
+            'effective_max_users' => $effectiveLimit,
+            'seats_remaining' => $this->seatsRemaining($company),
+            'over_limit' => $this->isOverStaffLimit($company),
         ];
     }
 }

@@ -505,10 +505,6 @@ public function create()
 
 public function store(LeadRequest $request, LeadService $leadService)
 {
-    if (! $leadService->canAddLead()) {
-        return back()->with('error', 'Lead limit reached for this plan. Ask your channel partner to upgrade billing.')->withInput();
-    }
-
     try {
         if ($request->input('data_pool')) {
             $leadService->createInDataPool($request->validated(), 'manual');

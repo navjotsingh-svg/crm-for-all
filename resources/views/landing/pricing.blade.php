@@ -20,9 +20,11 @@
                     </div>
                     <hr>
                     <ul class="list-unstyled">
-                        <li class="mb-2"><i class="fas fa-user me-2 text-primary"></i> Up to {{ $plan->max_users }} team members</li>
-                        <li class="mb-2"><i class="fas fa-address-book me-2 text-primary"></i> {{ number_format($plan->max_leads) }} leads</li>
-                        <li class="mb-2"><i class="fas fa-building me-2 text-primary"></i> {{ $plan->max_projects }} projects</li>
+                        <li class="mb-2"><i class="fas fa-user me-2 text-primary"></i> {{ $plan->staffLimitLabel() }}</li>
+                        @if($ppu = $plan->pricePerUserDisplay())
+                        <li class="mb-2"><i class="fas fa-rupee-sign me-2 text-primary"></i> {{ inr($ppu) }} per staff / month</li>
+                        @endif
+                        <li class="mb-2"><i class="fas fa-infinity me-2 text-primary"></i> Unlimited leads &amp; projects</li>
                         @if($plan->features)
                             @foreach($plan->features as $feature)
                             <li class="mb-2"><i class="fas fa-check me-2 text-success"></i> {{ $feature }}</li>

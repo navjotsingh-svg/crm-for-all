@@ -9,53 +9,26 @@ class SaasPlansSeeder extends Seeder
 {
     public function run(): void
     {
-        $plans = [
-            [
-                'name' => 'Starter',
-                'slug' => 'starter',
-                'description' => 'For solo agents getting started',
-                'price_monthly' => 999,
-                'price_yearly' => 9990,
-                'max_users' => 3,
-                'max_leads' => 500,
-                'max_projects' => 5,
-                'is_active' => true,
-                'is_featured' => false,
-                'features' => ['Lead management', 'Follow-ups', 'Basic reports'],
-                'sort_order' => 1,
-            ],
-            [
-                'name' => 'Professional',
-                'slug' => 'professional',
-                'description' => 'Growing real estate teams',
-                'price_monthly' => 2999,
-                'price_yearly' => 29990,
-                'max_users' => 15,
-                'max_leads' => 5000,
-                'max_projects' => 25,
-                'is_active' => true,
-                'is_featured' => true,
-                'features' => ['Everything in Starter', 'Bulk import', 'Meta leads', 'Team assignment'],
-                'sort_order' => 2,
-            ],
-            [
-                'name' => 'Enterprise',
-                'slug' => 'enterprise',
-                'description' => 'Large agencies with custom needs',
-                'price_monthly' => 9999,
-                'price_yearly' => 99990,
-                'max_users' => 100,
-                'max_leads' => 50000,
-                'max_projects' => 100,
-                'is_active' => true,
-                'is_featured' => false,
-                'features' => ['Everything in Professional', 'Priority support', 'Custom integrations'],
-                'sort_order' => 3,
-            ],
-        ];
+        $defaults = config('plan_tiers.defaults', []);
 
-        foreach ($plans as $plan) {
-            Plan::updateOrCreate(['slug' => $plan['slug']], $plan);
+        foreach ($defaults as $tier) {
+            Plan::updateOrCreate(
+                ['slug' => $tier['slug']],
+                array_merge($tier, [
+                    'is_active' => $tier['is_active'] ?? true,
+                    'features' => $tier['features'] ?? [
+                        $tier['description'] ?? 'Staff tier package',
+                        'Unlimited leads & projects',
+                        'Tasks & follow-ups',
+                        'Property share links',
+                    ],
+                ])
+            );
+        }
+
+        // Legacy plans — keep for existing tenants but hide from new signups
+        foreach (['starter', 'professional', 'enterprise'] as $legacySlug) {
+            Plan::where('slug', $legacySlug)->update(['is_active' => false, 'is_featured' => false]);
         }
     }
 }

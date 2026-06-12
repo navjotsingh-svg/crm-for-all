@@ -3,9 +3,6 @@
 namespace App\Http\Controllers;
 
 use App\Models\Company;
-use App\Models\Plan;
-use App\Services\PlanLimitService;
-use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 class SubscriptionController extends Controller
@@ -32,23 +29,4 @@ class SubscriptionController extends Controller
         ]);
     }
 
-    public function organizationCompanyBilling(Company $company, PlanLimitService $limits): View
-    {
-        $this->authorizeOrganizationCompany($company);
-
-        return view('subscription.billing', [
-            'company' => $company,
-            'plan' => $company->plan,
-            'usage' => $limits->usage($company),
-            'plans' => Plan::active()->get(),
-            'billingBackUrl' => route('organization.billing.index'),
-        ]);
-    }
-
-    private function authorizeOrganizationCompany(Company $company): void
-    {
-        if ($company->organization_id !== auth()->user()->organization_id) {
-            abort(403);
-        }
-    }
 }

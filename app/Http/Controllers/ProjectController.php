@@ -5,7 +5,6 @@ namespace App\Http\Controllers;
 use App\Http\Requests\ProjectRequest;
 use App\Models\Project;
 use App\Models\ProjectMedia;
-use App\Services\PlanLimitService;
 use App\Services\ProjectMediaService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -58,13 +57,8 @@ class ProjectController extends Controller
         return view('projects.create', $this->formOptions());
     }
 
-    public function store(ProjectRequest $request, PlanLimitService $limits, ProjectMediaService $media): RedirectResponse
+    public function store(ProjectRequest $request, ProjectMediaService $media): RedirectResponse
     {
-        $company = auth()->user()->company;
-        if ($company && ! $limits->canAddProject($company)) {
-            return back()->with('error', 'Project limit reached for this plan. Ask your channel partner to upgrade billing.');
-        }
-
         $project = Project::create($this->projectAttributes($request));
 
         $media->syncFromRequest($project, $request);

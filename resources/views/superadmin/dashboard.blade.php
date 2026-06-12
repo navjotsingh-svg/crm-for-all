@@ -40,6 +40,7 @@
                 <div class="mt-3 d-flex flex-wrap crm-hero-actions">
                     <a href="{{ route('superadmin.tenants.index') }}" class="crm-quick-btn"><i class="fas fa-building"></i> All tenants</a>
                     <a href="{{ route('superadmin.plans.index') }}" class="crm-quick-btn"><i class="fas fa-layer-group"></i> Plans</a>
+                    <a href="{{ route('superadmin.billing.index') }}" class="crm-quick-btn"><i class="fas fa-receipt"></i> Billing</a>
                 </div>
             </div>
             <div class="crm-dash-date text-right">

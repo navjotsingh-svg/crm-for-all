@@ -13,7 +13,8 @@ class TenantRegistrationService
     public function register(array $data): User
     {
         return DB::transaction(function () use ($data) {
-            $plan = Plan::where('slug', $data['plan_slug'] ?? 'starter')->first()
+            $plan = Plan::where('slug', $data['plan_slug'] ?? 'staff-5')->first()
+                ?? Plan::where('slug', 'starter')->first()
                 ?? Plan::active()->first();
 
             $slug = $this->uniqueSlug($data['company_name']);

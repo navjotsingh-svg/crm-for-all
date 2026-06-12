@@ -42,10 +42,6 @@ class DataController extends Controller
 
     public function store(LeadRequest $request, LeadService $leadService): RedirectResponse
     {
-        if (! $leadService->canAddLead()) {
-            return back()->with('error', 'Row limit reached for this plan. Ask your channel partner to upgrade billing.')->withInput();
-        }
-
         try {
             $leadService->createInDataPool($request->validated(), 'manual');
         } catch (\InvalidArgumentException $e) {

@@ -373,6 +373,22 @@
     color: #3b82f6;
 }
 
+.crm-plan-card .plan-staff-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: #334155;
+    background: #f1f5f9;
+    border-radius: 6px;
+    padding: 0.3rem 0.55rem;
+}
+
+.crm-plan-card .plan-price-per-user {
+    margin-top: -0.15rem;
+}
+
 .crm-plan-card .plan-foot {
     margin-top: auto;
     display: flex;

@@ -19,6 +19,8 @@ class Company extends Model
         'subscription_status',
         'trial_ends_at',
         'subscribed_at',
+        'subscription_ends_at',
+        'extra_staff_seats',
         'is_active',
         'settings',
     ];
@@ -28,6 +30,7 @@ class Company extends Model
         return [
             'trial_ends_at' => 'datetime',
             'subscribed_at' => 'datetime',
+            'subscription_ends_at' => 'datetime',
             'is_active' => 'boolean',
             'settings' => 'array',
         ];
@@ -87,6 +90,10 @@ class Company extends Model
         }
 
         if ($this->subscription_status === 'active') {
+            if ($this->subscription_ends_at && $this->subscription_ends_at->isPast()) {
+                return false;
+            }
+
             return true;
         }
 
@@ -98,9 +105,8 @@ class Company extends Model
         $plan = $this->plan;
 
         return [
-            'max_users' => $plan?->max_users ?? 3,
-            'max_leads' => $plan?->max_leads ?? 500,
-            'max_projects' => $plan?->max_projects ?? 5,
+            'max_users' => $plan?->effectiveMaxUsers() ?? 3,
+            'max_users_unlimited' => $plan?->hasUnlimitedUsers() ?? false,
         ];
     }
 

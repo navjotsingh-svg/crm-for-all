@@ -11,6 +11,9 @@
     @if(session('success'))
     <div class="alert crm-alert-success alert-dismissible fade show">{{ session('success') }}<button type="button" class="close" data-dismiss="alert">&times;</button></div>
     @endif
+    @if(session('error'))
+    <div class="alert alert-danger alert-dismissible fade show">{{ session('error') }}<button type="button" class="close" data-dismiss="alert">&times;</button></div>
+    @endif
 
     <div class="crm-master-hero">
         <div class="hero-inner">
@@ -18,16 +21,60 @@
                 <h1><i class="fas fa-users mr-2"></i>Staff members</h1>
                 <p class="hero-sub">Your sales team and agents</p>
             </div>
-            @if($canAdd)
-            <a href="{{ route('staff.create') }}" class="btn btn-hero"><i class="fas fa-user-plus mr-1"></i> Add staff</a>
-            @endif
+            <div class="d-flex flex-wrap gap-2">
+                @if($canAdd)
+                <a href="{{ route('staff.create') }}" class="btn btn-hero"><i class="fas fa-user-plus mr-1"></i> Add staff</a>
+                @elseif($needsSeatPayment)
+                <a href="{{ route('staff.create') }}" class="btn btn-hero" style="background:#c9a227;color:#1e293b!important;">
+                    <i class="fas fa-credit-card mr-1"></i> Buy seat &amp; add staff
+                </a>
+                @endif
+            </div>
         </div>
     </div>
 
-    <div class="crm-master-stats">
-        <div class="crm-master-stat"><div class="label">Total</div><div class="value">{{ $stats['total'] }}</div></div>
-        <div class="crm-master-stat"><div class="label">Active</div><div class="value text-success">{{ $stats['active'] }}</div></div>
+    @php
+        $unlimited = !empty($usage['limits']['max_users_unlimited']);
+        $seatLimit = $usage['effective_max_users'];
+    @endphp
+
+    @if(!empty($usage['over_limit']))
+    <div class="alert alert-danger">
+        <i class="fas fa-exclamation-triangle mr-1"></i>
+        You have <strong>{{ $usage['users'] }}</strong> staff but your plan allows <strong>{{ $seatLimit }}</strong>.
+        Purchase {{ $seatsNeeded }} extra seat{{ $seatsNeeded > 1 ? 's' : '' }} or remove a staff member.
     </div>
+    @endif
+
+    <div class="crm-master-stats">
+        <div class="crm-master-stat">
+            <div class="label">Seats used</div>
+            <div class="value">{{ $usage['users'] }}@if(!$unlimited) / {{ $seatLimit }}@endif</div>
+        </div>
+        <div class="crm-master-stat">
+            <div class="label">Active</div>
+            <div class="value text-success">{{ $stats['active'] }}</div>
+        </div>
+        <div class="crm-master-stat">
+            <div class="label">Inactive</div>
+            <div class="value text-muted">{{ $stats['total'] - $stats['active'] }}</div>
+        </div>
+        @if(($usage['extra_staff_seats'] ?? 0) > 0)
+        <div class="crm-master-stat">
+            <div class="label">Purchased seats</div>
+            <div class="value text-warning">+{{ $usage['extra_staff_seats'] }}</div>
+        </div>
+        @endif
+    </div>
+
+    @if($needsSeatPayment && !$canAdd)
+    @include('partials.staff-extra-seat-payment', [
+        'usage' => $usage,
+        'seatPrice' => $seatPrice,
+        'seatsNeeded' => $seatsNeeded,
+        'razorpayConfigured' => $razorpayConfigured,
+    ])
+    @endif
 
     <div class="crm-master-filter">
         <form method="GET" action="{{ route('staff.index') }}">
@@ -89,8 +136,18 @@
                         @if($s->is_active)<span class="crm-badge-active">Active</span>
                         @else<span class="crm-badge-inactive">Inactive</span>@endif
                     </td>
-                    <td class="text-right">
-                        <a href="{{ route('staff.edit', $s) }}" class="btn btn-sm btn-outline-primary crm-btn-icon"><i class="fas fa-edit"></i></a>
+                    <td class="text-right text-nowrap">
+                        <a href="{{ route('staff.edit', $s) }}" class="btn btn-sm btn-outline-primary crm-btn-icon" title="Edit"><i class="fas fa-edit"></i></a>
+                        @if($staffMembers->count() > 1)
+                        <button type="button"
+                                class="btn btn-sm btn-outline-danger crm-btn-icon btn-delete-staff"
+                                title="Remove"
+                                data-staff-id="{{ $s->id }}"
+                                data-staff-name="{{ $s->name }}"
+                                data-destroy-url="{{ route('staff.destroy', $s) }}">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                        @endif
                     </td>
                 </tr>
                 @empty
@@ -106,5 +163,9 @@
             </tbody>
         </table>
     </div>
+
+    @if($staffMembers->count() > 1)
+    @include('partials.staff-delete-modal', ['staffMembers' => $staffMembers, 'staffDataCounts' => $staffDataCounts])
+    @endif
 </div>
 @stop

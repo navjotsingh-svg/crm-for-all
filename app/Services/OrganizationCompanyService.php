@@ -20,7 +20,8 @@ class OrganizationCompanyService
         }
 
         return DB::transaction(function () use ($organization, $data) {
-            $plan = Plan::where('slug', $data['plan_slug'] ?? 'starter')->first()
+            $plan = Plan::where('slug', $data['plan_slug'] ?? 'staff-5')->first()
+                ?? Plan::where('slug', 'starter')->first()
                 ?? Plan::active()->first();
 
             $company = Company::create([

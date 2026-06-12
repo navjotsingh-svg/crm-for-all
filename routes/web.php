@@ -9,7 +9,9 @@ use App\Http\Controllers\ProjectController;
 use App\Http\Controllers\ProjectShareController;
 use App\Http\Controllers\PublicProjectController;
 use App\Http\Controllers\StatusController;
+use App\Http\Controllers\PlanCheckoutController;
 use App\Http\Controllers\SubscriptionController;
+use App\Http\Controllers\SuperAdmin\BillingController as SuperAdminBillingController;
 use App\Http\Controllers\SuperAdmin\DashboardController as SuperAdminDashboardController;
 use App\Http\Controllers\SuperAdmin\PlanController as SuperAdminPlanController;
 use App\Http\Controllers\Admin\DataDistributionController;
@@ -51,6 +53,12 @@ Route::post('/meta-namia/webhook', [LeadController::class, 'receive']);
 Route::middleware('auth')->group(function () {
     Route::get('/subscription/expired', [SubscriptionController::class, 'expired'])
         ->name('subscription.expired');
+
+    Route::middleware('admin')->prefix('admin')->name('admin.')->group(function () {
+        Route::get('/billing', [PlanCheckoutController::class, 'adminBilling'])->name('billing');
+        Route::post('/billing/order', [PlanCheckoutController::class, 'createOrder'])->name('billing.order');
+        Route::post('/billing/verify', [PlanCheckoutController::class, 'verify'])->name('billing.verify');
+    });
 });
 
 /* Organization — channel partner */
@@ -66,7 +74,9 @@ Route::middleware(['auth', 'organization'])->prefix('organization')->name('organ
     Route::get('/companies/{company}/staff/{staff}/edit', [OrganizationStaffController::class, 'edit'])->name('companies.staff.edit');
     Route::put('/companies/{company}/staff/{staff}', [OrganizationStaffController::class, 'update'])->name('companies.staff.update');
     Route::get('/billing', [SubscriptionController::class, 'organizationBillingIndex'])->name('billing.index');
-    Route::get('/companies/{company}/billing', [SubscriptionController::class, 'organizationCompanyBilling'])->name('companies.billing');
+    Route::get('/companies/{company}/billing', [PlanCheckoutController::class, 'organizationBilling'])->name('companies.billing');
+    Route::post('/companies/{company}/billing/order', [PlanCheckoutController::class, 'createOrder'])->name('companies.billing.order');
+    Route::post('/companies/{company}/billing/verify', [PlanCheckoutController::class, 'verify'])->name('companies.billing.verify');
     Route::get('/integrations/meta', [OrganizationMetaIntegrationController::class, 'index'])->name('integrations.meta.index');
     Route::get('/companies/{company}/integrations/meta', [OrganizationMetaIntegrationController::class, 'edit'])->name('integrations.meta.edit');
     Route::put('/companies/{company}/integrations/meta', [OrganizationMetaIntegrationController::class, 'update'])->name('integrations.meta.update');
@@ -80,9 +90,13 @@ Route::middleware(['auth', 'super_admin'])->prefix('superadmin')->name('superadm
     Route::get('/tenants/{tenant}', [SuperAdminTenantController::class, 'show'])->name('tenants.show');
     Route::get('/tenants/{tenant}/edit', [SuperAdminTenantController::class, 'edit'])->name('tenants.edit');
     Route::put('/tenants/{tenant}', [SuperAdminTenantController::class, 'update'])->name('tenants.update');
+    Route::get('/billing', [SuperAdminBillingController::class, 'index'])->name('billing.index');
     Route::get('/plans', [SuperAdminPlanController::class, 'index'])->name('plans.index');
+    Route::get('/plans/create', [SuperAdminPlanController::class, 'create'])->name('plans.create');
+    Route::post('/plans', [SuperAdminPlanController::class, 'store'])->name('plans.store');
     Route::get('/plans/{plan}/edit', [SuperAdminPlanController::class, 'edit'])->name('plans.edit');
     Route::put('/plans/{plan}', [SuperAdminPlanController::class, 'update'])->name('plans.update');
+    Route::delete('/plans/{plan}', [SuperAdminPlanController::class, 'destroy'])->name('plans.destroy');
 });
 
 /* Tenant CRM — agency admin */
@@ -135,6 +149,9 @@ Route::middleware(['auth', 'admin', 'tenant'])->group(function () {
     Route::get('/staff', [AdminStaffController::class, 'index'])->name('staff.index');
     Route::get('/staff/create', [AdminStaffController::class, 'create'])->name('staff.create');
     Route::post('/staff', [AdminStaffController::class, 'store'])->name('staff.store');
+    Route::delete('/staff/{staff}', [AdminStaffController::class, 'destroy'])->name('staff.destroy');
+    Route::post('/staff/extra-seat/order', [PlanCheckoutController::class, 'createExtraSeatOrder'])->name('staff.extra-seat.order');
+    Route::post('/staff/extra-seat/verify', [PlanCheckoutController::class, 'verifyExtraSeat'])->name('staff.extra-seat.verify');
     Route::get('/staff/{staff}/edit', [AdminStaffController::class, 'edit'])->name('staff.edit');
     Route::put('/staff/{staff}', [AdminStaffController::class, 'update'])->name('staff.update');
     Route::get('/reports', [ReportController::class, 'index'])->name('reports.index');

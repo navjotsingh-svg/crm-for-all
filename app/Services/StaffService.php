@@ -3,9 +3,19 @@
 namespace App\Services;
 
 use App\Models\Company;
+use App\Models\FollowUp;
+use App\Models\Lead;
+use App\Models\LeadActivityLog;
+use App\Models\LeadAttachment;
+use App\Models\LeadCall;
+use App\Models\LeadNote;
+use App\Models\LeadTask;
+use App\Models\SiteVisit;
 use App\Models\User;
 use App\Support\PasswordGenerator;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use RuntimeException;
 
 class StaffService
 {
@@ -18,10 +28,21 @@ class StaffService
         return $this->planLimits->canAddUser($company);
     }
 
+    public function needsSeatPayment(Company $company): bool
+    {
+        $plan = $company->plan;
+
+        if ($plan?->hasUnlimitedUsers()) {
+            return false;
+        }
+
+        return ! $this->canAddStaff($company);
+    }
+
     public function createStaff(Company $company, array $data): User
     {
         if (! $this->canAddStaff($company)) {
-            throw new \RuntimeException('Staff limit reached for this company plan.');
+            throw new RuntimeException('Staff seat limit reached. Purchase an extra seat to add another team member.');
         }
 
         $role = $data['role'] ?? 'staff';
@@ -95,6 +116,55 @@ class StaffService
         return $staff;
     }
 
+    public function staffDataCounts(User $staff): array
+    {
+        $id = $staff->id;
+
+        return [
+            'leads' => Lead::withoutGlobalScopes()->where('user_id', $id)->count(),
+            'tasks' => LeadTask::withoutGlobalScopes()->where('user_id', $id)->count(),
+            'follow_ups' => FollowUp::query()->where('user_id', $id)->count(),
+            'calls' => LeadCall::query()->where('user_id', $id)->count(),
+            'visits' => SiteVisit::query()->where('user_id', $id)->count(),
+            'notes' => LeadNote::query()->where('user_id', $id)->count(),
+            'attachments' => LeadAttachment::query()->where('user_id', $id)->count(),
+            'activity_logs' => LeadActivityLog::query()->where('user_id', $id)->count(),
+        ];
+    }
+
+    public function deleteWithTransfer(User $staff, User $transferTo): void
+    {
+        if ($staff->id === $transferTo->id) {
+            throw new RuntimeException('Choose a different staff member to transfer data to.');
+        }
+
+        if ($staff->company_id !== $transferTo->company_id) {
+            throw new RuntimeException('Transfer target must belong to the same agency.');
+        }
+
+        if (! in_array($transferTo->role, $this->planLimits->staffSeatRoles(), true)) {
+            throw new RuntimeException('Transfer target must be an active team member.');
+        }
+
+        DB::transaction(function () use ($staff, $transferTo) {
+            $fromId = $staff->id;
+            $toId = $transferTo->id;
+
+            Lead::withoutGlobalScopes()->where('user_id', $fromId)->update(['user_id' => $toId]);
+            Lead::withoutGlobalScopes()->where('created_by', $fromId)->update(['created_by' => $toId]);
+            LeadTask::withoutGlobalScopes()->where('user_id', $fromId)->update(['user_id' => $toId]);
+            FollowUp::query()->where('user_id', $fromId)->update(['user_id' => $toId]);
+            LeadCall::query()->where('user_id', $fromId)->update(['user_id' => $toId]);
+            SiteVisit::query()->where('user_id', $fromId)->update(['user_id' => $toId]);
+            LeadNote::query()->where('user_id', $fromId)->update(['user_id' => $toId]);
+            LeadAttachment::query()->where('user_id', $fromId)->update(['user_id' => $toId]);
+            LeadActivityLog::query()->where('user_id', $fromId)->update(['user_id' => $toId]);
+            LeadTask::withoutGlobalScopes()->where('created_by', $fromId)->update(['created_by' => $toId]);
+
+            $staff->delete();
+        });
+    }
+
     private function resolvePlainPassword(array $data, string $field = 'password'): string
     {
         if (! empty($data['generate_password']) || empty($data[$field])) {
@@ -112,7 +182,7 @@ class StaffService
     public function staffForCompany(Company $company)
     {
         return User::where('company_id', $company->id)
-            ->where('role', 'staff')
+            ->whereIn('role', $this->planLimits->staffSeatRoles())
             ->orderBy('name')
             ->get();
     }

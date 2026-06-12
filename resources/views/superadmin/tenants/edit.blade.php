@@ -45,7 +45,7 @@
                         <option value="">— No plan —</option>
                         @foreach($plans as $plan)
                         <option value="{{ $plan->id }}" @selected(old('plan_id', $tenant->plan_id) == $plan->id)>
-                            {{ $plan->name }} — {{ inr($plan->price_monthly) }}/mo
+                            {{ $plan->name }} ({{ $plan->staffLimitLabel() }}) — {{ inr($plan->price_monthly) }}/mo
                         </option>
                         @endforeach
                     </select>
