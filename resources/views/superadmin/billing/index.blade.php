@@ -177,6 +177,50 @@
 .crm-bill-company-sub { font-size: 0.78rem; color: #94a3b8; }
 .crm-bill-empty { text-align: center; padding: 3rem 1.5rem; color: #94a3b8; }
 .crm-bill-empty i { font-size: 2.5rem; opacity: 0.35; margin-bottom: 0.75rem; display: block; }
+
+.crm-billing-layout .crm-billing-main,
+.crm-billing-layout .crm-billing-aside {
+    min-width: 0;
+}
+.crm-billing-layout .crm-billing-aside {
+    margin-top: 0;
+}
+@media (min-width: 1200px) {
+    .crm-billing-layout .crm-billing-aside {
+        position: sticky;
+        top: 1rem;
+        align-self: flex-start;
+    }
+}
+.crm-billing-filters .crm-billing-filter-grid {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 0.75rem;
+    align-items: end;
+}
+.crm-billing-filters .crm-billing-filter-actions {
+    display: flex;
+    gap: 0.5rem;
+}
+.crm-billing-filters .crm-billing-filter-actions .btn {
+    flex: 1 1 auto;
+    min-width: 42px;
+}
+@media (max-width: 1199px) {
+    .crm-billing-filters .crm-billing-filter-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+@media (max-width: 767px) {
+    .crm-billing-filters .crm-billing-filter-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+@media (max-width: 479px) {
+    .crm-billing-filters .crm-billing-filter-grid {
+        grid-template-columns: 1fr;
+    }
+}
 </style>
 
 <div class="crm-master-wrap">
@@ -225,47 +269,47 @@
         </div>
     </div>
 
-    <div class="row">
-        <div class="col-xl-8">
-            <form method="GET" action="{{ route('superadmin.billing.index') }}" class="crm-master-filter">
-                <div class="row align-items-end g-2">
-                    <div class="col-md-3">
-                        <label class="filter-label">Search agency</label>
-                        <input type="text" name="q" class="form-control" value="{{ $filters['q'] }}" placeholder="Company name or email">
-                    </div>
-                    <div class="col-md-2">
-                        <label class="filter-label">Status</label>
-                        <select name="status" class="custom-select form-control">
-                            <option value="">All statuses</option>
-                            <option value="paid" @selected($filters['status'] === 'paid')>Paid</option>
-                            <option value="pending" @selected($filters['status'] === 'pending')>Pending</option>
-                            <option value="failed" @selected($filters['status'] === 'failed')>Failed</option>
-                        </select>
-                    </div>
-                    <div class="col-md-2">
-                        <label class="filter-label">Plan</label>
-                        <select name="plan_id" class="custom-select form-control">
-                            <option value="">All plans</option>
-                            @foreach($plans as $plan)
-                            <option value="{{ $plan->id }}" @selected($filters['plan_id'] == $plan->id)>{{ $plan->name }}</option>
-                            @endforeach
-                        </select>
-                    </div>
-                    <div class="col-md-2">
-                        <label class="filter-label">From</label>
-                        <input type="date" name="from" class="form-control" value="{{ $filters['from'] }}">
-                    </div>
-                    <div class="col-md-2">
-                        <label class="filter-label">To</label>
-                        <input type="date" name="to" class="form-control" value="{{ $filters['to'] }}">
-                    </div>
-                    <div class="col-md-1 d-flex gap-1">
-                        <button type="submit" class="btn btn-primary btn-filter flex-grow-1"><i class="fas fa-filter"></i></button>
-                        <a href="{{ route('superadmin.billing.index') }}" class="btn btn-outline-secondary btn-filter" title="Clear"><i class="fas fa-times"></i></a>
-                    </div>
-                </div>
-            </form>
+    <form method="GET" action="{{ route('superadmin.billing.index') }}" class="crm-master-filter crm-billing-filters">
+        <div class="crm-billing-filter-grid">
+            <div>
+                <label class="filter-label">Search agency</label>
+                <input type="text" name="q" class="form-control" value="{{ $filters['q'] }}" placeholder="Company name or email">
+            </div>
+            <div>
+                <label class="filter-label">Status</label>
+                <select name="status" class="custom-select form-control">
+                    <option value="">All statuses</option>
+                    <option value="paid" @selected($filters['status'] === 'paid')>Paid</option>
+                    <option value="pending" @selected($filters['status'] === 'pending')>Pending</option>
+                    <option value="failed" @selected($filters['status'] === 'failed')>Failed</option>
+                </select>
+            </div>
+            <div>
+                <label class="filter-label">Plan</label>
+                <select name="plan_id" class="custom-select form-control">
+                    <option value="">All plans</option>
+                    @foreach($plans as $plan)
+                    <option value="{{ $plan->id }}" @selected($filters['plan_id'] == $plan->id)>{{ $plan->name }}</option>
+                    @endforeach
+                </select>
+            </div>
+            <div>
+                <label class="filter-label">From</label>
+                <input type="date" name="from" class="form-control" value="{{ $filters['from'] }}">
+            </div>
+            <div>
+                <label class="filter-label">To</label>
+                <input type="date" name="to" class="form-control" value="{{ $filters['to'] }}">
+            </div>
+            <div class="crm-billing-filter-actions">
+                <button type="submit" class="btn btn-primary btn-filter"><i class="fas fa-filter mr-1"></i> Filter</button>
+                <a href="{{ route('superadmin.billing.index') }}" class="btn btn-outline-secondary btn-filter" title="Clear filters"><i class="fas fa-times"></i></a>
+            </div>
+        </div>
+    </form>
 
+    <div class="row crm-billing-layout">
+        <div class="col-xl-8 crm-billing-main">
             <div class="crm-master-table-wrap">
                 <div class="px-3 py-2 border-bottom d-flex justify-content-between align-items-center flex-wrap gap-2" style="background:#fafbfc;">
                     <div>
@@ -364,7 +408,7 @@
             </div>
         </div>
 
-        <div class="col-xl-4">
+        <div class="col-xl-4 crm-billing-aside mt-4 mt-xl-0">
             <div class="crm-bill-side-card">
                 <div class="crm-bill-side-head">
                     <h5><i class="fas fa-chart-pie mr-1 text-warning"></i> Revenue by plan</h5>
