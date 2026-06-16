@@ -65,16 +65,24 @@
         'user_id' => 'Owner',
         'unassigned' => 'Unassigned',
         'follow_up' => 'Follow-up',
+        'call_outcome' => 'Call outcome',
         'per_page' => 'Per page',
     ];
     $filterChipValues = [
         'sync_source' => ['meta' => 'Meta Ads', 'manual' => 'Manual'],
         'unassigned' => ['1' => 'Yes'],
         'follow_up' => ['pending' => 'Pending', 'overdue' => 'Overdue', 'none' => 'None scheduled'],
+        'call_outcome' => [
+            'connected' => 'Connected',
+            'no_answer' => 'No answer',
+            'busy' => 'Busy',
+            'voicemail' => 'Voicemail',
+            'callback' => 'Callback requested',
+        ],
     ];
     $advancedFilterKeys = [
         'source', 'project', 'state', 'budget', 'stage', 'property_type', 'city',
-        'sync_source', 'date_from', 'date_to', 'user_id', 'unassigned', 'follow_up',
+        'sync_source', 'date_from', 'date_to', 'user_id', 'unassigned', 'follow_up', 'call_outcome',
     ];
     $activeFilters = collect(request()->only(array_keys($filterLabels)))
         ->filter(fn ($v) => $v !== null && $v !== '')
@@ -106,12 +114,15 @@
 
     $today = today()->toDateString();
     $weekStart = now()->startOfWeek()->toDateString();
+    $yesterday = now()->subDay()->toDateString();
     $quickFilters = [
         ['label' => 'Today', 'icon' => 'fas fa-sun', 'params' => ['date_from' => $today, 'date_to' => $today]],
+        ['label' => 'Yesterday', 'icon' => 'fas fa-calendar-day', 'params' => ['date_from' => $yesterday, 'date_to' => $yesterday]],
         ['label' => 'This week', 'icon' => 'fas fa-calendar-week', 'params' => ['date_from' => $weekStart, 'date_to' => $today]],
         ['label' => 'Meta', 'icon' => 'fab fa-facebook', 'params' => ['sync_source' => 'meta']],
         ['label' => 'Pending F/U', 'icon' => 'fas fa-clock', 'params' => ['follow_up' => 'pending']],
         ['label' => 'Overdue F/U', 'icon' => 'fas fa-exclamation-circle', 'params' => ['follow_up' => 'overdue']],
+        ['label' => 'No answer', 'icon' => 'fas fa-phone-slash', 'params' => ['call_outcome' => 'no_answer']],
     ];
     if ($canManageLeads) {
         array_unshift($quickFilters, ['label' => 'Unassigned', 'icon' => 'fas fa-user-clock', 'params' => ['unassigned' => '1']]);
@@ -223,7 +234,7 @@
         <div class="crm-leads-stat-card">
             <span class="crm-leads-stat-icon today"><i class="fas fa-sun"></i></span>
             <div>
-                <p class="stat-label">New today</p>
+                <p class="stat-label">Updated today</p>
                 <p class="stat-value">{{ number_format($stats['today']) }}</p>
             </div>
         </div>
@@ -399,6 +410,17 @@
                                         <option value="pending" {{ request('follow_up') === 'pending' ? 'selected' : '' }}>Pending</option>
                                         <option value="overdue" {{ request('follow_up') === 'overdue' ? 'selected' : '' }}>Overdue</option>
                                         <option value="none" {{ request('follow_up') === 'none' ? 'selected' : '' }}>None scheduled</option>
+                                    </select>
+                                </div>
+                                <div class="crm-filter-field">
+                                    <label class="filter-label">Call outcome</label>
+                                    <select name="call_outcome" class="form-control custom-select crm-filter-auto">
+                                        <option value="">All call outcomes</option>
+                                        <option value="connected" {{ request('call_outcome') === 'connected' ? 'selected' : '' }}>Connected</option>
+                                        <option value="no_answer" {{ request('call_outcome') === 'no_answer' ? 'selected' : '' }}>No answer</option>
+                                        <option value="busy" {{ request('call_outcome') === 'busy' ? 'selected' : '' }}>Busy</option>
+                                        <option value="voicemail" {{ request('call_outcome') === 'voicemail' ? 'selected' : '' }}>Voicemail</option>
+                                        <option value="callback" {{ request('call_outcome') === 'callback' ? 'selected' : '' }}>Callback requested</option>
                                     </select>
                                 </div>
                                 <div class="crm-filter-field">

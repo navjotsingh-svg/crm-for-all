@@ -320,6 +320,22 @@
     background: #fff;
 }
 
+.crm-filter-field-actions .crm-filter-actions {
+    justify-content: flex-end;
+}
+
+@media (max-width: 991px) {
+    .crm-filter-field-actions .crm-filter-actions {
+        justify-content: flex-start;
+    }
+
+    .crm-filter-field-actions .crm-filter-actions .btn {
+        flex: 1;
+        min-width: 0;
+        text-align: center;
+    }
+}
+
 .crm-filter-toggle {
     font-size: 0.8rem;
     font-weight: 600;
@@ -1192,7 +1208,9 @@
     max-width: 170px;
 }
 .crm-leads-table-wrap .crm-status-select,
-.crm-leads-table-wrap .crm-status-select[class*="status-"] {
+.crm-leads-table-wrap .crm-status-select[class*="status-"],
+.crm-master-table-wrap .crm-status-select,
+.crm-master-table-wrap .crm-status-select[class*="status-"] {
     width: 100%;
     max-width: 160px;
     border: 1px solid transparent;
@@ -1210,19 +1228,23 @@
     color: #111827;
     transition: opacity 0.15s;
 }
-.crm-leads-table-wrap .crm-status-select:hover {
+.crm-leads-table-wrap .crm-status-select:hover,
+.crm-master-table-wrap .crm-status-select:hover {
     background-color: #f9fafb;
 }
-.crm-leads-table-wrap .crm-status-select:focus {
+.crm-leads-table-wrap .crm-status-select:focus,
+.crm-master-table-wrap .crm-status-select:focus {
     outline: none;
     border-color: #d1d5db;
     background-color: #fff;
 }
-.crm-leads-table-wrap .crm-status-select.is-updating {
+.crm-leads-table-wrap .crm-status-select.is-updating,
+.crm-master-table-wrap .crm-status-select.is-updating {
     opacity: 0.5;
     cursor: wait;
 }
-.crm-leads-table-wrap .crm-status-select.is-saved {
+.crm-leads-table-wrap .crm-status-select.is-saved,
+.crm-master-table-wrap .crm-status-select.is-saved {
     box-shadow: none;
 }
 </style>

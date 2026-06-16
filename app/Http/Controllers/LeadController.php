@@ -152,11 +152,12 @@ class LeadController extends Controller
         }
 
         if ($request->filled('date_from')) {
-            $query->whereDate('created_at', '>=', $request->date_from);
+            // Filter by last update (e.g. call/status updates), not creation time.
+            $query->whereDate('updated_at', '>=', $request->date_from);
         }
 
         if ($request->filled('date_to')) {
-            $query->whereDate('created_at', '<=', $request->date_to);
+            $query->whereDate('updated_at', '<=', $request->date_to);
         }
 
         if ($canManageLeads && $request->filled('user_id')) {
@@ -175,6 +176,34 @@ class LeadController extends Controller
             'none' => $query->whereDoesntHave('followUps', fn ($q) => $q->where('complete', 0)),
             default => null,
         };
+
+        $this->applyCallOutcomeFilter($query, $request, $canManageLeads);
+    }
+
+    private function applyCallOutcomeFilter($query, Request $request, bool $canManageLeads): void
+    {
+        if (! $request->filled('call_outcome')) {
+            return;
+        }
+
+        $outcome = $request->call_outcome;
+        $restrictToCaller = ! $canManageLeads;
+
+        $query->whereRaw(
+            "EXISTS (
+                SELECT 1
+                FROM lead_calls lc
+                WHERE lc.lead_id = leads.id
+                  AND lc.called_at = (
+                      SELECT MAX(lc2.called_at)
+                      FROM lead_calls lc2
+                      WHERE lc2.lead_id = leads.id
+                  )
+                  AND lc.outcome = ?
+                  ".($restrictToCaller ? 'AND lc.user_id = ?' : '').'
+            )',
+            $restrictToCaller ? [$outcome, auth()->id()] : [$outcome]
+        );
     }
 
     private function leadStatusBreakdown($countBase, $statusOptions)
@@ -228,7 +257,7 @@ public function index(Request $request)
 
     $stats = [
         'total' => $filteredTotal,
-        'today' => (clone $countBase)->whereDate('created_at', today())->count(),
+        'today' => (clone $countBase)->whereDate('updated_at', today())->count(),
         'unassigned' => $canManageLeads ? (clone $countBase)->whereNull('user_id')->count() : 0,
         'meta' => (clone $countBase)->where('sync_source', 'meta')->count(),
     ];

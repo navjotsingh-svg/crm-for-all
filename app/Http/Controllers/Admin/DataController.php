@@ -10,9 +10,12 @@ use App\Models\Project;
 use App\Models\Status;
 use App\Models\User;
 use App\Services\LeadActivityLogger;
+use App\Services\LeadScoreService;
 use App\Services\LeadService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class DataController extends Controller
@@ -139,6 +142,50 @@ class DataController extends Controller
         return back()->with('success', count($leadIds).' data row(s) assigned to '.$assignee->name.'.');
     }
 
+    public function bulkUpdateStatus(Request $request, LeadService $leadService): RedirectResponse
+    {
+        if (! auth()->user()->canManageAllLeads()) {
+            abort(403, 'Unauthorized');
+        }
+
+        $request->validate([
+            'lead_ids' => 'required|array|min:1',
+            'lead_ids.*' => 'integer|exists:leads,id',
+            'status' => ['required', 'string', Rule::in($leadService->dataStatuses())],
+        ]);
+
+        $companyId = auth()->user()->company_id;
+        $poolIds = DumpLead::query()
+            ->whereIn('lead_id', $request->lead_ids)
+            ->pluck('lead_id');
+
+        $leads = Lead::query()
+            ->when($companyId, fn ($q) => $q->where('company_id', $companyId))
+            ->whereIn('id', $poolIds)
+            ->get();
+
+        if ($leads->isEmpty()) {
+            return back()->with('error', 'Select data pool rows to update status.');
+        }
+
+        $logger = app(LeadActivityLogger::class);
+        $scorer = app(LeadScoreService::class);
+        $status = $request->status;
+
+        foreach ($leads as $lead) {
+            $fromStatus = $lead->status;
+            if ($fromStatus === $status) {
+                continue;
+            }
+
+            $lead->update(['status' => $status]);
+            $logger->logStatusChange($lead, $fromStatus, $status);
+            $scorer->refresh($lead->fresh());
+        }
+
+        return back()->with('success', $leads->count().' data row(s) updated to '.$status.'.');
+    }
+
     public function bulkConvertInterested(Request $request, LeadService $leadService): RedirectResponse
     {
         if (! auth()->user()->canConvertLeads()) {
@@ -204,7 +251,20 @@ class DataController extends Controller
             'canManageLeads' => $options['canManageLeads'] ?? false,
             'canConvertLeads' => auth()->user()->canConvertLeads(),
             'statusOptions' => collect($leadService->dataStatuses()),
+            'outcomeBreakdown' => $pool['outcomeBreakdown'] ?? collect(),
+            'filteredTotal' => $pool['filteredTotal'] ?? 0,
         ]));
+    }
+
+    private function dataOutcomeBreakdown($countBase, array $statuses): Collection
+    {
+        return collect($statuses)->map(function ($name) use ($countBase) {
+            return [
+                'name' => $name,
+                'slug' => $name,
+                'count' => (clone $countBase)->where('status', $name)->count(),
+            ];
+        })->values();
     }
 
     private function dataStatusOptions(LeadService $leadService)
@@ -220,7 +280,7 @@ class DataController extends Controller
         $perPage = (int) $request->input('per_page', 25);
         $perPage = in_array($perPage, [10, 25, 50, 100], true) ? $perPage : 25;
 
-        $applyFilters = function ($query) use ($request, $companyId, $dumpIds, $canManageAll, $scopedToUser, $user) {
+        $applyFilters = function ($query, bool $applyOutcomeStatus = true) use ($request, $companyId, $dumpIds, $canManageAll, $scopedToUser, $user) {
             $query->when($companyId, fn ($q) => $q->where('company_id', $companyId))
                 ->whereIn('id', $dumpIds);
 
@@ -241,8 +301,39 @@ class DataController extends Controller
                         ->orWhere('location', 'like', "%{$term}%");
                 });
             })
-                ->when($request->filled('status'), fn ($q) => $q->where('status', $request->status))
+                ->when($applyOutcomeStatus && $request->filled('status'), fn ($q) => $q->where('status', $request->status))
                 ->when($request->filled('source'), fn ($q) => $q->where('source', $request->source));
+
+            if ($request->filled('call_outcome')) {
+                $outcome = $request->call_outcome;
+                $restrictToCaller = $scopedToUser || ! $canManageAll;
+
+                // Latest call outcome per lead (so "No answer" means their last attempt was no_answer).
+                $query->whereRaw(
+                    "EXISTS (
+                        SELECT 1
+                        FROM lead_calls lc
+                        WHERE lc.lead_id = leads.id
+                          AND lc.called_at = (
+                              SELECT MAX(lc2.called_at)
+                              FROM lead_calls lc2
+                              WHERE lc2.lead_id = leads.id
+                          )
+                          AND lc.outcome = ?
+                          " . ($restrictToCaller ? "AND lc.user_id = ?" : "") . "
+                    )",
+                    $restrictToCaller ? [$outcome, $user->id] : [$outcome]
+                );
+            }
+
+            // Filter by last update (call/status updates), not creation/import time.
+            if ($request->filled('date_from')) {
+                $query->whereDate('updated_at', '>=', $request->date_from);
+            }
+
+            if ($request->filled('date_to')) {
+                $query->whereDate('updated_at', '<=', $request->date_to);
+            }
         };
 
         $leadsQuery = Lead::with('user');
@@ -252,6 +343,9 @@ class DataController extends Controller
 
         $statsQuery = Lead::query();
         $applyFilters($statsQuery);
+
+        $breakdownQuery = Lead::query();
+        $applyFilters($breakdownQuery, false);
 
         $allPoolQuery = Lead::query()
             ->when($companyId, fn ($q) => $q->where('company_id', $companyId))
@@ -266,14 +360,19 @@ class DataController extends Controller
             ->orderBy('source')
             ->pluck('source');
 
+        $filteredTotal = (clone $statsQuery)->count();
+        $outcomePoolTotal = (clone $breakdownQuery)->count();
+
         return [
             'leads' => $leads,
             'dataCount' => (clone $allPoolQuery)->count(),
             'dumpCount' => $dumpIds->count(),
             'statuses' => $this->dataStatusOptions($leadService),
             'sources' => $sources,
+            'filteredTotal' => $outcomePoolTotal,
+            'outcomeBreakdown' => $this->dataOutcomeBreakdown($breakdownQuery, $leadService->dataStatuses()),
             'stats' => [
-                'total' => (clone $statsQuery)->count(),
+                'total' => $filteredTotal,
                 'unassigned' => $canManageAll ? (clone $allPoolQuery)->whereNull('user_id')->count() : 0,
                 'interested' => (clone $statsQuery)->whereIn('status', $leadService->dataConvertibleStatuses())->count(),
             ],
