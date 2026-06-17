@@ -7,6 +7,8 @@ use App\Models\Lead;
 use App\Models\LeadCall;
 use App\Models\SiteVisit;
 use App\Support\LeadAuthorization;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 
 class LeadActivityController extends Controller
 {

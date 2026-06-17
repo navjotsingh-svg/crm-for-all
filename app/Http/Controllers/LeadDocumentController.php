@@ -7,6 +7,8 @@ use App\Models\LeadAttachment;
 use App\Models\LeadNote;
 use App\Support\LeadAttachmentStorage;
 use App\Support\LeadAuthorization;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
