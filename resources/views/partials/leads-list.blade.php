@@ -140,6 +140,27 @@
         : $indexRoute;
     $filterPanelOpen = false;
 
+    $leadStatusPillClass = function (string $name, bool $isOther = false): string {
+        if ($isOther) {
+            return 'status-default';
+        }
+
+        return match ($name) {
+            'New' => 'status-new',
+            'Not connected' => 'status-muted',
+            'Cold' => 'status-cold',
+            'Exploring' => 'status-exploring',
+            'Interested' => 'status-interested',
+            'Ready to Invest' => 'status-hot',
+            'Site Visit' => 'status-visit',
+            'Negotiation' => 'status-negotiation',
+            'Booked' => 'status-booked',
+            'On Hold' => 'status-hold',
+            'Dead', 'Not interested', 'Closed lost' => 'status-dead',
+            default => 'status-default',
+        };
+    };
+
     $listColumns = $listColumns ?? [];
     $columnCatalog = $columnCatalog ?? [];
     $tableColspan = count($listColumns) + 1;
@@ -164,18 +185,84 @@
     @endif
 
     <form method="GET" action="{{ $indexRoute }}" id="leadsFilterForm">
+        <div class="crm-leads-stats crm-leads-stats--top">
+            <div class="crm-leads-stat-card">
+                <span class="crm-leads-stat-icon total"><i class="fas fa-layer-group"></i></span>
+                <div>
+                    <p class="stat-label">{{ $canManageLeads ? 'Total leads' : 'My leads' }}</p>
+                    <p class="stat-value">{{ number_format($stats['total'] ?? 0) }}</p>
+                </div>
+            </div>
+            <div class="crm-leads-stat-card">
+                <span class="crm-leads-stat-icon today"><i class="fas fa-sync-alt"></i></span>
+                <div>
+                    <p class="stat-label">Updated today</p>
+                    <p class="stat-value">{{ number_format($stats['today'] ?? 0) }}</p>
+                </div>
+            </div>
+            @if($canManageLeads)
+            <div class="crm-leads-stat-card">
+                <span class="crm-leads-stat-icon unassigned"><i class="fas fa-user-clock"></i></span>
+                <div>
+                    <p class="stat-label">Unassigned</p>
+                    <p class="stat-value">{{ number_format($stats['unassigned'] ?? 0) }}</p>
+                </div>
+            </div>
+            @endif
+            <div class="crm-leads-stat-card">
+                <span class="crm-leads-stat-icon meta"><i class="fab fa-facebook"></i></span>
+                <div>
+                    <p class="stat-label">From Meta</p>
+                    <p class="stat-value">{{ number_format($stats['meta'] ?? 0) }}</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="crm-status-pipeline-wrap crm-status-pipeline-wrap--leads">
+            <div class="crm-status-pipeline-head">
+                <div>
+                    <h2 class="pipeline-title"><i class="fas fa-chart-pie mr-1"></i> Leads by status</h2>
+                    <p class="pipeline-hint mb-0">
+                        @if($hasNonStatusFilters)
+                        Counts match your search &amp; filters below
+                        @else
+                        Click a status to filter the list
+                        @endif
+                    </p>
+                </div>
+                <a href="{{ $statusFilterUrl('') }}" class="crm-status-pill crm-status-pill-all {{ ! $currentStatus ? 'active' : '' }}">
+                    <span class="pill-name">All</span>
+                    <span class="pill-count">{{ number_format($filteredTotal) }}</span>
+                </a>
+            </div>
+            <div class="crm-status-pipeline-scroll">
+                @foreach($statusBreakdown as $row)
+                @php
+                    $isActive = $currentStatus === $row['slug'];
+                    $pillClass = $leadStatusPillClass($row['name'], ! empty($row['is_other']));
+                @endphp
+                <a href="{{ $statusFilterUrl($row['slug']) }}"
+                   class="crm-status-pill {{ $pillClass }} {{ $isActive ? 'active' : '' }} {{ ($row['count'] ?? 0) === 0 ? 'is-zero' : '' }}">
+                    <span class="pill-name">{{ $row['name'] }}</span>
+                    <span class="pill-count">{{ number_format($row['count']) }}</span>
+                </a>
+                @endforeach
+            </div>
+        </div>
+
         <div class="crm-zoho-module-shell">
         <div class="crm-zoho-module-bar">
             <div class="crm-zoho-module-left">
                 <span class="crm-zoho-module-icon"><i class="fas fa-users"></i></span>
                 <h1 class="crm-zoho-module-title">{{ $canManageLeads ? 'Leads' : 'My leads' }}</h1>
                 <button type="button"
-                    class="crm-zoho-filter-icon-btn {{ $filterPanelOpen ? 'is-active' : '' }}"
+                    class="crm-zoho-filter-btn {{ $filterPanelOpen ? 'is-active' : '' }}"
                     id="leadFilterToggle"
                     aria-expanded="{{ $filterPanelOpen ? 'true' : 'false' }}"
                     aria-controls="leadFilterPanel"
                     title="Filter leads">
                     <i class="fas fa-filter"></i>
+                    <span>Filter</span>
                     @if($hasNonStatusFilters || request('search'))
                     <span class="crm-zoho-filter-dot" aria-hidden="true"></span>
                     @endif
@@ -325,6 +412,14 @@
                 <div class="crm-leads-table-wrap">
                     <div class="crm-zoho-table-toolbar">
                         <div class="crm-zoho-table-toolbar-left">
+                            <button type="button"
+                                class="crm-zoho-tool-btn crm-zoho-tool-btn--filter {{ $filterPanelOpen ? 'is-active' : '' }}"
+                                id="leadFilterToggleToolbar"
+                                aria-expanded="{{ $filterPanelOpen ? 'true' : 'false' }}"
+                                aria-controls="leadFilterPanel"
+                                title="Filter leads">
+                                <i class="fas fa-filter"></i> Filter
+                            </button>
                             <button type="button" class="crm-zoho-tool-btn" onclick="window.location.reload()" title="Refresh">
                                 <i class="fas fa-sync-alt"></i>
                             </button>
@@ -533,6 +628,7 @@
     }
 
     var toggle = document.getElementById('leadFilterToggle');
+    var toggleToolbar = document.getElementById('leadFilterToggleToolbar');
     var split = document.getElementById('leadFilterSplit');
     var panel = document.getElementById('leadFilterPanel');
     var backdrop = document.getElementById('leadFilterBackdrop');
@@ -542,10 +638,11 @@
     var setFilterOpen = function (open, persist) {
         if (!split) return;
         split.classList.toggle('is-filter-open', open);
-        if (toggle) {
-            toggle.classList.toggle('is-active', open);
-            toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
-        }
+        [toggle, toggleToolbar].forEach(function (btn) {
+            if (!btn) return;
+            btn.classList.toggle('is-active', open);
+            btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+        });
         if (backdrop) backdrop.classList.toggle('is-open', open);
         document.body.classList.toggle('crm-leads-filter-open', open && window.innerWidth < 992);
         if (persist !== false) {
@@ -559,8 +656,10 @@
         } catch (e) {}
     }
 
-    toggle?.addEventListener('click', function () {
-        setFilterOpen(!split.classList.contains('is-filter-open'));
+    [toggle, toggleToolbar].forEach(function (btn) {
+        btn?.addEventListener('click', function () {
+            setFilterOpen(!split.classList.contains('is-filter-open'));
+        });
     });
     backdrop?.addEventListener('click', function () { setFilterOpen(false); });
     closeBtn?.addEventListener('click', function () { setFilterOpen(false); });

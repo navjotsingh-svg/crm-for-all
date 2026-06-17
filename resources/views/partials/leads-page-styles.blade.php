@@ -66,8 +66,27 @@
     flex-shrink: 0;
 }
 
+.crm-zoho-filter-btn {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    height: 28px;
+    padding: 0 0.55rem;
+    border: 1px solid #d1d5db;
+    border-radius: 3px;
+    background: #fff;
+    color: #374151;
+    font-size: 0.78rem;
+    font-weight: 400;
+    cursor: pointer;
+    flex-shrink: 0;
+}
+
 .crm-zoho-filter-icon-btn:hover,
-.crm-zoho-filter-icon-btn.is-active {
+.crm-zoho-filter-icon-btn.is-active,
+.crm-zoho-filter-btn:hover,
+.crm-zoho-filter-btn.is-active {
     background: #eff6ff;
     border-color: #93c5fd;
     color: #1d4ed8;
@@ -518,6 +537,41 @@
 .crm-zoho-leads-module .crm-lead-name {
     font-size: 0.8rem;
     line-height: 1.25;
+}
+
+.crm-zoho-leads-module .crm-leads-stats--top {
+    margin-bottom: 0.65rem;
+    gap: 0.6rem;
+}
+
+.crm-zoho-leads-module .crm-leads-stats--top .crm-leads-stat-card {
+    padding: 0.65rem 0.85rem;
+    border-radius: 8px;
+    border: 1px solid #e5e7eb;
+    box-shadow: none;
+}
+
+.crm-zoho-leads-module .crm-leads-stats--top .stat-value {
+    font-size: 1.35rem;
+}
+
+.crm-zoho-leads-module .crm-status-pipeline-wrap--leads {
+    margin-bottom: 0.65rem;
+    border-radius: 8px;
+    border: 1px solid #d1d5db;
+    box-shadow: none;
+}
+
+.crm-zoho-leads-module .crm-status-pipeline-wrap--leads .crm-status-pipeline-head {
+    padding: 0.65rem 0.85rem;
+}
+
+.crm-zoho-leads-module .crm-status-pipeline-wrap--leads .crm-status-pipeline-scroll {
+    padding: 0.65rem 0.85rem;
+}
+
+.crm-zoho-tool-btn--filter {
+    font-weight: 400;
 }
 
 .crm-zoho-record-count strong {
