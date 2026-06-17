@@ -6,8 +6,7 @@ use App\Models\Lead;
 use App\Models\LeadAttachment;
 use App\Models\LeadNote;
 use App\Support\LeadAttachmentStorage;
-use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
+use App\Support\LeadAuthorization;
 use Illuminate\Support\Facades\Storage;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
@@ -121,21 +120,7 @@ class LeadDocumentController extends Controller
 
     private function authorizeLead(Lead $lead): void
     {
-        $user = auth()->user();
-
-        if ($user->canManageAllLeads()) {
-            if ($lead->company_id && $user->company_id && (int) $lead->company_id !== (int) $user->company_id) {
-                abort(403);
-            }
-
-            return;
-        }
-
-        if ((int) $lead->user_id === (int) $user->id) {
-            return;
-        }
-
-        abort(403);
+        LeadAuthorization::ensureCanAccess(auth()->user(), $lead);
     }
 
     private function authorizeNoteDelete(LeadNote $note): void

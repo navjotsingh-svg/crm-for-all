@@ -19,7 +19,7 @@ use App\Imports\LeadsImport;
 use App\Models\DumpLead;
 use App\Models\Project;
 use App\Models\Status;
-use Carbon\Carbon;
+use App\Support\LeadAuthorization;
 
 class LeadController extends Controller
 {
@@ -30,19 +30,7 @@ class LeadController extends Controller
 
     private function authorizeLead(Lead $lead): void
     {
-        $user = auth()->user();
-
-        if ($user->canManageAllLeads()) {
-            if ($lead->company_id && $user->company_id && (int) $lead->company_id !== (int) $user->company_id) {
-                abort(403, 'Unauthorized');
-            }
-
-            return;
-        }
-
-        if ((int) $lead->user_id !== (int) $user->id) {
-            abort(403, 'Unauthorized');
-        }
+        LeadAuthorization::ensureCanAccess(auth()->user(), $lead);
     }
 
     private function tenantUsers()
@@ -654,7 +642,11 @@ public function update(LeadRequest $request, $id, LeadService $leadService)
     }
 
     try {
-        $leadService->update($lead, $request->validated());
+        $data = $request->validated();
+        if (! auth()->user()->canManageAllLeads()) {
+            unset($data['user_id']);
+        }
+        $leadService->update($lead, $data);
     } catch (\InvalidArgumentException $e) {
         if ($fromDrawer && $request->expectsJson()) {
             return response()->json(['message' => $e->getMessage()], 422);

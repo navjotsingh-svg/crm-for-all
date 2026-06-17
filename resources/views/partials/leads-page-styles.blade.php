@@ -1,4 +1,578 @@
 <style>
+/* —— Zoho-style leads module —— */
+.crm-zoho-leads-module.crm-master-wrap {
+    padding-bottom: 0.5rem;
+}
+
+.crm-zoho-module-shell {
+    background: #fff;
+    border: 1px solid #d1d5db;
+}
+
+.crm-zoho-module-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 0.75rem;
+    padding: 0.4rem 0.65rem;
+    background: #fff;
+    border-bottom: 1px solid #e5e7eb;
+}
+
+.crm-zoho-module-left {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex-shrink: 0;
+}
+
+.crm-zoho-module-icon {
+    color: #6b7280;
+    font-size: 0.9rem;
+}
+
+.crm-zoho-module-title {
+    font-size: 1rem;
+    font-weight: 600;
+    color: #111827;
+    margin: 0;
+    white-space: nowrap;
+}
+
+.crm-zoho-view-select {
+    min-width: 110px;
+    max-width: 170px;
+    font-size: 0.78rem;
+    height: 28px;
+    padding: 0 1.4rem 0 0.4rem;
+    border-color: #d1d5db;
+    border-radius: 3px;
+    color: #374151;
+}
+
+.crm-zoho-filter-icon-btn {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border: 1px solid #d1d5db;
+    border-radius: 3px;
+    background: #fff;
+    color: #6b7280;
+    cursor: pointer;
+    flex-shrink: 0;
+}
+
+.crm-zoho-filter-icon-btn:hover,
+.crm-zoho-filter-icon-btn.is-active {
+    background: #eff6ff;
+    border-color: #93c5fd;
+    color: #1d4ed8;
+}
+
+.crm-zoho-filter-dot {
+    position: absolute;
+    top: 3px;
+    right: 3px;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #2563eb;
+}
+
+.crm-zoho-module-search {
+    flex: 1;
+    min-width: 140px;
+    max-width: 360px;
+}
+
+.crm-search-wrap--zoho .form-control {
+    height: 28px;
+    font-size: 0.78rem;
+    padding-left: 1.75rem;
+    border-radius: 3px;
+    border-color: #d1d5db;
+    background: #fff;
+}
+
+.crm-search-wrap--zoho .search-icon {
+    left: 0.6rem;
+    font-size: 0.72rem;
+    color: #9ca3af;
+}
+
+.crm-zoho-module-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    margin-left: auto;
+}
+
+.crm-zoho-icon-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border: 1px solid #d1d5db;
+    border-radius: 3px;
+    color: #6b7280;
+    background: #fff;
+    text-decoration: none !important;
+}
+
+.crm-zoho-btn-create {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    height: 28px;
+    padding: 0 0.65rem;
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: #fff !important;
+    background: #2563eb;
+    border-radius: 3px;
+    text-decoration: none !important;
+}
+
+.crm-zoho-btn-create:hover {
+    background: #1d4ed8;
+    color: #fff !important;
+}
+
+.crm-leads-split {
+    display: flex;
+    align-items: stretch;
+    background: #fff;
+    border: none;
+    min-height: 0;
+}
+
+.crm-leads-filter-backdrop {
+    display: none;
+}
+
+.crm-zoho-filter-panel {
+    width: 0;
+    min-width: 0;
+    overflow: hidden;
+    flex-shrink: 0;
+    background: #f3f4f6;
+    border-right: 0 solid #d1d5db;
+    transition: width 0.2s ease, border-width 0.2s;
+}
+
+.crm-leads-split.is-filter-open .crm-zoho-filter-panel {
+    width: 290px;
+    border-right-width: 1px;
+}
+
+.crm-zoho-filter-panel-inner {
+    width: 290px;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    max-height: calc(100vh - 180px);
+}
+
+.crm-zoho-filter-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.45rem 0.65rem;
+    background: #e5e7eb;
+    border-bottom: 1px solid #d1d5db;
+    font-size: 0.8rem;
+    font-weight: 400;
+    color: #374151;
+}
+
+.crm-zoho-filter-head-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+}
+
+.crm-zoho-filter-clear-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    border-radius: 3px;
+    background: #fff;
+    border: 1px solid #d1d5db;
+    color: #6b7280;
+    font-size: 1rem;
+    line-height: 1;
+    text-decoration: none !important;
+}
+
+.crm-zoho-filter-clear-btn:hover {
+    background: #fef2f2;
+    border-color: #fca5a5;
+    color: #dc2626;
+}
+
+.crm-zoho-filter-close {
+    border: none;
+    background: none;
+    font-size: 1.2rem;
+    line-height: 1;
+    color: #6b7280;
+    padding: 0;
+    cursor: pointer;
+}
+
+.crm-zoho-filter-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 0.25rem 0;
+}
+
+.crm-zoho-filter-section {
+    border-bottom: 1px solid #e5e7eb;
+}
+
+.crm-zoho-filter-section:last-child {
+    border-bottom: none;
+}
+
+.crm-zoho-filter-section-title {
+    display: flex;
+    align-items: center;
+    padding: 0.45rem 0.65rem;
+    font-size: 0.75rem;
+    font-weight: 400;
+    text-transform: none;
+    letter-spacing: normal;
+    color: #6b7280;
+    cursor: pointer;
+    list-style: none;
+    user-select: none;
+}
+
+.crm-zoho-filter-section-title::-webkit-details-marker {
+    display: none;
+}
+
+.crm-zoho-filter-section-title::before {
+    content: '\f054';
+    font-family: 'Font Awesome 5 Free';
+    font-weight: 900;
+    font-size: 0.55rem;
+    margin-right: 0.4rem;
+    transition: transform 0.15s ease;
+    color: #9ca3af;
+}
+
+.crm-zoho-filter-section[open] .crm-zoho-filter-section-title::before {
+    transform: rotate(90deg);
+}
+
+.crm-zoho-filter-section-body {
+    padding: 0 0.65rem 0.55rem;
+}
+
+.crm-zoho-filter-link {
+    display: block;
+    font-size: 0.75rem;
+    color: #374151;
+    padding: 0.22rem 0;
+    text-decoration: none !important;
+}
+
+.crm-zoho-filter-link:hover {
+    color: #2563eb;
+}
+
+.crm-zoho-filter-link.is-active {
+    color: #2563eb;
+    font-weight: 400;
+}
+
+.crm-zoho-filter-field {
+    margin-bottom: 0.65rem;
+    padding-bottom: 0.55rem;
+    border-bottom: 1px solid #eceff3;
+}
+
+.crm-zoho-filter-field:last-child {
+    border-bottom: none;
+    margin-bottom: 0;
+    padding-bottom: 0;
+}
+
+.crm-zoho-filter-field-label {
+    display: block;
+    font-size: 0.75rem;
+    font-weight: 400;
+    text-transform: none;
+    letter-spacing: normal;
+    color: #6b7280;
+    margin-bottom: 0.35rem;
+}
+
+.crm-zoho-filter-checks {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+}
+
+.crm-zoho-filter-checks--scroll {
+    max-height: 130px;
+    overflow-y: auto;
+    padding-right: 0.15rem;
+}
+
+.crm-zoho-filter-check {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.4rem;
+    margin: 0;
+    font-size: 0.8rem;
+    font-weight: 400;
+    color: #374151;
+    cursor: pointer;
+    line-height: 1.35;
+    padding: 0.12rem 0;
+}
+
+.crm-zoho-filter-check input[type="checkbox"] {
+    width: 14px;
+    height: 14px;
+    margin: 0.1rem 0 0;
+    flex-shrink: 0;
+    accent-color: #2563eb;
+    cursor: pointer;
+}
+
+.crm-zoho-filter-check span {
+    flex: 1;
+    font-weight: 400;
+}
+
+.crm-zoho-filter-check:has(input:checked) span {
+    color: #2563eb;
+    font-weight: 400;
+}
+
+.crm-zoho-filter-date {
+    width: 100%;
+    font-size: 0.72rem;
+    height: 28px;
+    padding: 0 0.35rem;
+    border-radius: 3px;
+    border-color: #d1d5db;
+}
+
+.crm-zoho-filter-row {
+    display: grid;
+    grid-template-columns: 42% 58%;
+    align-items: center;
+    gap: 0.25rem 0.35rem;
+    margin-bottom: 0.4rem;
+}
+
+.crm-zoho-filter-row-label {
+    display: block;
+    font-size: 0.72rem;
+    color: #374151;
+    margin-bottom: 0;
+    line-height: 1.2;
+}
+
+.crm-zoho-filter-row .custom-select,
+.crm-zoho-filter-row .form-control {
+    width: 100%;
+    font-size: 0.72rem;
+    height: 26px;
+    padding: 0 0.35rem;
+    border-radius: 3px;
+    border-color: #d1d5db;
+}
+
+.crm-zoho-filter-foot {
+    padding: 0.55rem 0.75rem;
+    border-top: 1px solid #d1d5db;
+    background: #fff;
+}
+
+.crm-zoho-filter-clear {
+    font-size: 0.8rem;
+    font-weight: 400;
+    color: #2563eb;
+    text-decoration: none !important;
+}
+
+.crm-leads-main {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+.crm-leads-split .crm-leads-table-wrap {
+    border: none;
+    border-radius: 0;
+    flex: 1;
+    box-shadow: none;
+}
+
+.crm-zoho-table-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: 0.3rem 0.55rem;
+    border-bottom: 1px solid #e5e7eb;
+    background: #fff;
+    min-height: 32px;
+}
+
+.crm-zoho-table-toolbar-left,
+.crm-zoho-table-toolbar-right {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+}
+
+.crm-zoho-tool-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    height: 28px;
+    padding: 0 0.55rem;
+    font-size: 0.78rem;
+    font-weight: 500;
+    color: #374151;
+    background: #fff;
+    border: 1px solid #d1d5db;
+    border-radius: 3px;
+    cursor: pointer;
+}
+
+.crm-zoho-tool-btn:hover,
+.crm-zoho-tool-btn.is-active {
+    background: #eff6ff;
+    border-color: #93c5fd;
+    color: #1d4ed8;
+}
+
+.crm-zoho-record-count {
+    font-size: 0.75rem;
+    color: #6b7280;
+    white-space: nowrap;
+}
+
+.crm-zoho-toolbar-pag .crm-pag .pagination {
+    margin-bottom: 0;
+}
+
+.crm-zoho-toolbar-pag .page-link {
+    padding: 0.15rem 0.45rem;
+    font-size: 0.72rem;
+    line-height: 1.3;
+    border-radius: 3px;
+}
+
+.crm-zoho-toolbar-pag .crm-pag-label {
+    display: none;
+}
+
+.crm-zoho-table-foot {
+    padding: 0.25rem 0.65rem;
+    border-top: 1px solid #f3f4f6;
+    background: #fafafa;
+    font-size: 0.72rem;
+    color: #6b7280;
+}
+
+/* Compact table rows inside Zoho module */
+.crm-zoho-leads-module .crm-leads-table-wrap thead th {
+    padding: 0.35rem 0.55rem;
+    font-size: 0.72rem;
+}
+
+.crm-zoho-leads-module .crm-leads-table-wrap tbody td {
+    padding: 0.3rem 0.55rem;
+    font-size: 0.78rem;
+}
+
+.crm-zoho-leads-module .crm-lead-avatar {
+    width: 28px;
+    height: 28px;
+    border-radius: 6px;
+    font-size: 0.62rem;
+    box-shadow: none;
+}
+
+.crm-zoho-leads-module .crm-lead-cell {
+    gap: 0.45rem;
+    min-width: 140px;
+}
+
+.crm-zoho-leads-module .crm-lead-name {
+    font-size: 0.8rem;
+    line-height: 1.25;
+}
+
+.crm-zoho-record-count strong {
+    color: #111827;
+    font-weight: 600;
+}
+
+@media (max-width: 991px) {
+    body.crm-leads-filter-open {
+        overflow: hidden;
+    }
+
+    .crm-leads-split {
+        min-height: 0;
+        position: relative;
+    }
+
+    .crm-leads-filter-backdrop.is-open {
+        display: block;
+        position: fixed;
+        inset: 0;
+        background: rgba(15, 23, 42, 0.35);
+        z-index: 1040;
+    }
+
+    .crm-zoho-filter-panel {
+        position: fixed;
+        top: 0;
+        left: 0;
+        bottom: 0;
+        z-index: 1050;
+        box-shadow: 4px 0 20px rgba(0, 0, 0, 0.15);
+        transition: transform 0.2s ease, width 0.2s ease;
+        transform: translateX(-105%);
+        width: min(280px, 88vw) !important;
+        border-right-width: 1px !important;
+    }
+
+    .crm-leads-split.is-filter-open .crm-zoho-filter-panel {
+        transform: translateX(0);
+    }
+
+    .crm-zoho-filter-panel-inner {
+        min-height: 100vh;
+        width: min(280px, 88vw);
+    }
+
+    .crm-zoho-module-search {
+        max-width: none;
+        width: 100%;
+        order: 3;
+    }
+}
+</style>
+<style>
 /* —— Status pipeline (top filter bar) —— */
 .crm-status-pipeline-wrap {
     background: #fff;

@@ -168,7 +168,7 @@ class LeadService
         $fromUserId = $lead->user_id;
         $fromStatus = $lead->status;
 
-        $lead->update([
+        $payload = [
             'name' => $data['name'] ?? $lead->name,
             'email' => $data['email'] ?? $lead->email,
             'phone' => $phone,
@@ -190,14 +190,17 @@ class LeadService
             'utm_source' => $data['utm_source'] ?? $lead->utm_source,
             'utm_medium' => $data['utm_medium'] ?? $lead->utm_medium,
             'utm_campaign' => $data['utm_campaign'] ?? $lead->utm_campaign,
-            'user_id' => array_key_exists('user_id', $data)
-                ? (! empty($data['user_id']) ? (int) $data['user_id'] : null)
-                : $lead->user_id,
-        ]);
+        ];
+
+        if (array_key_exists('user_id', $data) && Auth::user()?->canManageAllLeads()) {
+            $payload['user_id'] = ! empty($data['user_id']) ? (int) $data['user_id'] : null;
+        }
+
+        $lead->update($payload);
 
         $lead = $lead->fresh();
 
-        if (array_key_exists('user_id', $data)) {
+        if (array_key_exists('user_id', $data) && Auth::user()?->canManageAllLeads()) {
             app(LeadActivityLogger::class)->logAssignmentChange(
                 $lead,
                 $fromUserId,

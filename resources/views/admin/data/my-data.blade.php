@@ -29,4 +29,6 @@
         'canManageLeads' => false,
     ])
 </div>
+
+@include('partials.lead-edit-drawer', ['isAdmin' => false])
 @stop

@@ -138,6 +138,7 @@
     $resetUrl = $currentStatus
         ? $indexRoute.'?'.http_build_query(['status' => $currentStatus])
         : $indexRoute;
+    $filterPanelOpen = false;
 
     $listColumns = $listColumns ?? [];
     $columnCatalog = $columnCatalog ?? [];
@@ -148,7 +149,7 @@
     $tasksStoreRoute = route('tasks.store');
 @endphp
 
-<div class="crm-master-wrap">
+<div class="crm-master-wrap crm-zoho-leads-module">
     @if(session('success'))
     <div class="alert crm-alert-success alert-dismissible fade show">
         <i class="fas fa-check-circle mr-1"></i> {{ session('success') }}
@@ -162,358 +163,187 @@
     </div>
     @endif
 
-    <div class="crm-master-hero">
-        <div class="hero-inner">
-            <div>
-                <h1><i class="fas fa-users mr-2"></i>{{ $canManageLeads ? 'Leads management' : 'My leads' }}</h1>
-                <p class="hero-sub">{{ $canManageLeads ? 'Pipeline, assign agents, and track every opportunity' : 'Your assigned prospects and follow-ups' }}</p>
-            </div>
-            <div class="d-flex flex-wrap" style="gap:0.5rem;">
-                @if($isAdmin)
-                <a href="{{ route('integrations.index') }}" class="crm-quick-btn"><i class="fas fa-plug"></i> Integrations</a>
-                @endif
-                <a href="{{ $createRoute }}" class="btn btn-hero"><i class="fas fa-plus mr-1"></i> Add lead</a>
-            </div>
-        </div>
-    </div>
-
-    <div class="crm-status-pipeline-wrap">
-        <div class="crm-status-pipeline-head">
-            <div>
-                <h2 class="pipeline-title"><i class="fas fa-chart-pie mr-1"></i> Leads by status</h2>
-                <p class="pipeline-hint mb-0">
-                    @if($hasNonStatusFilters)
-                    Counts match your search &amp; filters below
-                    @else
-                    Click a status to filter the list
+    <form method="GET" action="{{ $indexRoute }}" id="leadsFilterForm">
+        <div class="crm-zoho-module-shell">
+        <div class="crm-zoho-module-bar">
+            <div class="crm-zoho-module-left">
+                <span class="crm-zoho-module-icon"><i class="fas fa-users"></i></span>
+                <h1 class="crm-zoho-module-title">{{ $canManageLeads ? 'Leads' : 'My leads' }}</h1>
+                <button type="button"
+                    class="crm-zoho-filter-icon-btn {{ $filterPanelOpen ? 'is-active' : '' }}"
+                    id="leadFilterToggle"
+                    aria-expanded="{{ $filterPanelOpen ? 'true' : 'false' }}"
+                    aria-controls="leadFilterPanel"
+                    title="Filter leads">
+                    <i class="fas fa-filter"></i>
+                    @if($hasNonStatusFilters || request('search'))
+                    <span class="crm-zoho-filter-dot" aria-hidden="true"></span>
                     @endif
-                </p>
+                </button>
+                <select name="status" class="custom-select crm-zoho-view-select crm-filter-auto" aria-label="Lead view">
+                    <option value="">All Leads</option>
+                    @foreach($statusBreakdown ?? [] as $row)
+                    <option value="{{ $row['slug'] }}" {{ $currentStatus === $row['slug'] ? 'selected' : '' }}>
+                        {{ $row['name'] }} ({{ number_format($row['count']) }})
+                    </option>
+                    @endforeach
+                </select>
             </div>
-            <a href="{{ $buildLeadUrl([], ['page', 'status']) }}" class="crm-status-pill crm-status-pill-all {{ !$currentStatus ? 'active' : '' }}">
-                <span class="pill-name">All</span>
-                <span class="pill-count">{{ number_format($filteredTotal ?? $stats['total']) }}</span>
-            </a>
-        </div>
-        <div class="crm-status-pipeline-scroll">
-            @foreach($statusBreakdown ?? [] as $row)
-            @php
-                $isActive = $currentStatus === $row['slug'];
-                $pillStatus = ($row['is_other'] ?? false) ? 'Other' : $row['name'];
-                $pillClass = match($pillStatus) {
-                    'New' => 'status-new',
-                    'Not connected' => 'status-muted',
-                    'Cold' => 'status-cold',
-                    'Exploring' => 'status-exploring',
-                    'Interested' => 'status-interested',
-                    'Ready to Invest' => 'status-hot',
-                    'Site Visit' => 'status-visit',
-                    'Negotiation' => 'status-negotiation',
-                    'Booked' => 'status-booked',
-                    'On Hold' => 'status-hold',
-                    'Dead' => 'status-dead',
-                    default => 'status-default',
-                };
-            @endphp
-            <a href="{{ $statusFilterUrl($row['slug']) }}"
-               class="crm-status-pill {{ $pillClass }} {{ $isActive ? 'active' : '' }} {{ ($row['count'] ?? 0) === 0 ? 'is-zero' : '' }}">
-                <span class="pill-name">{{ $row['name'] }}</span>
-                <span class="pill-count">{{ number_format($row['count']) }}</span>
-            </a>
-            @endforeach
-        </div>
-    </div>
-
-    <div class="crm-leads-stats">
-        <div class="crm-leads-stat-card">
-            <span class="crm-leads-stat-icon total"><i class="fas fa-layer-group"></i></span>
-            <div>
-                <p class="stat-label">{{ $hasNonStatusFilters || $currentStatus ? 'Matching leads' : 'Total leads' }}</p>
-                <p class="stat-value">{{ number_format($stats['total']) }}</p>
+            <div class="crm-zoho-module-search">
+                <div class="crm-search-wrap crm-search-wrap--zoho">
+                    <i class="fas fa-search search-icon"></i>
+                    <input type="text" name="search" value="{{ request('search') }}" class="form-control crm-filter-auto-search" placeholder="Search" autocomplete="off">
+                </div>
             </div>
-        </div>
-        <div class="crm-leads-stat-card">
-            <span class="crm-leads-stat-icon today"><i class="fas fa-sun"></i></span>
-            <div>
-                <p class="stat-label">Updated today</p>
-                <p class="stat-value">{{ number_format($stats['today']) }}</p>
-            </div>
-        </div>
-        @if($canManageLeads)
-        <div class="crm-leads-stat-card">
-            <span class="crm-leads-stat-icon unassigned"><i class="fas fa-user-clock"></i></span>
-            <div>
-                <p class="stat-label">Unassigned</p>
-                <p class="stat-value">{{ number_format($stats['unassigned']) }}</p>
-            </div>
-        </div>
-        @endif
-        <div class="crm-leads-stat-card">
-            <span class="crm-leads-stat-icon meta"><i class="fab fa-facebook"></i></span>
-            <div>
-                <p class="stat-label">From Meta</p>
-                <p class="stat-value">{{ number_format($stats['meta']) }}</p>
-            </div>
-        </div>
-    </div>
-
-    <div class="crm-leads-filter">
-        <div class="crm-leads-filter-head">
-            <div>
-                <h2><i class="fas fa-sliders-h"></i> Filter leads</h2>
-                <p class="crm-filter-hint mb-0">Filters apply automatically when you change a value</p>
-            </div>
-            <button type="button" class="crm-filter-toggle" data-toggle="collapse" data-target="#leadAdvancedFilters" aria-expanded="{{ $hasAdvancedOpen ? 'true' : 'false' }}">
-                <i class="fas fa-chevron-down mr-1"></i>
-                Advanced
-                @if($advancedFilterCount > 0)<span class="crm-filter-badge">{{ $advancedFilterCount }}</span>@endif
-            </button>
-        </div>
-
-        <div class="crm-filter-quick">
-            <span class="crm-filter-quick-label"><i class="fas fa-bolt mr-1"></i>Quick</span>
-            <div class="crm-filter-quick-pills">
-                @foreach($quickFilters as $qf)
-                <a href="{{ $buildLeadUrl($qf['params']) }}"
-                   class="crm-quick-filter-pill {{ $isQuickFilterActive($qf['params']) ? 'active' : '' }}">
-                    <i class="{{ $qf['icon'] }}"></i> {{ $qf['label'] }}
-                </a>
-                @endforeach
+            <div class="crm-zoho-module-actions">
+                @if($isAdmin)
+                <a href="{{ route('integrations.index') }}" class="crm-zoho-icon-btn" title="Integrations"><i class="fas fa-plug"></i></a>
+                @endif
+                <a href="{{ $createRoute }}" class="crm-zoho-btn-create"><i class="fas fa-plus"></i> Create Lead</a>
             </div>
         </div>
 
-        <form method="GET" action="{{ $indexRoute }}" id="leadsFilterForm">
-            @if($currentStatus)
-            <input type="hidden" name="status" value="{{ $currentStatus }}">
-            @endif
-            <div class="crm-leads-filter-body">
-                <div class="crm-filter-primary-row">
-                    <div class="crm-filter-field crm-filter-field-search">
-                        <label class="filter-label"><i class="fas fa-search mr-1"></i>Search</label>
-                        <div class="crm-search-wrap">
-                            <i class="fas fa-search search-icon"></i>
-                            <input type="text" name="search" value="{{ request('search') }}" class="form-control crm-filter-auto-search" placeholder="Name, phone, email, city…" autocomplete="off">
+        <div class="crm-leads-split {{ $filterPanelOpen ? 'is-filter-open' : '' }}" id="leadFilterSplit">
+            <div class="crm-leads-filter-backdrop" id="leadFilterBackdrop" aria-hidden="true"></div>
+            <aside class="crm-zoho-filter-panel" id="leadFilterPanel" aria-label="Filter leads">
+                <div class="crm-zoho-filter-panel-inner">
+                    <div class="crm-zoho-filter-head">
+                        <span>Filter Leads By</span>
+                        <div class="crm-zoho-filter-head-actions">
+                            @if($hasNonStatusFilters || request('search'))
+                            <a href="{{ $indexRoute }}" class="crm-zoho-filter-clear-btn" title="Clear all filters">&times;</a>
+                            @endif
+                            <button type="button" class="crm-zoho-filter-close d-lg-none" id="leadFilterClose" aria-label="Close filters">&times;</button>
                         </div>
                     </div>
-                    <div class="crm-filter-field crm-filter-field-sm">
-                        <label class="filter-label"><i class="fas fa-list-ol mr-1"></i>Show</label>
-                        <select name="per_page" class="form-control custom-select crm-filter-auto">
-                            @foreach([10, 15, 25, 50, 100] as $n)
-                            <option value="{{ $n }}" {{ request('per_page', 15) == $n ? 'selected' : '' }}>{{ $n }} per page</option>
+                    <div class="crm-zoho-filter-body">
+                        <details class="crm-zoho-filter-section" open>
+                            <summary class="crm-zoho-filter-section-title">System Defined Filters</summary>
+                            <div class="crm-zoho-filter-section-body crm-zoho-filter-checks">
+                            @foreach($quickFilters as $qf)
+                            <label class="crm-zoho-filter-check">
+                                <input type="checkbox"
+                                    class="crm-filter-quick-check"
+                                    data-params="{{ json_encode($qf['params']) }}"
+                                    {{ $isQuickFilterActive($qf['params']) ? 'checked' : '' }}>
+                                <span><i class="{{ $qf['icon'] }}"></i> {{ $qf['label'] }}</span>
+                            </label>
                             @endforeach
-                        </select>
+                            </div>
+                        </details>
+
+                        <details class="crm-zoho-filter-section" open>
+                            <summary class="crm-zoho-filter-section-title">Filter By Fields</summary>
+                            <div class="crm-zoho-filter-section-body">
+
+                            @include('partials.zoho-filter-checkbox-group', [
+                                'name' => 'call_outcome',
+                                'label' => 'Call outcome',
+                                'options' => $filterChipValues['call_outcome'],
+                            ])
+
+                            @include('partials.zoho-filter-checkbox-group', [
+                                'name' => 'source',
+                                'label' => 'Source',
+                                'options' => collect($sourceOptions)->mapWithKeys(fn ($s) => [$s => $s])->all(),
+                            ])
+
+                            @include('partials.zoho-filter-checkbox-group', [
+                                'name' => 'project',
+                                'label' => 'Project',
+                                'options' => collect($projects)->mapWithKeys(fn ($p) => [$p => $p])->all(),
+                            ])
+
+                            @include('partials.zoho-filter-checkbox-group', [
+                                'name' => 'stage',
+                                'label' => 'Stage',
+                                'options' => collect($stageOptions ?? [])->mapWithKeys(fn ($s) => [$s => $s])->all(),
+                            ])
+
+                            @include('partials.zoho-filter-checkbox-group', [
+                                'name' => 'city',
+                                'label' => 'City',
+                                'options' => collect($cities ?? [])->mapWithKeys(fn ($c) => [$c => $c])->all(),
+                            ])
+
+                            @include('partials.zoho-filter-checkbox-group', [
+                                'name' => 'follow_up',
+                                'label' => 'Follow-up',
+                                'options' => [
+                                    'pending' => 'Pending',
+                                    'overdue' => 'Overdue',
+                                    'none' => 'None',
+                                ],
+                            ])
+
+                            @include('partials.zoho-filter-checkbox-group', [
+                                'name' => 'sync_source',
+                                'label' => 'Origin',
+                                'options' => $filterChipValues['sync_source'],
+                            ])
+
+                            @if($canManageLeads)
+                            @include('partials.zoho-filter-checkbox-group', [
+                                'name' => 'user_id',
+                                'label' => 'Owner',
+                                'options' => $users->mapWithKeys(fn ($u) => [$u->id => $u->name])->all(),
+                            ])
+
+                            @include('partials.zoho-filter-checkbox-group', [
+                                'name' => 'unassigned',
+                                'label' => 'Unassigned',
+                                'options' => ['1' => 'Unassigned only'],
+                            ])
+                            @endif
+
+                            <div class="crm-zoho-filter-field">
+                                <span class="crm-zoho-filter-field-label">Updated from</span>
+                                <input type="date" name="date_from" value="{{ request('date_from') }}" class="form-control crm-filter-auto crm-zoho-filter-date">
+                            </div>
+
+                            <div class="crm-zoho-filter-field">
+                                <span class="crm-zoho-filter-field-label">Updated to</span>
+                                <input type="date" name="date_to" value="{{ request('date_to') }}" class="form-control crm-filter-auto crm-zoho-filter-date">
+                            </div>
+
+                            @include('partials.zoho-filter-checkbox-group', [
+                                'name' => 'per_page',
+                                'label' => 'Per page',
+                                'current' => request('per_page', 15),
+                                'options' => collect([10, 15, 25, 50, 100])->mapWithKeys(fn ($n) => [$n => (string) $n])->all(),
+                            ])
+                            </div>
+                        </details>
                     </div>
-                    <div class="crm-filter-field crm-filter-field-actions">
-                        <label class="filter-label d-none d-md-block">&nbsp;</label>
-                        <div class="crm-filter-actions">
-                            <button type="submit" class="btn btn-filter-primary" title="Apply now">
-                                <i class="fas fa-sync-alt mr-1"></i> Refresh
+                    <div class="crm-zoho-filter-foot">
+                        <a href="{{ $resetUrl }}" class="crm-zoho-filter-clear">Clear all filters</a>
+                    </div>
+                </div>
+            </aside>
+
+            <div class="crm-leads-main">
+                <div class="crm-leads-table-wrap">
+                    <div class="crm-zoho-table-toolbar">
+                        <div class="crm-zoho-table-toolbar-left">
+                            <button type="button" class="crm-zoho-tool-btn" onclick="window.location.reload()" title="Refresh">
+                                <i class="fas fa-sync-alt"></i>
                             </button>
-                            <a href="{{ $resetUrl }}" class="btn btn-filter-reset" title="Clear filters (keeps status tab if selected)">
-                                <i class="fas fa-undo mr-1"></i> Reset
-                            </a>
+                        </div>
+                        <div class="crm-zoho-table-toolbar-right">
+                            <span class="crm-zoho-record-count">Total Records <strong>{{ number_format($leads->total()) }}</strong></span>
+                            @if($leads->hasPages())
+                            <div class="crm-zoho-toolbar-pag">
+                                {{ $leads->appends(request()->query())->links('pagination.crm') }}
+                            </div>
+                            @endif
+                            @include('partials.lead-list-columns-picker', [
+                                'columnCatalog' => $columnCatalog,
+                                'listColumns' => $listColumns,
+                                'columnsSaveRoute' => $columnsSaveRoute,
+                                'columnsResetRoute' => $columnsResetRoute,
+                            ])
                         </div>
                     </div>
-                </div>
-
-                <div class="collapse {{ $hasAdvancedOpen ? 'show' : '' }}" id="leadAdvancedFilters">
-                    <div class="crm-filter-advanced">
-                        <div class="crm-filter-group">
-                            <h3 class="crm-filter-group-title"><i class="fas fa-handshake"></i> Deal</h3>
-                            <div class="crm-filter-grid">
-                                <div class="crm-filter-field">
-                                    <label class="filter-label">Source</label>
-                                    <select name="source" class="form-control custom-select crm-filter-auto">
-                                        <option value="">All sources</option>
-                                        @foreach($sourceOptions as $src)
-                                        <option value="{{ $src }}" {{ request('source') == $src ? 'selected' : '' }}>{{ $src }}</option>
-                                        @endforeach
-                                    </select>
-                                </div>
-                                <div class="crm-filter-field">
-                                    <label class="filter-label">Project</label>
-                                    <select name="project" class="form-control custom-select crm-filter-auto">
-                                        <option value="">All projects</option>
-                                        @foreach($projects as $project)
-                                        <option value="{{ $project }}" {{ request('project') == $project ? 'selected' : '' }}>{{ $project }}</option>
-                                        @endforeach
-                                    </select>
-                                </div>
-                                <div class="crm-filter-field">
-                                    <label class="filter-label">Budget</label>
-                                    <select name="budget" class="form-control custom-select crm-filter-auto">
-                                        <option value="">All budgets</option>
-                                        @foreach($budgetOptions ?? [] as $bdg)
-                                        <option value="{{ $bdg }}" {{ request('budget') == $bdg ? 'selected' : '' }}>{{ $bdg }}</option>
-                                        @endforeach
-                                    </select>
-                                </div>
-                                <div class="crm-filter-field">
-                                    <label class="filter-label">Stage</label>
-                                    <select name="stage" class="form-control custom-select crm-filter-auto">
-                                        <option value="">All stages</option>
-                                        @foreach($stageOptions ?? [] as $stg)
-                                        <option value="{{ $stg }}" {{ request('stage') == $stg ? 'selected' : '' }}>{{ $stg }}</option>
-                                        @endforeach
-                                    </select>
-                                </div>
-                                <div class="crm-filter-field">
-                                    <label class="filter-label">Property type</label>
-                                    <select name="property_type" class="form-control custom-select crm-filter-auto">
-                                        <option value="">All types</option>
-                                        @foreach($propertyTypeOptions ?? [] as $ptype)
-                                        <option value="{{ $ptype }}" {{ request('property_type') == $ptype ? 'selected' : '' }}>{{ $ptype }}</option>
-                                        @endforeach
-                                    </select>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="crm-filter-group">
-                            <h3 class="crm-filter-group-title"><i class="fas fa-map-marker-alt"></i> Location</h3>
-                            <div class="crm-filter-grid">
-                                <div class="crm-filter-field">
-                                    <label class="filter-label">State</label>
-                                    <select name="state" class="form-control custom-select crm-filter-auto">
-                                        <option value="">All states</option>
-                                        @foreach($stateOptions ?? [] as $st)
-                                        <option value="{{ $st }}" {{ request('state') == $st ? 'selected' : '' }}>{{ $st }}</option>
-                                        @endforeach
-                                    </select>
-                                </div>
-                                <div class="crm-filter-field">
-                                    <label class="filter-label">City</label>
-                                    <select name="city" class="form-control custom-select crm-filter-auto">
-                                        <option value="">All cities</option>
-                                        @foreach($cities ?? [] as $cityName)
-                                        <option value="{{ $cityName }}" {{ request('city') == $cityName ? 'selected' : '' }}>{{ $cityName }}</option>
-                                        @endforeach
-                                    </select>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="crm-filter-group">
-                            <h3 class="crm-filter-group-title"><i class="fas fa-calendar-alt"></i> Activity &amp; origin</h3>
-                            <div class="crm-filter-grid">
-                                <div class="crm-filter-field">
-                                    <label class="filter-label">Origin</label>
-                                    <select name="sync_source" class="form-control custom-select crm-filter-auto">
-                                        <option value="">All origins</option>
-                                        <option value="meta" {{ request('sync_source') === 'meta' ? 'selected' : '' }}>Meta Ads</option>
-                                        <option value="manual" {{ request('sync_source') === 'manual' ? 'selected' : '' }}>Manual entry</option>
-                                    </select>
-                                </div>
-                                <div class="crm-filter-field">
-                                    <label class="filter-label">Follow-up</label>
-                                    <select name="follow_up" class="form-control custom-select crm-filter-auto">
-                                        <option value="">Any follow-up</option>
-                                        <option value="pending" {{ request('follow_up') === 'pending' ? 'selected' : '' }}>Pending</option>
-                                        <option value="overdue" {{ request('follow_up') === 'overdue' ? 'selected' : '' }}>Overdue</option>
-                                        <option value="none" {{ request('follow_up') === 'none' ? 'selected' : '' }}>None scheduled</option>
-                                    </select>
-                                </div>
-                                <div class="crm-filter-field">
-                                    <label class="filter-label">Call outcome</label>
-                                    <select name="call_outcome" class="form-control custom-select crm-filter-auto">
-                                        <option value="">All call outcomes</option>
-                                        <option value="connected" {{ request('call_outcome') === 'connected' ? 'selected' : '' }}>Connected</option>
-                                        <option value="no_answer" {{ request('call_outcome') === 'no_answer' ? 'selected' : '' }}>No answer</option>
-                                        <option value="busy" {{ request('call_outcome') === 'busy' ? 'selected' : '' }}>Busy</option>
-                                        <option value="voicemail" {{ request('call_outcome') === 'voicemail' ? 'selected' : '' }}>Voicemail</option>
-                                        <option value="callback" {{ request('call_outcome') === 'callback' ? 'selected' : '' }}>Callback requested</option>
-                                    </select>
-                                </div>
-                                <div class="crm-filter-field">
-                                    <label class="filter-label">Added from</label>
-                                    <input type="date" name="date_from" value="{{ request('date_from') }}" class="form-control crm-filter-auto">
-                                </div>
-                                <div class="crm-filter-field">
-                                    <label class="filter-label">Added to</label>
-                                    <input type="date" name="date_to" value="{{ request('date_to') }}" class="form-control crm-filter-auto">
-                                </div>
-                            </div>
-                        </div>
-
-                        @if($canManageLeads)
-                        <div class="crm-filter-group">
-                            <h3 class="crm-filter-group-title"><i class="fas fa-users"></i> Team</h3>
-                            <div class="crm-filter-grid">
-                                <div class="crm-filter-field">
-                                    <label class="filter-label">Owner</label>
-                                    <select name="user_id" class="form-control custom-select crm-filter-auto">
-                                        <option value="">All agents</option>
-                                        @foreach($users as $user)
-                                        <option value="{{ $user->id }}" {{ request('user_id') == $user->id ? 'selected' : '' }}>{{ $user->name }}</option>
-                                        @endforeach
-                                    </select>
-                                </div>
-                                <div class="crm-filter-field">
-                                    <label class="filter-label">Assignment</label>
-                                    <select name="unassigned" class="form-control custom-select crm-filter-auto">
-                                        <option value="">All leads</option>
-                                        <option value="1" {{ request('unassigned') === '1' ? 'selected' : '' }}>Unassigned only</option>
-                                    </select>
-                                </div>
-                            </div>
-                        </div>
-                        @endif
-                    </div>
-                </div>
-            </div>
-
-            @if($activeFilters->isNotEmpty())
-            <div class="crm-active-filters">
-                <span class="chips-label">Active:</span>
-                @foreach($activeFilters as $key => $value)
-                @php
-                    $chipLabel = $filterLabels[$key] ?? $key;
-                    $chipValue = match (true) {
-                        $key === 'user_id' => $ownerName ?? $value,
-                        $key === 'status' && $value === '__other__' => 'Other',
-                        isset($filterChipValues[$key][$value]) => $filterChipValues[$key][$value],
-                        in_array($key, ['date_from', 'date_to'], true) => \Carbon\Carbon::parse($value)->format('M d, Y'),
-                        default => $value,
-                    };
-                    $removeQuery = request()->except($key);
-                @endphp
-                <a href="{{ $indexRoute . ($removeQuery ? '?' . http_build_query($removeQuery) : '') }}" class="crm-filter-chip" title="Remove filter">
-                    {{ $chipLabel }}: {{ Str::limit($chipValue, 24) }}
-                    <i class="fas fa-times chip-remove"></i>
-                </a>
-                @endforeach
-                <a href="{{ $indexRoute }}" class="crm-filter-chip" style="background:#f1f5f9;border-color:#e2e8f0;color:#64748b;">
-                    Clear all
-                </a>
-            </div>
-            @endif
-        </form>
-    </div>
-
-    <div class="crm-leads-table-wrap">
-        <div class="crm-list-toolbar">
-            <span class="result-count">
-                <i class="fas fa-list-ul mr-1 text-muted"></i>
-                <strong>{{ number_format($leads->total()) }}</strong> lead{{ $leads->total() === 1 ? '' : 's' }}
-                @if($currentStatus)
-                <span class="text-muted font-weight-normal">· {{ $currentStatus === '__other__' ? 'Other' : $currentStatus }}</span>
-                @elseif($activeFilters->isNotEmpty())
-                <span class="text-muted font-weight-normal">(filtered)</span>
-                @endif
-            </span>
-            <div class="crm-list-toolbar-actions">
-                @if($leads->isNotEmpty())
-                <span class="text-muted small d-none d-md-inline">
-                    Showing {{ $leads->firstItem() }}–{{ $leads->lastItem() }}
-                </span>
-                @endif
-                @include('partials.lead-list-columns-picker', [
-                    'columnCatalog' => $columnCatalog,
-                    'listColumns' => $listColumns,
-                    'columnsSaveRoute' => $columnsSaveRoute,
-                    'columnsResetRoute' => $columnsResetRoute,
-                ])
-            </div>
-        </div>
 
         <div class="crm-lead-selection-bar" id="leadSelectionBar" role="region" aria-label="Bulk actions">
             <div class="crm-selection-left">
@@ -595,34 +425,11 @@
                 </tbody>
             </table>
         </div>
-
-        @if($leads->total() > 0)
-        <div class="crm-pagination-wrap">
-            <div class="crm-pagination-meta">
-                @if($leads->firstItem())
-                <span class="crm-pagination-range">
-                    Showing <strong>{{ number_format($leads->firstItem()) }}–{{ number_format($leads->lastItem()) }}</strong>
-                    of <strong>{{ number_format($leads->total()) }}</strong> leads
-                </span>
-                @else
-                <span class="crm-pagination-range">
-                    <strong>{{ number_format($leads->total()) }}</strong> leads
-                </span>
-                @endif
-                @if($leads->hasPages())
-                <span class="crm-pagination-page text-muted">
-                    Page {{ $leads->currentPage() }} of {{ $leads->lastPage() }}
-                </span>
-                @endif
-            </div>
-            @if($leads->hasPages())
-            <div class="crm-pagination-nav">
-                {{ $leads->appends(request()->query())->links('pagination.crm') }}
-            </div>
-            @endif
-        </div>
-        @endif
     </div>
+            </div>
+        </div>
+        </div>
+    </form>
 </div>
 
 <script>
@@ -639,6 +446,80 @@
         el.addEventListener('change', submitFilters);
     });
 
+    var setFormField = function (name, value) {
+        var el = form.querySelector('[name="' + name + '"]');
+        if (!el) {
+            el = document.createElement('input');
+            el.type = 'hidden';
+            el.name = name;
+            form.appendChild(el);
+        }
+        el.value = value || '';
+    };
+
+    var syncFieldChecks = function (name, value) {
+        form.querySelectorAll('.crm-filter-check[data-name="' + name + '"]').forEach(function (cb) {
+            cb.checked = value !== '' && String(cb.dataset.value) === String(value);
+        });
+    };
+
+    var syncQuickChecks = function () {
+        form.querySelectorAll('.crm-filter-quick-check').forEach(function (cb) {
+            var params = JSON.parse(cb.dataset.params || '{}');
+            var active = Object.keys(params).length > 0;
+            Object.keys(params).forEach(function (key) {
+                var el = form.querySelector('[name="' + key + '"]');
+                if (!el || String(el.value) !== String(params[key])) {
+                    active = false;
+                }
+            });
+            cb.checked = active;
+        });
+    };
+
+    form.querySelectorAll('.crm-filter-check').forEach(function (cb) {
+        cb.addEventListener('change', function () {
+            var name = cb.dataset.name;
+            if (cb.checked) {
+                form.querySelectorAll('.crm-filter-check[data-name="' + name + '"]').forEach(function (other) {
+                    if (other !== cb) other.checked = false;
+                });
+                setFormField(name, cb.dataset.value);
+            } else {
+                setFormField(name, '');
+            }
+            syncQuickChecks();
+            submitFilters();
+        });
+    });
+
+    form.querySelectorAll('.crm-filter-quick-check').forEach(function (cb) {
+        cb.addEventListener('change', function () {
+            var params = JSON.parse(cb.dataset.params || '{}');
+            if (cb.checked) {
+                Object.keys(params).forEach(function (key) {
+                    form.querySelectorAll('.crm-filter-quick-check').forEach(function (other) {
+                        if (other === cb) return;
+                        var otherParams = JSON.parse(other.dataset.params || '{}');
+                        if (Object.prototype.hasOwnProperty.call(otherParams, key)) {
+                            other.checked = false;
+                        }
+                    });
+                });
+                Object.keys(params).forEach(function (key) {
+                    setFormField(key, params[key]);
+                    syncFieldChecks(key, params[key]);
+                });
+            } else {
+                Object.keys(params).forEach(function (key) {
+                    setFormField(key, '');
+                    syncFieldChecks(key, '');
+                });
+            }
+            submitFilters();
+        });
+    });
+
     var searchInput = form.querySelector('.crm-filter-auto-search');
     if (searchInput) {
         searchInput.addEventListener('input', function () {
@@ -651,18 +532,44 @@
         });
     }
 
-    var toggle = document.querySelector('.crm-filter-toggle[data-target="#leadAdvancedFilters"]');
-    if (toggle) {
-        var target = document.getElementById('leadAdvancedFilters');
-        if (target) {
-            target.addEventListener('shown.bs.collapse', function () {
-                toggle.setAttribute('aria-expanded', 'true');
-            });
-            target.addEventListener('hidden.bs.collapse', function () {
-                toggle.setAttribute('aria-expanded', 'false');
-            });
+    var toggle = document.getElementById('leadFilterToggle');
+    var split = document.getElementById('leadFilterSplit');
+    var panel = document.getElementById('leadFilterPanel');
+    var backdrop = document.getElementById('leadFilterBackdrop');
+    var closeBtn = document.getElementById('leadFilterClose');
+    var storageKey = 'crmLeadsFilterOpen';
+
+    var setFilterOpen = function (open, persist) {
+        if (!split) return;
+        split.classList.toggle('is-filter-open', open);
+        if (toggle) {
+            toggle.classList.toggle('is-active', open);
+            toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
         }
+        if (backdrop) backdrop.classList.toggle('is-open', open);
+        document.body.classList.toggle('crm-leads-filter-open', open && window.innerWidth < 992);
+        if (persist !== false) {
+            try { sessionStorage.setItem(storageKey, open ? '1' : '0'); } catch (e) {}
+        }
+    };
+
+    if (split && !split.classList.contains('is-filter-open')) {
+        try {
+            if (sessionStorage.getItem(storageKey) === '1') setFilterOpen(true, false);
+        } catch (e) {}
     }
+
+    toggle?.addEventListener('click', function () {
+        setFilterOpen(!split.classList.contains('is-filter-open'));
+    });
+    backdrop?.addEventListener('click', function () { setFilterOpen(false); });
+    closeBtn?.addEventListener('click', function () { setFilterOpen(false); });
+
+    document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && split?.classList.contains('is-filter-open')) {
+            setFilterOpen(false);
+        }
+    });
 })();
 
 (function () {

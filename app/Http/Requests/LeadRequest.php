@@ -14,14 +14,19 @@ class LeadRequest extends FormRequest
 
     protected function prepareForValidation(): void
     {
-        $this->merge([
+        $merge = [
             'state' => $this->state ?: null,
             'budget' => $this->budget ?: null,
             'stage' => $this->stage ?: null,
             'project' => $this->project ?: null,
             'property_type' => $this->property_type ?: null,
-            'user_id' => $this->filled('user_id') ? $this->user_id : null,
-        ]);
+        ];
+
+        if ($this->user()?->canManageAllLeads() && $this->has('user_id')) {
+            $merge['user_id'] = $this->filled('user_id') ? $this->user_id : null;
+        }
+
+        $this->merge($merge);
     }
 
     public function rules(): array
@@ -31,7 +36,7 @@ class LeadRequest extends FormRequest
         $states = config('lead_options.states', []);
         $budgets = config('lead_options.budgets', []);
 
-        return [
+        $rules = [
             'name' => ['required', 'string', 'max:255'],
             'phone' => ['required', 'string', 'max:30'],
             'alternate_phone' => ['nullable', 'string', 'max:30'],
@@ -48,12 +53,17 @@ class LeadRequest extends FormRequest
             'budget' => ['nullable', 'string', 'max:100', Rule::in($budgets)],
             'property_type' => ['nullable', 'string', 'max:100'],
             'notes' => ['nullable', 'string', 'max:5000'],
-            'user_id' => ['nullable', 'integer', 'exists:users,id'],
             'follow_up_date' => ['nullable', 'date'],
             'remark' => ['nullable', 'string', 'max:500'],
             'utm_source' => ['nullable', 'string', 'max:120'],
             'utm_medium' => ['nullable', 'string', 'max:120'],
             'utm_campaign' => ['nullable', 'string', 'max:120'],
         ];
+
+        if ($this->user()?->canManageAllLeads()) {
+            $rules['user_id'] = ['nullable', 'integer', 'exists:users,id'];
+        }
+
+        return $rules;
     }
 }
