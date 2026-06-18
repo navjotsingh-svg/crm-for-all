@@ -19,6 +19,74 @@ class LeadService
         return config('lead_sources.sources', []);
     }
 
+    public function originOptions(): array
+    {
+        return config('lead_origins.options', []);
+    }
+
+    public function resolveImportOrigin(?string $selected, ?string $custom = null): string
+    {
+        $selected = trim((string) $selected);
+
+        if ($selected === '__custom__') {
+            $custom = trim((string) $custom);
+
+            return $custom !== '' ? mb_substr($custom, 0, 120) : 'Other';
+        }
+
+        if ($selected !== '') {
+            return mb_substr($selected, 0, 120);
+        }
+
+        return 'Excel Import';
+    }
+
+    public function resolveStoredOrigin(?string $origin, string $syncSource = 'manual'): ?string
+    {
+        if ($origin !== null && trim($origin) !== '') {
+            return mb_substr(trim($origin), 0, 120);
+        }
+
+        return config("lead_origins.sync_labels.{$syncSource}");
+    }
+
+    public function originLabel(Lead $lead): string
+    {
+        if ($lead->lead_origin) {
+            return $lead->lead_origin;
+        }
+
+        $sync = (string) ($lead->sync_source ?? 'manual');
+
+        return config('lead_origins.sync_labels.'.$sync)
+            ?? ucfirst(str_replace('_', ' ', $sync) ?: 'Manual Entry');
+    }
+
+    /**
+     * @param  callable|null  $scope  Optional query scope (e.g. active lead index base)
+     * @return list<string>
+     */
+    public function originFilterOptions(?int $companyId, ?callable $scope = null): array
+    {
+        $query = Lead::query()
+            ->when($companyId, fn ($q) => $q->where('company_id', $companyId))
+            ->whereNotNull('lead_origin')
+            ->where('lead_origin', '!=', '');
+
+        if ($scope) {
+            $scope($query);
+        }
+
+        $fromDb = $query->distinct()->orderBy('lead_origin')->pluck('lead_origin')->all();
+
+        return collect($this->originOptions())
+            ->merge($fromDb)
+            ->unique()
+            ->sort()
+            ->values()
+            ->all();
+    }
+
     public function dataStatuses(): array
     {
         return config('data_statuses.statuses', ['New', 'Not connected', 'Interested', 'Not interested']);
@@ -104,6 +172,7 @@ class LeadService
             'budget' => $data['budget'] ?? null,
             'property_type' => $data['property_type'] ?? null,
             'source' => $data['source'] ?? 'Website',
+            'lead_origin' => $this->resolveStoredOrigin($data['lead_origin'] ?? null, $syncSource),
             'utm_source' => $data['utm_source'] ?? null,
             'utm_medium' => $data['utm_medium'] ?? null,
             'utm_campaign' => $data['utm_campaign'] ?? null,

@@ -62,6 +62,7 @@
                             <h5 class="font-weight-bold mb-2">Excel import</h5>
                             <p class="text-muted small mb-3">Upload <strong>.xlsx</strong> or <strong>.csv</strong></p>
                             <input type="file" name="file" class="form-control mb-3" accept=".csv,.xlsx,.xls" required>
+                            @include('partials.import-origin-fields', ['fieldId' => 'dataExcelImportOrigin'])
                             <button type="submit" class="btn btn-success crm-btn-save text-white" style="background:linear-gradient(135deg,#16a34a,#22c55e);">
                                 <i class="fas fa-upload mr-1"></i> Import data
                             </button>
@@ -86,6 +87,12 @@
                                         <option value="{{ $src }}">{{ $src }}</option>
                                         @endforeach
                                     </select>
+                                </div>
+                                <div class="col-md-6 crm-form-field mb-3">
+                                    @include('partials.import-origin-fields', [
+                                        'fieldId' => 'dataPasteImportOrigin',
+                                        'selectedOrigin' => 'Paste Import',
+                                    ])
                                 </div>
                                 <div class="col-md-6 crm-form-field mb-3">
                                     <label>Assign to</label>

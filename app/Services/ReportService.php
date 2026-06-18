@@ -632,6 +632,25 @@ class ReportService
         ];
     }
 
+    /**
+     * Contact actions logged today on active leads (calls, WhatsApp, email).
+     *
+     * @return array{calls: int, whatsapp: int, emails: int, total: int}
+     */
+    public function leadsContactActivityToday(?int $companyId = null, ?int $userId = null): array
+    {
+        $calls = $this->leadsCallsTodayQuery($companyId, $userId, 'phone')->count();
+        $whatsapp = $this->leadsCallsTodayQuery($companyId, $userId, 'whatsapp')->count();
+        $emails = $this->leadsCallsTodayQuery($companyId, $userId, 'email')->count();
+
+        return [
+            'calls' => $calls,
+            'whatsapp' => $whatsapp,
+            'emails' => $emails,
+            'total' => $calls + $whatsapp + $emails,
+        ];
+    }
+
     public function teamActivityToday(?int $companyId = null): array
     {
         $companyId = $companyId ?? $this->companyId();
@@ -670,7 +689,7 @@ class ReportService
         return [
             'calls_today' => LeadCall::with('lead')->where('user_id', $user->id)
                 ->whereDate('called_at', $today)
-                ->where('call_type', '!=', 'whatsapp')
+                ->whereNotIn('call_type', ['whatsapp', 'email'])
                 ->latest('called_at')->get(),
             'whatsapp_today' => LeadCall::with('lead')->where('user_id', $user->id)
                 ->whereDate('called_at', $today)
@@ -714,7 +733,7 @@ class ReportService
         if ($channel === 'whatsapp') {
             $query->where('call_type', 'whatsapp');
         } elseif ($channel === 'phone') {
-            $query->where('call_type', '!=', 'whatsapp');
+            $query->whereNotIn('call_type', ['whatsapp', 'email']);
         }
 
         return $query->count();
@@ -767,7 +786,28 @@ class ReportService
             return $query->where('call_type', 'whatsapp');
         }
 
-        return $query->where('call_type', '!=', 'whatsapp');
+        if ($channel === 'email') {
+            return $query->where('call_type', 'email');
+        }
+
+        return $query->whereNotIn('call_type', ['whatsapp', 'email']);
+    }
+
+    private function leadsCallsTodayQuery(?int $companyId, ?int $userId, string $channel)
+    {
+        $query = $this->companyActivityLeadScope(LeadCall::query(), $companyId)
+            ->whereDate('called_at', today())
+            ->when($userId, fn ($q) => $q->where('user_id', $userId));
+
+        if ($channel === 'whatsapp') {
+            return $query->where('call_type', 'whatsapp');
+        }
+
+        if ($channel === 'email') {
+            return $query->where('call_type', 'email');
+        }
+
+        return $query->whereNotIn('call_type', ['whatsapp', 'email']);
     }
 
     private function companyFollowUpsTodayQuery(?int $companyId, Carbon $today)

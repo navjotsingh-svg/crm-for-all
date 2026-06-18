@@ -80,11 +80,20 @@ class LeadTimelineService
         }
 
         foreach ($lead->calls as $call) {
-            $isWhatsapp = $call->call_type === 'whatsapp';
+            $type = match ($call->call_type) {
+                'whatsapp' => 'whatsapp',
+                'email' => 'email',
+                default => 'call',
+            };
+            $title = match ($call->call_type) {
+                'whatsapp' => 'WhatsApp contact',
+                'email' => 'Email sent',
+                default => ucfirst($call->call_type).' call',
+            };
             $events->push([
-                'type' => $isWhatsapp ? 'whatsapp' : 'call',
+                'type' => $type,
                 'at' => $call->called_at,
-                'title' => $isWhatsapp ? 'WhatsApp contact' : ucfirst($call->call_type).' call',
+                'title' => $title,
                 'subtitle' => collect([
                     $call->outcome ? ucwords(str_replace('_', ' ', $call->outcome)) : null,
                     $call->duration_minutes ? $call->duration_minutes.' min' : null,

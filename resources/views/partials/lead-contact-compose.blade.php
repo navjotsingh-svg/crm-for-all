@@ -164,6 +164,19 @@
         if (!to) {
             return;
         }
+        var emailLogUrl = @json($emailLogUrl ?? null);
+        if (emailLogUrl) {
+            var token = document.querySelector('meta[name="csrf-token"]');
+            fetch(emailLogUrl, {
+                method: 'POST',
+                headers: {
+                    'X-CSRF-TOKEN': token ? token.getAttribute('content') : '',
+                    'Accept': 'application/json',
+                    'X-Requested-With': 'XMLHttpRequest'
+                },
+                credentials: 'same-origin'
+            }).catch(function () {});
+        }
         var url = 'mailto:' + encodeURIComponent(to) + '?subject=' + subject + '&body=' + body;
         window.location.href = url;
     });

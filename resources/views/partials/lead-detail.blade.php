@@ -137,6 +137,9 @@
                                 'whatsappLogUrl' => $isAdmin
                                     ? route('all-leads.whatsapp.log', $lead->id)
                                     : route('leads.whatsapp.log', $lead->id),
+                                'emailLogUrl' => $isAdmin
+                                    ? route('all-leads.email.log', $lead->id)
+                                    : route('leads.email.log', $lead->id),
                             ])
                         </div>
                     </div>

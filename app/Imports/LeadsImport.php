@@ -23,8 +23,12 @@ class LeadsImport implements ToCollection
                 : config('meta.default_status', 'New');
             $status = trim($row[4] ?? '') ?: $defaultStatus;
             $project = trim($row[5] ?? '');
+            $defaultOrigin = app()->bound('leads.import_origin')
+                ? app('leads.import_origin')
+                : 'Excel Import';
             $source = trim($row[6] ?? '') ?: 'Website';
             $note = trim($row[7] ?? '');
+            $origin = trim($row[8] ?? '') ?: $defaultOrigin;
 
             if (! $name || ! $phone || strtolower($phone) === 'phone') {
                 continue;
@@ -49,6 +53,7 @@ class LeadsImport implements ToCollection
                     'status' => $status,
                     'notes' => $note ?: null,
                     'source' => $source,
+                    'lead_origin' => $origin,
                 ];
                 if (app()->bound('leads.import_to_data_pool')) {
                     $leadService->createInDataPool($payload, 'import');

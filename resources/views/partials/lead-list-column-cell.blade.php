@@ -88,12 +88,11 @@
 </td>
 @elseif($colKey === 'origin')
 <td class="{{ $mobileClass }}">
-    @if($lead->sync_source === 'meta')
-    <span class="crm-cell-text">Meta Ads</span>
-    @elseif($lead->sync_source)
-    <span class="crm-cell-text">{{ ucfirst($lead->sync_source) }}</span>
+    @php $originLabel = app(\App\Services\LeadService::class)->originLabel($lead); @endphp
+    @if($originLabel)
+    <span class="crm-cell-text">{{ Str::limit($originLabel, 28) }}</span>
     @else
-    <span class="text-muted">Manual</span>
+    <span class="text-muted">—</span>
     @endif
 </td>
 @elseif($colKey === 'budget')

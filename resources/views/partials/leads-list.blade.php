@@ -12,8 +12,9 @@
         'total' => $leads->total() ?? 0,
         'today' => 0,
         'unassigned' => 0,
-        'meta' => 0,
+        'activity_today' => ['calls' => 0, 'whatsapp' => 0, 'emails' => 0, 'total' => 0],
     ];
+    $activityToday = $stats['activity_today'] ?? ['calls' => 0, 'whatsapp' => 0, 'emails' => 0, 'total' => 0];
     $statusBreakdown = $statusBreakdown ?? collect();
     $filteredTotal = $filteredTotal ?? ($stats['total'] ?? 0);
     $leadPipelineSteps = [
@@ -59,7 +60,7 @@
         'stage' => 'Stage',
         'property_type' => 'Property type',
         'city' => 'City',
-        'sync_source' => 'Origin',
+        'lead_origin' => 'Origin',
         'date_from' => 'From',
         'date_to' => 'To',
         'user_id' => 'Owner',
@@ -68,8 +69,9 @@
         'call_outcome' => 'Call outcome',
         'per_page' => 'Per page',
     ];
+    $originFilterOptions = collect($originOptions ?? [])->mapWithKeys(fn ($o) => [$o => $o])->all();
     $filterChipValues = [
-        'sync_source' => ['meta' => 'Meta Ads', 'manual' => 'Manual'],
+        'lead_origin' => $originFilterOptions,
         'unassigned' => ['1' => 'Yes'],
         'follow_up' => ['pending' => 'Pending', 'overdue' => 'Overdue', 'none' => 'None scheduled'],
         'call_outcome' => [
@@ -82,7 +84,7 @@
     ];
     $advancedFilterKeys = [
         'source', 'project', 'state', 'budget', 'stage', 'property_type', 'city',
-        'sync_source', 'date_from', 'date_to', 'user_id', 'unassigned', 'follow_up', 'call_outcome',
+        'lead_origin', 'date_from', 'date_to', 'user_id', 'unassigned', 'follow_up', 'call_outcome',
     ];
     $activeFilters = collect(request()->only(array_keys($filterLabels)))
         ->filter(fn ($v) => $v !== null && $v !== '')
@@ -119,7 +121,7 @@
         ['label' => 'Today', 'icon' => 'fas fa-sun', 'params' => ['date_from' => $today, 'date_to' => $today]],
         ['label' => 'Yesterday', 'icon' => 'fas fa-calendar-day', 'params' => ['date_from' => $yesterday, 'date_to' => $yesterday]],
         ['label' => 'This week', 'icon' => 'fas fa-calendar-week', 'params' => ['date_from' => $weekStart, 'date_to' => $today]],
-        ['label' => 'Meta', 'icon' => 'fab fa-facebook', 'params' => ['sync_source' => 'meta']],
+        ['label' => 'Meta', 'icon' => 'fab fa-facebook', 'params' => ['lead_origin' => 'Meta Ads']],
         ['label' => 'Pending F/U', 'icon' => 'fas fa-clock', 'params' => ['follow_up' => 'pending']],
         ['label' => 'Overdue F/U', 'icon' => 'fas fa-exclamation-circle', 'params' => ['follow_up' => 'overdue']],
         ['label' => 'No answer', 'icon' => 'fas fa-phone-slash', 'params' => ['call_outcome' => 'no_answer']],
@@ -139,6 +141,20 @@
         ? $indexRoute.'?'.http_build_query(['status' => $currentStatus])
         : $indexRoute;
     $filterPanelOpen = false;
+
+    $isStatAllActive = $activeFilters->isEmpty();
+    $statAllLeadsUrl = $indexRoute;
+    $isStatTodayActive = request('date_from') === $today && request('date_to') === $today;
+    $statTodayUrl = $isStatTodayActive
+        ? $buildLeadUrl([], ['page', 'date_from', 'date_to'])
+        : $buildLeadUrl(['date_from' => $today, 'date_to' => $today], ['page']);
+    $isStatUnassignedActive = (string) request('unassigned') === '1';
+    $statUnassignedUrl = $isStatUnassignedActive
+        ? $buildLeadUrl([], ['page', 'unassigned'])
+        : $buildLeadUrl(['unassigned' => '1'], ['page']);
+    $statActivityUrl = $canManageLeads
+        ? route('reports.activity-today')
+        : route('my-activity');
 
     $leadStatusPillClass = function (string $name, bool $isOther = false): string {
         if ($isOther) {
@@ -186,36 +202,41 @@
 
     <form method="GET" action="{{ $indexRoute }}" id="leadsFilterForm">
         <div class="crm-leads-stats crm-leads-stats--top">
-            <div class="crm-leads-stat-card">
+            <a href="{{ $statAllLeadsUrl }}" class="crm-leads-stat-card crm-leads-stat-card--link {{ $isStatAllActive ? 'is-active' : '' }}" title="Show all leads">
                 <span class="crm-leads-stat-icon total"><i class="fas fa-layer-group"></i></span>
                 <div>
                     <p class="stat-label">{{ $canManageLeads ? 'Total leads' : 'My leads' }}</p>
                     <p class="stat-value">{{ number_format($stats['total'] ?? 0) }}</p>
                 </div>
-            </div>
-            <div class="crm-leads-stat-card">
+            </a>
+            <a href="{{ $statTodayUrl }}" class="crm-leads-stat-card crm-leads-stat-card--link {{ $isStatTodayActive ? 'is-active' : '' }}" title="Filter leads updated today">
                 <span class="crm-leads-stat-icon today"><i class="fas fa-sync-alt"></i></span>
                 <div>
                     <p class="stat-label">Updated today</p>
                     <p class="stat-value">{{ number_format($stats['today'] ?? 0) }}</p>
                 </div>
-            </div>
+            </a>
             @if($canManageLeads)
-            <div class="crm-leads-stat-card">
+            <a href="{{ $statUnassignedUrl }}" class="crm-leads-stat-card crm-leads-stat-card--link {{ $isStatUnassignedActive ? 'is-active' : '' }}" title="Filter unassigned leads">
                 <span class="crm-leads-stat-icon unassigned"><i class="fas fa-user-clock"></i></span>
                 <div>
                     <p class="stat-label">Unassigned</p>
                     <p class="stat-value">{{ number_format($stats['unassigned'] ?? 0) }}</p>
                 </div>
-            </div>
+            </a>
             @endif
-            <div class="crm-leads-stat-card">
-                <span class="crm-leads-stat-icon meta"><i class="fab fa-facebook"></i></span>
+            <a href="{{ $statActivityUrl }}" class="crm-leads-stat-card crm-leads-stat-card--link" title="View today's call, WhatsApp and email activity">
+                <span class="crm-leads-stat-icon activity"><i class="fas fa-bolt"></i></span>
                 <div>
-                    <p class="stat-label">From Meta</p>
-                    <p class="stat-value">{{ number_format($stats['meta'] ?? 0) }}</p>
+                    <p class="stat-label">{{ $canManageLeads ? 'Activity today' : 'My activity today' }}</p>
+                    <p class="stat-value">{{ number_format($activityToday['total'] ?? 0) }}</p>
+                    <p class="stat-detail">
+                        {{ number_format($activityToday['calls'] ?? 0) }} calls
+                        · {{ number_format($activityToday['whatsapp'] ?? 0) }} WhatsApp
+                        · {{ number_format($activityToday['emails'] ?? 0) }} email
+                    </p>
                 </div>
-            </div>
+            </a>
         </div>
 
         <div class="crm-status-pipeline-wrap crm-status-pipeline-wrap--leads">
@@ -364,9 +385,9 @@
                             ])
 
                             @include('partials.zoho-filter-checkbox-group', [
-                                'name' => 'sync_source',
+                                'name' => 'lead_origin',
                                 'label' => 'Origin',
-                                'options' => $filterChipValues['sync_source'],
+                                'options' => $filterChipValues['lead_origin'],
                             ])
 
                             @if($canManageLeads)
@@ -412,14 +433,6 @@
                 <div class="crm-leads-table-wrap">
                     <div class="crm-zoho-table-toolbar">
                         <div class="crm-zoho-table-toolbar-left">
-                            <button type="button"
-                                class="crm-zoho-tool-btn crm-zoho-tool-btn--filter {{ $filterPanelOpen ? 'is-active' : '' }}"
-                                id="leadFilterToggleToolbar"
-                                aria-expanded="{{ $filterPanelOpen ? 'true' : 'false' }}"
-                                aria-controls="leadFilterPanel"
-                                title="Filter leads">
-                                <i class="fas fa-filter"></i> Filter
-                            </button>
                             <button type="button" class="crm-zoho-tool-btn" onclick="window.location.reload()" title="Refresh">
                                 <i class="fas fa-sync-alt"></i>
                             </button>
@@ -628,7 +641,6 @@
     }
 
     var toggle = document.getElementById('leadFilterToggle');
-    var toggleToolbar = document.getElementById('leadFilterToggleToolbar');
     var split = document.getElementById('leadFilterSplit');
     var panel = document.getElementById('leadFilterPanel');
     var backdrop = document.getElementById('leadFilterBackdrop');
@@ -638,11 +650,10 @@
     var setFilterOpen = function (open, persist) {
         if (!split) return;
         split.classList.toggle('is-filter-open', open);
-        [toggle, toggleToolbar].forEach(function (btn) {
-            if (!btn) return;
-            btn.classList.toggle('is-active', open);
-            btn.setAttribute('aria-expanded', open ? 'true' : 'false');
-        });
+        if (toggle) {
+            toggle.classList.toggle('is-active', open);
+            toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+        }
         if (backdrop) backdrop.classList.toggle('is-open', open);
         document.body.classList.toggle('crm-leads-filter-open', open && window.innerWidth < 992);
         if (persist !== false) {
@@ -656,10 +667,8 @@
         } catch (e) {}
     }
 
-    [toggle, toggleToolbar].forEach(function (btn) {
-        btn?.addEventListener('click', function () {
-            setFilterOpen(!split.classList.contains('is-filter-open'));
-        });
+    toggle?.addEventListener('click', function () {
+        setFilterOpen(!split.classList.contains('is-filter-open'));
     });
     backdrop?.addEventListener('click', function () { setFilterOpen(false); });
     closeBtn?.addEventListener('click', function () { setFilterOpen(false); });

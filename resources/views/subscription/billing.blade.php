@@ -296,7 +296,7 @@
     <div class="crm-tenant-billing-hero">
         <div class="hero-inner">
             <div>
-                <h1>Billing &amp; usage@if($company) — {{ $company->name }}@endif</h1>
+                <h1>Billing &amp; usage @if($company) — {{ $company->name }} @endif</h1>
                 <p class="hero-sub">Manage your staff package, seat usage, and subscription payments securely via Razorpay.</p>
             </div>
             @if(!empty($billingBackUrl))

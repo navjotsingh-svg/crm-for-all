@@ -99,9 +99,12 @@
                     <div class="icon-wrap"><i class="fas fa-cloud-upload-alt"></i></div>
                     <h5 class="font-weight-bold mb-2">Upload Excel or CSV</h5>
                     <p class="text-muted small mb-3 mx-auto" style="max-width:420px;">
-                        Columns: <strong>Name, Phone, Location, Email, Status, Project, Source, Notes</strong>
+                        Columns: <strong>Name, Phone, Location, Email, Status, Project, Source, Notes, Origin (optional)</strong>
                     </p>
                     <input type="file" name="file" class="form-control mb-3 mx-auto" style="max-width:320px;" accept=".csv,.xlsx,.xls" required>
+                    <div class="mx-auto mb-3" style="max-width:320px;">
+                        @include('partials.import-origin-fields', ['fieldId' => 'leadBulkImportOrigin'])
+                    </div>
                     <div>
                         <button type="submit" class="btn btn-success crm-btn-save text-white" style="background:linear-gradient(135deg,#16a34a,#22c55e);box-shadow:0 8px 24px rgba(22,163,74,0.35);">
                             <i class="fas fa-upload mr-1"></i> Import leads
@@ -132,6 +135,12 @@
                                 <option value="{{ $src }}">{{ $src }}</option>
                                 @endforeach
                             </select>
+                        </div>
+                        <div class="col-md-6 crm-form-field mb-3">
+                            @include('partials.import-origin-fields', [
+                                'fieldId' => 'leadPasteImportOrigin',
+                                'selectedOrigin' => 'Paste Import',
+                            ])
                         </div>
                         <div class="col-md-6 crm-form-field mb-3">
                             <label>Assign to</label>

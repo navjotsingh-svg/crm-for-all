@@ -173,6 +173,7 @@ class LinkedInLeadSyncService
 
         $lead = Lead::withoutGlobalScopes()->create(array_merge($data, [
             'sync_source' => 'linkedin',
+            'lead_origin' => 'LinkedIn',
             'last_synced_at' => now(),
         ]));
 

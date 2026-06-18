@@ -8,6 +8,7 @@ use App\Models\User;
 use App\Services\LeadService;
 use App\Services\MetaLeadSyncService;
 use App\Services\PlanLimitService;
+use App\Services\ReportService;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -52,6 +53,7 @@ class LeadController extends Controller
             'projects' => Project::where('staus', 1)->orderBy('name')->get(),
             'statuses' => Status::where('staus', 1)->orderBy('name')->get(),
             'sources' => $leadService->sources(),
+            'originOptions' => $leadService->originFilterOptions(auth()->user()?->company_id),
             'stages' => $leadService->stages(),
             'propertyTypes' => $leadService->propertyTypes(),
             'stateOptions' => $leadService->states(),
@@ -135,7 +137,9 @@ class LeadController extends Controller
             $query->where('city', $request->city);
         }
 
-        if ($request->filled('sync_source')) {
+        if ($request->filled('lead_origin')) {
+            $query->where('lead_origin', $request->lead_origin);
+        } elseif ($request->filled('sync_source')) {
             $query->where('sync_source', $request->sync_source);
         }
 
@@ -243,11 +247,16 @@ public function index(Request $request)
     $statusBreakdown = $this->leadStatusBreakdown($countBase, $statusOptions);
     $filteredTotal = (clone $countBase)->count();
 
+    $activityToday = app(ReportService::class)->leadsContactActivityToday(
+        auth()->user()->company_id,
+        $canManageLeads ? null : auth()->id()
+    );
+
     $stats = [
         'total' => $filteredTotal,
         'today' => (clone $countBase)->whereDate('updated_at', today())->count(),
         'unassigned' => $canManageLeads ? (clone $countBase)->whereNull('user_id')->count() : 0,
-        'meta' => (clone $countBase)->where('sync_source', 'meta')->count(),
+        'activity_today' => $activityToday,
     ];
 
     $filterBase = $this->leadIndexBaseQuery($canManageLeads, $dumpIds);
@@ -256,6 +265,10 @@ public function index(Request $request)
     $users = $this->tenantUsers()->orderBy('name')->get();
     $leadService = app(LeadService::class);
     $sourceOptions = $leadService->sources();
+    $originOptions = $leadService->originFilterOptions(
+        auth()->user()->company_id,
+        fn ($q) => $q->whereNotIn('leads.id', $dumpIds)
+    );
     $stateOptions = $leadService->states();
     $budgetOptions = $leadService->budgets();
     $stageOptions = $leadService->stages();
@@ -267,7 +280,7 @@ public function index(Request $request)
     $taskAssignableUsers = app(\App\Services\LeadTaskService::class)->assignableUsers(auth()->user());
 
     return view($isAdmin ? 'admin_leads.index' : 'leads.index', compact(
-        'leads', 'users', 'projects', 'cities', 'sourceOptions', 'statusOptions',
+        'leads', 'users', 'projects', 'cities', 'sourceOptions', 'originOptions', 'statusOptions',
         'stateOptions', 'budgetOptions', 'stageOptions', 'propertyTypeOptions',
         'stats', 'statusBreakdown', 'filteredTotal', 'isAdmin', 'canManageLeads',
         'listColumns', 'columnCatalog', 'taskAssignableUsers'
@@ -315,8 +328,15 @@ public function pasteImport(Request $request, LeadService $leadService)
     $request->validate([
         'paste_data' => 'required|string',
         'source' => ['required', 'string', 'max:120'],
+        'lead_origin' => 'nullable|string|max:120',
+        'lead_origin_custom' => 'nullable|string|max:120|required_if:lead_origin,__custom__',
         'user_id' => 'nullable|exists:users,id',
     ]);
+
+    $importOrigin = $leadService->resolveImportOrigin(
+        $request->input('lead_origin', 'Paste Import'),
+        $request->input('lead_origin_custom')
+    );
 
     $lines = explode("\n", $request->paste_data);
     $success = 0;
@@ -351,6 +371,7 @@ public function pasteImport(Request $request, LeadService $leadService)
                 'phone' => $phone,
                 'location' => $location,
                 'source' => $request->source,
+                'lead_origin' => $importOrigin,
                 'status' => $request->input('redirect') === 'data'
                     ? config('data_statuses.default', 'New')
                     : config('meta.default_status', 'New'),
@@ -409,21 +430,30 @@ public function bulkAssign(Request $request)
 
     return back()->with('success', 'Leads assigned successfully!');
 }
-public function import(Request $request)
+public function import(Request $request, LeadService $leadService)
 {
     $request->validate([
-        'file' => 'required|mimes:xlsx,xls'
+        'file' => 'required|mimes:xlsx,xls',
+        'lead_origin' => 'nullable|string|max:120',
+        'lead_origin_custom' => 'nullable|string|max:120|required_if:lead_origin,__custom__',
     ]);
-   // dd($request->file('file'));
+
     if ($request->input('redirect') === 'data') {
         app()->instance('leads.import_to_data_pool', true);
     }
+
+    $importOrigin = $leadService->resolveImportOrigin(
+        $request->input('lead_origin', 'Excel Import'),
+        $request->input('lead_origin_custom')
+    );
+    app()->instance('leads.import_origin', $importOrigin);
 
     Excel::import(new LeadsImport, $request->file('file'));
 
     if (app()->bound('leads.import_to_data_pool')) {
         app()->forgetInstance('leads.import_to_data_pool');
     }
+    app()->forgetInstance('leads.import_origin');
 
     if ($request->input('redirect') === 'data' && auth()->user()->role === 'admin') {
         return redirect()->route('data.index')->with('success', 'Data imported successfully.');

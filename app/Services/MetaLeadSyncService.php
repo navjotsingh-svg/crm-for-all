@@ -392,6 +392,7 @@ class MetaLeadSyncService
 
         $lead = Lead::withoutGlobalScopes()->create(array_merge($data, [
             'sync_source' => 'meta',
+            'lead_origin' => 'Meta Ads',
             'last_synced_at' => now(),
         ]));
 

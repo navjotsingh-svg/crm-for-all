@@ -570,10 +570,6 @@
     padding: 0.65rem 0.85rem;
 }
 
-.crm-zoho-tool-btn--filter {
-    font-weight: 400;
-}
-
 .crm-zoho-record-count strong {
     color: #111827;
     font-weight: 600;
@@ -789,7 +785,24 @@
     display: flex;
     align-items: center;
     gap: 0.85rem;
-    transition: transform 0.2s, box-shadow 0.2s;
+    transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
+}
+
+a.crm-leads-stat-card--link {
+    text-decoration: none;
+    color: inherit;
+    cursor: pointer;
+}
+
+a.crm-leads-stat-card--link:hover {
+    color: inherit;
+    text-decoration: none;
+}
+
+.crm-leads-stat-card.is-active {
+    border-color: #93c5fd;
+    box-shadow: 0 4px 20px rgba(37, 99, 235, 0.12);
+    background: linear-gradient(180deg, #fff 0%, #f8fbff 100%);
 }
 
 .crm-leads-stat-card:hover {
@@ -811,8 +824,7 @@
 .crm-leads-stat-icon.total { background: linear-gradient(135deg, #e0e7ff, #c7d2fe); color: #4338ca; }
 .crm-leads-stat-icon.today { background: linear-gradient(135deg, #dbeafe, #bfdbfe); color: #1d4ed8; }
 .crm-leads-stat-icon.unassigned { background: linear-gradient(135deg, #fef3c7, #fde68a); color: #b45309; }
-.crm-leads-stat-icon.meta { background: linear-gradient(135deg, #dbeafe, #93c5fd); color: #1e40af; }
-
+.crm-leads-stat-icon.activity { background: linear-gradient(135deg, #dcfce7, #86efac); color: #15803d; }
 .crm-leads-stat-card .stat-label {
     font-size: 0.68rem;
     text-transform: uppercase;
@@ -828,6 +840,14 @@
     color: #1e293b;
     line-height: 1.15;
     margin: 0;
+}
+
+.crm-leads-stat-card .stat-detail {
+    font-size: 0.68rem;
+    color: #94a3b8;
+    margin: 0.2rem 0 0;
+    line-height: 1.3;
+    white-space: nowrap;
 }
 
 /* —— Filter panel —— */

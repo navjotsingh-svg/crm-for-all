@@ -164,6 +164,7 @@ class GoogleAdsLeadSyncService
 
         $lead = Lead::withoutGlobalScopes()->create(array_merge($data, [
             'sync_source' => 'google_ads',
+            'lead_origin' => 'Google Ads',
             'last_synced_at' => now(),
         ]));
 

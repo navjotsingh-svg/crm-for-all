@@ -12,7 +12,7 @@ class Lead extends Model
     protected $fillable = [
         'name', 'email', 'phone', 'alternate_phone', 'business_name',
         'status', 'lead_score', 'lead_scored_at', 'stage', 'notes', 'project', 'budget', 'property_type',
-        'source', 'utm_source', 'utm_medium', 'utm_campaign',
+        'source', 'lead_origin', 'utm_source', 'utm_medium', 'utm_campaign',
         'created_by', 'location', 'city', 'state', 'pincode',
         'user_id', 'company_id',
         'meta_lead_id', 'meta_form_id', 'meta_ad_name', 'meta_campaign_name', 'meta_payload',

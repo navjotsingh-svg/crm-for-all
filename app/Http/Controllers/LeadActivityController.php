@@ -63,6 +63,24 @@ class LeadActivityController extends Controller
         return $this->backToLead($lead)->with('success', 'WhatsApp contact logged.');
     }
 
+    public function logEmail($leadId): RedirectResponse
+    {
+        $lead = $this->findLead($leadId);
+        $this->authorizeLead($lead);
+        $this->rejectDataPoolLead($lead);
+
+        LeadCall::create([
+            'lead_id' => $lead->id,
+            'user_id' => auth()->id(),
+            'company_id' => $lead->company_id ?? auth()->user()->company_id,
+            'call_type' => 'email',
+            'outcome' => 'email',
+            'called_at' => now(),
+        ]);
+
+        return $this->backToLead($lead)->with('success', 'Email contact logged.');
+    }
+
     public function storeVisit(Request $request, $leadId): RedirectResponse
     {
         $lead = $this->findLead($leadId);

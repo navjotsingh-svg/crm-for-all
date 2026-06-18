@@ -62,6 +62,7 @@ class DataController extends Controller
             'isAdmin' => true,
             'canManageLeads' => true,
             'importSources' => $leadService->sources(),
+            'originOptions' => $leadService->originFilterOptions($companyId),
         ]);
     }
 
@@ -246,6 +247,7 @@ class DataController extends Controller
         return view($options['view'], array_merge($pool, [
             'users' => $staff,
             'importSources' => $options['importSources'] ?? $leadService->sources(),
+            'originOptions' => $options['originOptions'] ?? $leadService->originFilterOptions($companyId),
             'showImport' => $options['showImport'] ?? false,
             'isAdmin' => $options['isAdmin'] ?? false,
             'canManageLeads' => $options['canManageLeads'] ?? false,
