@@ -62,7 +62,7 @@ class DataController extends Controller
             'isAdmin' => true,
             'canManageLeads' => true,
             'importSources' => $leadService->sources(),
-            'originOptions' => $leadService->originFilterOptions($companyId),
+            'originOptions' => $leadService->originFilterOptions(auth()->user()->company_id),
         ]);
     }
 
