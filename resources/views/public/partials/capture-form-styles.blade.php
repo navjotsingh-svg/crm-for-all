@@ -461,4 +461,21 @@ body.cf-page {
     .cf-hero-contact { margin-top: 1rem; }
     .cf-form-panel { padding: 1.5rem 1.25rem 1.25rem; }
 }
+body.cf-embed.cf-page {
+    min-height: auto;
+    background: var(--cf-bg, #0f172a);
+}
+body.cf-embed .cf-shell {
+    min-height: 0;
+    padding: 0.75rem;
+}
+body.cf-embed .cf-foot {
+    display: none;
+}
+body.cf-embed .cf-hero {
+    padding: 1.5rem 1.25rem 1.25rem;
+}
+body.cf-embed .cf-form-panel {
+    padding: 1.25rem 1rem 1rem;
+}
 </style>

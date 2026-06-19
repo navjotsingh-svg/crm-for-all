@@ -1,7 +1,9 @@
 @php
-    $heading = $form->setting('heading', 'Get property details');
-    $subheading = $form->setting('subheading') ?: $form->description;
-    $design = $form->designConfig();
+    $heading = $heading ?? $form->setting('heading', 'Get property details');
+    $subheading = $subheading ?? ($form->setting('subheading') ?: $form->description);
+    $design = $design ?? $form->designConfig();
+    $isEmbed = $isEmbed ?? false;
+    $isPreview = $isPreview ?? false;
     $logoUrl = $form->logoUrl();
     $initials = $company
         ? collect(explode(' ', $company->name))->map(fn ($w) => strtoupper(substr($w, 0, 1)))->take(2)->join('')
@@ -47,7 +49,7 @@
         }
     </style>
 </head>
-<body class="cf-page">
+<body class="cf-page {{ $isEmbed ? 'cf-embed' : '' }}">
     <div class="cf-bg" aria-hidden="true"></div>
 
     <div class="cf-shell">
@@ -316,8 +318,12 @@
                     </div>
                     @endif
 
-                    <button type="submit" class="cf-submit">
+                    <button type="{{ $isPreview ? 'button' : 'submit' }}" class="cf-submit" @if($isPreview) disabled @endif>
+                        @if($isPreview)
+                        Preview only
+                        @else
                         Submit enquiry <i class="fas fa-arrow-right"></i>
+                        @endif
                     </button>
 
                     <p class="cf-secure-note">

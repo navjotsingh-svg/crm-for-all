@@ -456,7 +456,7 @@ return [
     [
         'text' => 'Capture forms',
         'url'  => 'capture-forms',
-        'icon' => 'fas fa-wpforms',
+        'icon' => 'fas fa-clipboard-list',
         'can'  => 'admin',
     ],
     [

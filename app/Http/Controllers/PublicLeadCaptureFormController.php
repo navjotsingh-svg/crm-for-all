@@ -12,7 +12,7 @@ use Illuminate\View\View;
 
 class PublicLeadCaptureFormController extends Controller
 {
-    public function show(string $token, LeadCaptureSubmissionService $submissions, LeadService $leadService): View
+    public function show(Request $request, string $token, LeadCaptureSubmissionService $submissions, LeadService $leadService): View
     {
         $form = $submissions->findActiveForm($token);
 
@@ -35,6 +35,31 @@ class PublicLeadCaptureFormController extends Controller
         $inquiryMessage = rawurlencode('Hi, I submitted an enquiry on your website. Please share more details.');
         $callUrl = $company?->phone ? 'tel:'.preg_replace('/\s+/', '', $company->phone) : null;
 
+        $isEmbed = $request->boolean('embed') || $request->boolean('preview');
+        $isPreview = $request->boolean('preview');
+
+        $designKey = $form->designKey();
+        if ($isPreview && $request->filled('design')) {
+            $candidate = (string) $request->query('design');
+            if (array_key_exists($candidate, config('capture_forms.designs', []))) {
+                $designKey = $candidate;
+            }
+        }
+        $design = config('capture_forms.designs.'.$designKey, $form->designConfig());
+
+        $heading = $form->setting('heading', 'Get property details');
+        $subheading = $form->setting('subheading') ?: $form->description;
+        if ($isPreview) {
+            if ($request->filled('heading')) {
+                $heading = (string) $request->query('heading');
+            }
+            if ($request->filled('subheading')) {
+                $subheading = (string) $request->query('subheading');
+            } elseif ($request->filled('description')) {
+                $subheading = (string) $request->query('description');
+            }
+        }
+
         return view('public.capture-form-show', [
             'form' => $form,
             'company' => $company,
@@ -45,6 +70,12 @@ class PublicLeadCaptureFormController extends Controller
             'projects' => $projects,
             'whatsappUrl' => $whatsappNumber ? "https://wa.me/{$whatsappNumber}?text={$inquiryMessage}" : null,
             'callUrl' => $callUrl,
+            'design' => $design,
+            'designKey' => $designKey,
+            'heading' => $heading,
+            'subheading' => $subheading,
+            'isEmbed' => $isEmbed,
+            'isPreview' => $isPreview,
         ]);
     }
 

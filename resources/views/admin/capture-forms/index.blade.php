@@ -15,7 +15,7 @@
     <div class="crm-master-hero">
         <div class="hero-inner d-flex flex-wrap justify-content-between align-items-center gap-3">
             <div>
-                <h1><i class="fas fa-wpforms mr-2"></i>Capture forms</h1>
+                <h1><i class="fas fa-clipboard-list mr-2"></i>Capture forms</h1>
                 <p class="hero-sub mb-0">Create public lead forms with shareable links — leads are tagged by form source</p>
             </div>
             <a href="{{ route('capture-forms.create') }}" class="btn btn-hero"><i class="fas fa-plus mr-1"></i> New form</a>
@@ -112,7 +112,7 @@
                     @empty
                     <tr>
                         <td colspan="6" class="text-center text-muted py-5">
-                            <i class="fas fa-wpforms fa-2x mb-2 d-block opacity-50"></i>
+                            <i class="fas fa-clipboard-list fa-2x mb-2 d-block opacity-50"></i>
                             No capture forms yet. <a href="{{ route('capture-forms.create') }}">Create your first form</a>.
                         </td>
                     </tr>
