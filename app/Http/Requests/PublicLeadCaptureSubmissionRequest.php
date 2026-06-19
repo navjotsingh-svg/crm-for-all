@@ -4,6 +4,7 @@ namespace App\Http\Requests;
 
 use App\Models\LeadCaptureForm;
 use App\Services\LeadCaptureSubmissionService;
+use App\Services\LeadService;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -25,7 +26,7 @@ class PublicLeadCaptureSubmissionRequest extends FormRequest
     {
         /** @var LeadCaptureForm|null $form */
         $form = $this->attributes->get('capture_form');
-        $enabled = $form?->enabledFieldKeys() ?? [];
+        $leadService = app(LeadService::class);
 
         $rules = [
             'name' => ['required', 'string', 'max:255'],
@@ -33,26 +34,24 @@ class PublicLeadCaptureSubmissionRequest extends FormRequest
             'company_website' => ['nullable', 'string', 'max:0'],
         ];
 
-        if (in_array('email', $enabled, true)) {
-            $rules['email'] = ['nullable', 'email', 'max:255'];
-        }
-        if (in_array('city', $enabled, true)) {
-            $rules['city'] = ['nullable', 'string', 'max:120'];
-        }
-        if (in_array('location', $enabled, true)) {
-            $rules['location'] = ['nullable', 'string', 'max:255'];
-        }
-        if (in_array('budget', $enabled, true)) {
-            $rules['budget'] = ['nullable', 'string', 'max:100', Rule::in(app(\App\Services\LeadService::class)->budgets())];
-        }
-        if (in_array('property_type', $enabled, true)) {
-            $rules['property_type'] = ['nullable', 'string', 'max:100'];
-        }
-        if (in_array('project', $enabled, true)) {
-            $rules['project'] = ['nullable', 'string', 'max:255'];
-        }
-        if (in_array('notes', $enabled, true)) {
-            $rules['notes'] = ['nullable', 'string', 'max:5000'];
+        $fieldRules = [
+            'email' => ['email', 'max:255'],
+            'city' => ['string', 'max:120'],
+            'location' => ['string', 'max:255'],
+            'budget' => ['string', 'max:100', Rule::in($leadService->budgets())],
+            'property_type' => ['string', 'max:100'],
+            'project' => ['string', 'max:255'],
+            'notes' => ['string', 'max:5000'],
+        ];
+
+        foreach ($fieldRules as $key => $base) {
+            if (! $form?->isFieldEnabled($key)) {
+                continue;
+            }
+
+            $rules[$key] = $form->isFieldRequired($key)
+                ? array_merge(['required'], $base)
+                : array_merge(['nullable'], $base);
         }
 
         return $rules;

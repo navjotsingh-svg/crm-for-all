@@ -25,11 +25,7 @@ body.cf-page {
     position: fixed;
     inset: 0;
     z-index: 0;
-    background:
-        radial-gradient(ellipse 80% 60% at 10% 20%, rgba(37, 99, 235, 0.35) 0%, transparent 55%),
-        radial-gradient(ellipse 70% 50% at 90% 80%, rgba(14, 165, 233, 0.25) 0%, transparent 50%),
-        radial-gradient(ellipse 50% 40% at 50% 50%, rgba(99, 102, 241, 0.15) 0%, transparent 60%),
-        linear-gradient(165deg, #0f172a 0%, #1e293b 40%, #0f172a 100%);
+    background: var(--cf-page-bg, linear-gradient(165deg, #0f172a 0%, #1e293b 40%, #0f172a 100%));
 }
 .cf-bg::after {
     content: '';
@@ -73,7 +69,7 @@ body.cf-page {
 .cf-hero {
     position: relative;
     padding: 2rem 1.75rem;
-    background: linear-gradient(145deg, #1e40af 0%, #2563eb 45%, #0ea5e9 100%);
+    background: var(--cf-hero-bg, linear-gradient(145deg, #1e40af 0%, #2563eb 45%, #0ea5e9 100%));
     color: #fff;
     display: flex;
     flex-direction: column;
@@ -121,6 +117,14 @@ body.cf-page {
     letter-spacing: -0.02em;
     flex-shrink: 0;
     backdrop-filter: blur(8px);
+    overflow: hidden;
+}
+.cf-company-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    padding: 6px;
+    background: rgba(255,255,255,0.95);
 }
 .cf-company-name {
     font-size: 0.8rem;
@@ -259,7 +263,7 @@ body.cf-page {
     margin-bottom: 0.4rem;
     letter-spacing: 0.02em;
 }
-.cf-field label .req { color: #ef4444; }
+.cf-field label .req { color: #ef4444; margin-left: 0.1rem; }
 .cf-input-wrap {
     position: relative;
 }
@@ -339,7 +343,7 @@ body.cf-page {
     font-size: 1rem;
     font-weight: 700;
     color: #fff;
-    background: linear-gradient(135deg, var(--cf-primary) 0%, var(--cf-primary-light) 100%);
+    background: linear-gradient(135deg, var(--cf-primary, #1d4ed8) 0%, var(--cf-primary-light, #3b82f6) 100%);
     cursor: pointer;
     display: flex;
     align-items: center;
@@ -347,11 +351,11 @@ body.cf-page {
     gap: 0.5rem;
     margin-top: 0.25rem;
     transition: transform 0.2s, box-shadow 0.2s;
-    box-shadow: 0 4px 14px rgba(37, 99, 235, 0.35);
+    box-shadow: 0 4px 14px var(--cf-glow, rgba(37, 99, 235, 0.35));
 }
 .cf-submit:hover {
     transform: translateY(-2px);
-    box-shadow: 0 8px 24px rgba(37, 99, 235, 0.4);
+    box-shadow: 0 8px 24px var(--cf-glow, rgba(37, 99, 235, 0.4));
 }
 .cf-submit:active { transform: translateY(0); }
 .cf-secure-note {

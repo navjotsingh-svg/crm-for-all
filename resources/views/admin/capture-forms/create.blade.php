@@ -15,7 +15,7 @@
         </div>
     </div>
 
-    <form method="POST" action="{{ route('capture-forms.store') }}">
+    <form method="POST" action="{{ route('capture-forms.store') }}" enctype="multipart/form-data">
         @csrf
         @include('partials.capture-form-fields')
         <div class="d-flex gap-2">

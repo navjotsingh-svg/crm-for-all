@@ -5,7 +5,8 @@ namespace App\Services;
 use App\Models\LeadCaptureForm;
 use App\Models\Project;
 use App\Models\User;
-use Illuminate\Support\Arr;
+use App\Support\CaptureFormStorage;
+use Illuminate\Http\UploadedFile;
 
 class LeadCaptureFormService
 {
@@ -18,6 +19,7 @@ class LeadCaptureFormService
 
         return [
             'fieldCatalog' => config('capture_forms.field_catalog', []),
+            'designOptions' => config('capture_forms.designs', []),
             'sourceOptions' => config('capture_forms.source_options', ['Website', 'Landing Page']),
             'projects' => Project::query()
                 ->where('staus', 1)
@@ -37,19 +39,47 @@ class LeadCaptureFormService
     /**
      * @param  array<string, mixed>  $data
      */
-    public function create(array $data): LeadCaptureForm
+    public function create(array $data, ?UploadedFile $logo = null): LeadCaptureForm
     {
-        return LeadCaptureForm::create($this->attributesFromInput($data));
+        $form = LeadCaptureForm::create($this->attributesFromInput($data));
+
+        if ($logo) {
+            $this->storeLogo($form, $logo);
+        }
+
+        return $form->fresh();
     }
 
     /**
      * @param  array<string, mixed>  $data
      */
-    public function update(LeadCaptureForm $form, array $data): LeadCaptureForm
+    public function update(LeadCaptureForm $form, array $data, ?UploadedFile $logo = null): LeadCaptureForm
     {
-        $form->update($this->attributesFromInput($data, $form));
+        $attributes = $this->attributesFromInput($data, $form);
+
+        if (! empty($data['remove_logo'])) {
+            CaptureFormStorage::delete($form->setting('logo_path'));
+            $attributes['settings']['logo_path'] = null;
+        }
+
+        $form->update($attributes);
+
+        if ($logo) {
+            $this->storeLogo($form, $logo);
+        }
 
         return $form->fresh();
+    }
+
+    private function storeLogo(LeadCaptureForm $form, UploadedFile $logo): void
+    {
+        $old = $form->setting('logo_path');
+        $path = CaptureFormStorage::storeLogo($form, $logo);
+        CaptureFormStorage::delete($old);
+
+        $settings = $form->settings ?? [];
+        $settings['logo_path'] = $path;
+        $form->update(['settings' => $settings]);
     }
 
     /**
@@ -58,10 +88,7 @@ class LeadCaptureFormService
      */
     private function attributesFromInput(array $data, ?LeadCaptureForm $existing = null): array
     {
-        $fields = LeadCaptureForm::defaultFields();
-        foreach (array_keys($fields) as $key) {
-            $fields[$key] = ! empty($data['fields'][$key]);
-        }
+        $fields = LeadCaptureForm::normalizeFieldConfig($data['fields'] ?? $existing?->fields);
 
         $assignee = ! empty($data['assign_user_id']) ? (int) $data['assign_user_id'] : null;
         if ($assignee) {
@@ -74,6 +101,11 @@ class LeadCaptureFormService
             }
         }
 
+        $design = (string) ($data['design'] ?? $existing?->designKey() ?? config('capture_forms.default_design', 'ocean'));
+        if (! array_key_exists($design, config('capture_forms.designs', []))) {
+            $design = config('capture_forms.default_design', 'ocean');
+        }
+
         $settings = array_merge($existing?->settings ?? [], [
             'heading' => trim((string) ($data['heading'] ?? '')) ?: null,
             'subheading' => trim((string) ($data['subheading'] ?? '')) ?: null,
@@ -81,6 +113,7 @@ class LeadCaptureFormService
                 ?: 'Thank you! Our team will contact you shortly.',
             'assign_user_id' => $assignee,
             'redirect_url' => $this->nullIfEmpty($data['redirect_url'] ?? null),
+            'design' => $design,
         ]);
 
         $origin = trim((string) ($data['lead_origin'] ?? ''));

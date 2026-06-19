@@ -22,7 +22,7 @@
         </div>
     </div>
 
-    <form method="POST" action="{{ route('capture-forms.update', $form) }}">
+    <form method="POST" action="{{ route('capture-forms.update', $form) }}" enctype="multipart/form-data">
         @csrf @method('PUT')
         @include('partials.capture-form-fields', ['form' => $form])
         <div class="d-flex flex-wrap gap-2">

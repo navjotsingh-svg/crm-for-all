@@ -45,7 +45,7 @@ class LeadCaptureFormController extends Controller
 
     public function store(LeadCaptureFormRequest $request, LeadCaptureFormService $forms): RedirectResponse
     {
-        $form = $forms->create($request->validated());
+        $form = $forms->create($request->validated(), $request->file('logo'));
 
         return redirect()
             ->route('capture-forms.edit', $form)
@@ -62,7 +62,7 @@ class LeadCaptureFormController extends Controller
 
     public function update(LeadCaptureFormRequest $request, LeadCaptureForm $captureForm, LeadCaptureFormService $forms): RedirectResponse
     {
-        $forms->update($captureForm, $request->validated());
+        $forms->update($captureForm, $request->validated(), $request->file('logo'));
 
         return redirect()
             ->route('capture-forms.edit', $captureForm)
