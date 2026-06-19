@@ -14,6 +14,7 @@ use App\Models\DumpLead;
 use App\Models\Project;
 use App\Models\Status;
 use App\Models\User;
+use App\Services\AiFollowUpSchedulerService;
 use App\Services\DataDistributionService;
 use App\Services\DataDistributionSettingsService;
 use App\Services\LeadDistributionService;
@@ -115,6 +116,10 @@ class ProfileController extends Controller
 
             $dashboardTasks = app(LeadTaskService::class)->dashboardSummary(auth()->user());
 
+            $aiScheduler = app(AiFollowUpSchedulerService::class);
+            $aiFollowUpSuggestions = $aiScheduler->suggestions($companyId, $staffUserId);
+            $aiFollowUpSummary = $aiScheduler->summary($aiFollowUpSuggestions);
+
             return compact(
                 'totalLeads',
                 'todayLeads',
@@ -127,7 +132,9 @@ class ProfileController extends Controller
                 'myDataCount',
                 'myDataInterested',
                 'myDataNew',
-                'dashboardTasks'
+                'dashboardTasks',
+                'aiFollowUpSuggestions',
+                'aiFollowUpSummary'
             );
     }
 
@@ -210,6 +217,10 @@ class ProfileController extends Controller
             $bestCallingHours = $reportService->bestCallingHours($companyId);
             $dashboardTasks = app(LeadTaskService::class)->dashboardSummary(auth()->user());
 
+            $aiScheduler = app(AiFollowUpSchedulerService::class);
+            $aiFollowUpSuggestions = $aiScheduler->suggestions($companyId);
+            $aiFollowUpSummary = $aiScheduler->summary($aiFollowUpSuggestions);
+
             return compact(
                 'totalLeads',
                 'todayLeads',
@@ -230,7 +241,9 @@ class ProfileController extends Controller
                 'dashboardSchedule',
                 'dashboardCalendar',
                 'bestCallingHours',
-                'dashboardTasks'
+                'dashboardTasks',
+                'aiFollowUpSuggestions',
+                'aiFollowUpSummary'
             );
     }
 

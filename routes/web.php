@@ -5,6 +5,7 @@ use App\Http\Controllers\FacebookDataDeletionController;
 use App\Http\Controllers\LandingController;
 use App\Http\Controllers\LeadController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\PublicLeadCaptureFormController;
 use App\Http\Controllers\ProjectController;
 use App\Http\Controllers\ProjectShareController;
 use App\Http\Controllers\PublicProjectController;
@@ -15,6 +16,7 @@ use App\Http\Controllers\SuperAdmin\BillingController as SuperAdminBillingContro
 use App\Http\Controllers\SuperAdmin\DashboardController as SuperAdminDashboardController;
 use App\Http\Controllers\SuperAdmin\PlanController as SuperAdminPlanController;
 use App\Http\Controllers\Admin\DataDistributionController;
+use App\Http\Controllers\Admin\LeadCaptureFormController;
 use App\Http\Controllers\Admin\LeadDistributionController;
 use App\Http\Controllers\Admin\LeadIntegrationController;
 use App\Http\Controllers\Admin\ReportController;
@@ -26,7 +28,7 @@ use App\Http\Controllers\Organization\DashboardController as OrganizationDashboa
 use App\Http\Controllers\Organization\MetaIntegrationController as OrganizationMetaIntegrationController;
 use App\Http\Controllers\Organization\StaffController as OrganizationStaffController;
 use App\Http\Controllers\SuperAdmin\TenantController as SuperAdminTenantController;
-use App\Http\Controllers\TenantRegistrationController;
+use App\Http\Controllers\WhatsAppWebhookController;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Artisan;
 
@@ -40,6 +42,8 @@ Route::post('/facebook/data-deletion', [FacebookDataDeletionController::class, '
 Route::get('/signup', [TenantRegistrationController::class, 'create'])->name('tenant.register');
 Route::post('/signup', [TenantRegistrationController::class, 'store'])->name('tenant.register.store');
 Route::get('/property/{shareToken}', [PublicProjectController::class, 'show'])->name('projects.public.show');
+Route::get('/f/{token}', [PublicLeadCaptureFormController::class, 'show'])->name('capture-forms.public.show');
+Route::post('/f/{token}', [PublicLeadCaptureFormController::class, 'submit'])->name('capture-forms.public.submit');
 
 Route::get('/', [AuthenticatedSessionController::class, 'create'])->name('login');
 Route::post('login', [AuthenticatedSessionController::class, 'store'])->name('loginUser');
@@ -49,6 +53,10 @@ Route::get('/webhooks/meta', [LeadController::class, 'verify']);
 Route::post('/webhooks/meta', [LeadController::class, 'receive']);
 Route::get('/meta-namia/webhook', [LeadController::class, 'verify']);
 Route::post('/meta-namia/webhook', [LeadController::class, 'receive']);
+Route::get('/webhooks/whatsapp/{company:slug}', [WhatsAppWebhookController::class, 'verify']);
+Route::post('/webhooks/whatsapp/{company:slug}', [WhatsAppWebhookController::class, 'receive']);
+Route::get('/webhooks/whatsapp', [WhatsAppWebhookController::class, 'verify']);
+Route::post('/webhooks/whatsapp', [WhatsAppWebhookController::class, 'receive']);
 
 Route::middleware('auth')->group(function () {
     Route::get('/subscription/expired', [SubscriptionController::class, 'expired'])
@@ -117,6 +125,10 @@ Route::middleware(['auth', 'admin', 'tenant'])->group(function () {
     Route::get('/admin/integrations/meta', [LeadIntegrationController::class, 'meta'])->name('integrations.meta');
     Route::put('/admin/integrations/meta', [LeadIntegrationController::class, 'metaUpdate'])->name('integrations.meta.update');
     Route::post('/admin/integrations/meta/sync', [LeadIntegrationController::class, 'metaSync'])->name('integrations.meta.sync');
+    Route::get('/admin/integrations/whatsapp/connect', [\App\Http\Controllers\Admin\WhatsAppOAuthController::class, 'redirect'])->name('integrations.whatsapp.connect');
+    Route::get('/admin/integrations/whatsapp/connect/callback', [\App\Http\Controllers\Admin\WhatsAppOAuthController::class, 'callback'])->name('integrations.whatsapp.connect.callback');
+    Route::get('/admin/integrations/whatsapp', [LeadIntegrationController::class, 'whatsapp'])->name('integrations.whatsapp');
+    Route::put('/admin/integrations/whatsapp', [LeadIntegrationController::class, 'whatsappUpdate'])->name('integrations.whatsapp.update');
     Route::get('/admin/integrations/google-ads/connect', [\App\Http\Controllers\Admin\GoogleAdsOAuthController::class, 'redirect'])->name('integrations.google.connect');
     Route::get('/admin/integrations/google-ads/connect/callback', [\App\Http\Controllers\Admin\GoogleAdsOAuthController::class, 'callback'])->name('integrations.google.connect.callback');
     Route::get('/admin/integrations/google-ads', [LeadIntegrationController::class, 'google'])->name('integrations.google');
@@ -129,6 +141,7 @@ Route::middleware(['auth', 'admin', 'tenant'])->group(function () {
     Route::post('/admin/integrations/linkedin/sync', [LeadIntegrationController::class, 'linkedinSync'])->name('integrations.linkedin.sync');
     Route::get('/admin/integrations/{integration}', [LeadIntegrationController::class, 'show'])->name('integrations.show');
     Route::put('/admin/integrations/{integration}', [LeadIntegrationController::class, 'update'])->name('integrations.update');
+    Route::resource('capture-forms', LeadCaptureFormController::class)->except(['show']);
     Route::get('all-follow-up', [LeadController::class, 'followUp'])->name('all-follow-up');
     Route::get('all-leads/{lead}/edit-form', [LeadController::class, 'editForm'])->name('all-leads.edit-form');
     Route::resource('all-leads', LeadController::class);

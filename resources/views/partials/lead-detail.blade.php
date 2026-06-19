@@ -83,6 +83,9 @@
                     <i class="fas fa-headset"></i> Qualify
                 </button>
                 @else
+                <button type="button" class="crm-lead-related-link" data-lead-tab="overview" data-lead-scroll="#ai-property-matching">
+                    <i class="fas fa-home"></i> AI properties
+                </button>
                 <button type="button" class="crm-lead-related-link" data-lead-tab="overview" data-lead-scroll="#lead-activity-section">
                     <i class="fas fa-bolt"></i> Log activity
                 </button>
@@ -129,6 +132,11 @@
                     ])
                 </div>
                 @else
+                @include('partials.ai-property-matching', [
+                    'aiPropertyMatches' => $aiPropertyMatches ?? [],
+                    'aiPropertyRequirements' => $aiPropertyRequirements ?? ['has_criteria' => false],
+                    'isAdmin' => $isAdmin,
+                ])
                 <div class="row crm-lead-bottom-row mb-3">
                     <div class="col-lg-6 mb-3" id="lead-compose-section">
                         <div class="crm-panel crm-lead-side-panel h-100">
@@ -257,7 +265,7 @@ document.addEventListener('DOMContentLoaded', function () {
         }
         if (hash === '#lead-documents' || hash === '#lead-notes-section' || hash === '#lead-attachments-section'
             || hash === '#lead-activity-section' || hash === '#lead-compose-section' || hash === '#lead-qualify-section'
-            || hash === '#lead-followup-section') {
+            || hash === '#lead-followup-section' || hash === '#ai-property-matching') {
             setActiveTab('overview', hash);
             if (hash === '#lead-followup-section') {
                 openFollowUpForm(false);

@@ -67,11 +67,14 @@
         'unassigned' => 'Unassigned',
         'follow_up' => 'Follow-up',
         'call_outcome' => 'Call outcome',
+        'capture_form' => 'Capture form',
         'per_page' => 'Per page',
     ];
+    $captureFormFilterOptions = collect($captureFormOptions ?? [])->mapWithKeys(fn ($f) => [$f->id => $f->name])->all();
     $originFilterOptions = collect($originOptions ?? [])->mapWithKeys(fn ($o) => [$o => $o])->all();
     $filterChipValues = [
         'lead_origin' => $originFilterOptions,
+        'capture_form' => $captureFormFilterOptions,
         'unassigned' => ['1' => 'Yes'],
         'follow_up' => ['pending' => 'Pending', 'overdue' => 'Overdue', 'none' => 'None scheduled'],
         'call_outcome' => [
@@ -84,7 +87,7 @@
     ];
     $advancedFilterKeys = [
         'source', 'project', 'state', 'budget', 'stage', 'property_type', 'city',
-        'lead_origin', 'date_from', 'date_to', 'user_id', 'unassigned', 'follow_up', 'call_outcome',
+        'lead_origin', 'capture_form', 'date_from', 'date_to', 'user_id', 'unassigned', 'follow_up', 'call_outcome',
     ];
     $activeFilters = collect(request()->only(array_keys($filterLabels)))
         ->filter(fn ($v) => $v !== null && $v !== '')
@@ -389,6 +392,14 @@
                                 'label' => 'Origin',
                                 'options' => $filterChipValues['lead_origin'],
                             ])
+
+                            @if(!empty($captureFormFilterOptions))
+                            @include('partials.zoho-filter-checkbox-group', [
+                                'name' => 'capture_form',
+                                'label' => 'Capture form',
+                                'options' => $filterChipValues['capture_form'],
+                            ])
+                            @endif
 
                             @if($canManageLeads)
                             @include('partials.zoho-filter-checkbox-group', [

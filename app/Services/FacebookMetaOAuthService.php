@@ -49,5 +49,40 @@ class FacebookMetaOAuthService
 
         return $res->json('data') ?? [];
     }
+
+    /**
+     * @return array{id: string, display_phone_number: string, verified_name: string, waba_id: string}|null
+     */
+    public function firstWhatsAppPhoneNumber(string $userAccessToken): ?array
+    {
+        $version = config('whatsapp.graph_version', 'v21.0');
+
+        $res = Http::get("https://graph.facebook.com/{$version}/me", [
+            'access_token' => $userAccessToken,
+            'fields' => 'businesses{owned_whatsapp_business_accounts{id,name,phone_numbers{id,display_phone_number,verified_name}}}',
+        ]);
+
+        if (! $res->ok()) {
+            Log::warning('WhatsApp OAuth: business lookup failed', ['status' => $res->status(), 'body' => $res->body()]);
+
+            return null;
+        }
+
+        foreach ($res->json('businesses.data') ?? [] as $business) {
+            foreach ($business['owned_whatsapp_business_accounts']['data'] ?? [] as $waba) {
+                $phone = $waba['phone_numbers']['data'][0] ?? null;
+                if ($phone && ! empty($phone['id'])) {
+                    return [
+                        'id' => (string) $phone['id'],
+                        'display_phone_number' => (string) ($phone['display_phone_number'] ?? ''),
+                        'verified_name' => (string) ($phone['verified_name'] ?? ''),
+                        'waba_id' => (string) ($waba['id'] ?? ''),
+                    ];
+                }
+            }
+        }
+
+        return null;
+    }
 }
 

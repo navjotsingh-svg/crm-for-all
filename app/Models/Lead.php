@@ -16,13 +16,15 @@ class Lead extends Model
         'created_by', 'location', 'city', 'state', 'pincode',
         'user_id', 'company_id',
         'meta_lead_id', 'meta_form_id', 'meta_ad_name', 'meta_campaign_name', 'meta_payload',
-        'sync_source', 'last_synced_at',
+        'whatsapp_message_id', 'whatsapp_payload',
+        'sync_source', 'last_synced_at', 'capture_form_id',
     ];
 
     protected function casts(): array
     {
         return [
             'meta_payload' => 'array',
+            'whatsapp_payload' => 'array',
             'last_synced_at' => 'datetime',
             'lead_scored_at' => 'datetime',
         ];
@@ -67,6 +69,11 @@ class Lead extends Model
     }
     public function dumpLead(){
         return $this->hasOne(DumpLead::class, 'lead_id'); 
+    }
+
+    public function captureForm()
+    {
+        return $this->belongsTo(LeadCaptureForm::class, 'capture_form_id');
     }
     public function isInDataPool(): bool
     {

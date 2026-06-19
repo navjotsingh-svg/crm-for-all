@@ -18,6 +18,7 @@ use Illuminate\Validation\Rule;
 use Maatwebsite\Excel\Facades\Excel;
 use App\Imports\LeadsImport;
 use App\Models\DumpLead;
+use App\Models\LeadCaptureForm;
 use App\Models\Project;
 use App\Models\Status;
 use App\Support\LeadAuthorization;
@@ -141,6 +142,10 @@ class LeadController extends Controller
             $query->where('lead_origin', $request->lead_origin);
         } elseif ($request->filled('sync_source')) {
             $query->where('sync_source', $request->sync_source);
+        }
+
+        if ($request->filled('capture_form')) {
+            $query->where('capture_form_id', (int) $request->capture_form);
         }
 
         if ($request->filled('date_from')) {
@@ -273,6 +278,9 @@ public function index(Request $request)
     $budgetOptions = $leadService->budgets();
     $stageOptions = $leadService->stages();
     $propertyTypeOptions = $leadService->propertyTypes();
+    $captureFormOptions = LeadCaptureForm::query()
+        ->orderBy('name')
+        ->get(['id', 'name', 'lead_origin']);
 
     $columnService = app(\App\Services\LeadListColumnService::class);
     $listColumns = $columnService->resolvedColumns(auth()->user(), $canManageLeads);
@@ -283,7 +291,7 @@ public function index(Request $request)
         'leads', 'users', 'projects', 'cities', 'sourceOptions', 'originOptions', 'statusOptions',
         'stateOptions', 'budgetOptions', 'stageOptions', 'propertyTypeOptions',
         'stats', 'statusBreakdown', 'filteredTotal', 'isAdmin', 'canManageLeads',
-        'listColumns', 'columnCatalog', 'taskAssignableUsers'
+        'listColumns', 'columnCatalog', 'taskAssignableUsers', 'captureFormOptions'
     ));
 }
 
@@ -596,13 +604,19 @@ public function show($id)
 
     $isInDataPool = $lead->isInDataPool();
 
+    $propertyMatcher = app(\App\Services\AiPropertyMatchingService::class);
+    $aiPropertyRequirements = $propertyMatcher->requirements($lead);
+    $aiPropertyMatches = $isInDataPool ? [] : $propertyMatcher->matches($lead);
+
     return view($isAdmin ? 'admin_leads.show' : 'leads.show', compact(
         'lead',
         'isAdmin',
         'canManageLeads',
         'timelineByDate',
         'scoreService',
-        'isInDataPool'
+        'isInDataPool',
+        'aiPropertyRequirements',
+        'aiPropertyMatches'
     ));
 }
 

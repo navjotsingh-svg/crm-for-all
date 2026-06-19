@@ -62,6 +62,10 @@ class LeadSourceIntegrationService
             return app(LinkedInIntegrationSettingsService::class)->settings($company);
         }
 
+        if ($slug === 'whatsapp') {
+            return app(WhatsAppIntegrationSettingsService::class)->settings($company);
+        }
+
         return $company->settings['integrations'][$slug] ?? [];
     }
 
@@ -135,6 +139,12 @@ class LeadSourceIntegrationService
             $summary = app(LinkedInIntegrationSettingsService::class)->connectionSummary($company);
 
             return $summary['enabled'] && $summary['sponsored_account_id'] && $summary['has_token'];
+        }
+
+        if ($slug === 'whatsapp' && $company) {
+            $summary = app(WhatsAppIntegrationSettingsService::class)->connectionSummary($company);
+
+            return $summary['enabled'] && $summary['phone_number_id'] && $summary['has_token'];
         }
 
         if (! ($settings['enabled'] ?? false)) {

@@ -122,8 +122,14 @@
         </div>
     </div>
 
-    <div class="row g-3 mb-4" id="dashboard-schedule">
-        <div class="col-12">
+    <div class="row g-3 mb-4" id="dashboard-ai-followup">
+        <div class="col-lg-5">
+            @include('partials.ai-follow-up-scheduler', [
+                'leadShowRoute' => 'leads.show',
+                'leadsIndexRoute' => 'leads.index',
+            ])
+        </div>
+        <div class="col-lg-7" id="dashboard-schedule">
             @include('partials.dashboard-schedule', [
                 'dashboardSchedule' => $dashboardSchedule ?? [],
                 'scheduleLeadRoute' => 'leads.show',

@@ -10,6 +10,7 @@ return [
         'LinkedIn',
         'Website',
         'Landing Page',
+        'Lead Capture Form',
         'WhatsApp',
         'Walk-in',
         'Referral',
@@ -32,5 +33,7 @@ return [
         'import' => 'Excel Import',
         'google_ads' => 'Google Ads',
         'linkedin' => 'LinkedIn',
+        'whatsapp' => 'WhatsApp',
+        'capture_form' => 'Lead Capture Form',
     ],
 ];

@@ -56,9 +56,9 @@ return [
             'icon' => 'fab fa-whatsapp',
             'color' => '#25D366',
             'lead_source' => 'WhatsApp',
-            'type' => 'portal',
-            'status' => 'setup',
-            'description' => 'Log WhatsApp enquiries as leads (API integration phase 2).',
+            'type' => 'whatsapp',
+            'status' => 'live',
+            'description' => 'Auto-create leads from inbound WhatsApp messages via webhook.',
         ],
         '99acres' => [
             'name' => '99acres',

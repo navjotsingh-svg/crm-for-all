@@ -158,10 +158,12 @@ class PlanCheckoutController extends Controller
             }
         }
 
+        $usage = $limits->usage($company);
+
         return view('subscription.billing', [
             'company' => $company,
             'plan' => $company->plan,
-            'usage' => $limits->usage($company),
+            'usage' => $usage,
             'plans' => $plans,
             'planWarnings' => $planWarnings,
             'billingBackUrl' => $billingBackUrl,
@@ -169,6 +171,9 @@ class PlanCheckoutController extends Controller
             'orderUrl' => $this->orderUrl($company),
             'verifyUrl' => $this->verifyUrl($company),
             'staffOverLimit' => $checkout->staffOverLimitWarning($company),
+            'seatPrice' => $limits->extraSeatPrice($company),
+            'seatsRemaining' => $limits->seatsRemaining($company),
+            'seatsNeeded' => max(1, $limits->extraSeatsNeeded($company) ?: 1),
         ]);
     }
 

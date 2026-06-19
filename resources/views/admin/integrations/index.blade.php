@@ -36,6 +36,7 @@
                     'meta' => route('integrations.meta'),
                     'google_ads' => route('integrations.google'),
                     'linkedin' => route('integrations.linkedin'),
+                    'whatsapp' => route('integrations.whatsapp'),
                     default => route('integrations.show', $slug),
                 };
                 $status = $provider['status'] ?? 'setup';

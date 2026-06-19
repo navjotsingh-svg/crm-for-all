@@ -454,6 +454,12 @@ return [
         'can'  => 'admin',
     ],
     [
+        'text' => 'Capture forms',
+        'url'  => 'capture-forms',
+        'icon' => 'fas fa-wpforms',
+        'can'  => 'admin',
+    ],
+    [
         'text' => 'Follow Up',
         'url'  => 'all-follow-up',
         'icon' => 'fas fa-calendar-check',
@@ -463,12 +469,6 @@ return [
         'text' => 'Projects',
         'url'  => 'projects',
         'icon' => 'fas fa-building',
-        'can'  => 'admin',
-    ],
-    [
-        'text' => 'Property links',
-        'url'  => 'property-links',
-        'icon' => 'fas fa-link',
         'can'  => 'admin',
     ],
     [

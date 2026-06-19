@@ -11,6 +11,8 @@ use App\Services\LinkedInLeadSyncService;
 use App\Services\LeadSourceIntegrationService;
 use App\Services\MetaIntegrationSettingsService;
 use App\Services\MetaLeadSyncService;
+use App\Services\WhatsAppIntegrationSettingsService;
+use App\Services\WhatsAppLeadSyncService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -47,6 +49,10 @@ class LeadIntegrationController extends Controller
 
         if (($provider['type'] ?? '') === 'linkedin') {
             return redirect()->route('integrations.linkedin');
+        }
+
+        if (($provider['type'] ?? '') === 'whatsapp') {
+            return redirect()->route('integrations.whatsapp');
         }
 
         $company = auth()->user()->company;
@@ -90,6 +96,10 @@ class LeadIntegrationController extends Controller
 
         if (($provider['type'] ?? '') === 'linkedin') {
             return redirect()->route('integrations.linkedin');
+        }
+
+        if (($provider['type'] ?? '') === 'whatsapp') {
+            return redirect()->route('integrations.whatsapp');
         }
 
         $integrations->updateFromRequest($company, $integration, $request);
@@ -304,5 +314,39 @@ class LeadIntegrationController extends Controller
         }
 
         return redirect()->route('integrations.linkedin')->with('success', $message);
+    }
+
+    public function whatsapp(WhatsAppIntegrationSettingsService $settings, WhatsAppLeadSyncService $whatsappSync): View
+    {
+        $company = auth()->user()->company;
+
+        return view('admin.integrations.whatsapp', [
+            'company' => $company,
+            'canSyncWhatsapp' => $company ? $whatsappSync->companyCanSync($company) : false,
+            'whatsapp' => $company ? $settings->settings($company) : [],
+            'webhookUrl' => $company ? $settings->webhookUrlForCompany($company) : $settings->webhookUrl(),
+            'sharedWebhookUrl' => $settings->webhookUrl(),
+            'staff' => User::where('company_id', $company?->id)
+                ->whereIn('role', ['staff', 'sales_manager'])
+                ->where('is_active', true)
+                ->orderBy('name')
+                ->get(),
+            'formAction' => route('integrations.whatsapp.update'),
+            'backUrl' => route('integrations.index'),
+        ]);
+    }
+
+    public function whatsappUpdate(Request $request, WhatsAppIntegrationSettingsService $settings): RedirectResponse
+    {
+        $company = auth()->user()->company;
+        if (! $company) {
+            return back()->with('error', 'No company linked to your account.');
+        }
+
+        $settings->updateFromRequest($company, $request);
+
+        return redirect()
+            ->route('integrations.whatsapp')
+            ->with('success', 'WhatsApp integration settings saved.');
     }
 }
