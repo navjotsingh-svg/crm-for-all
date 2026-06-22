@@ -2,7 +2,7 @@
 
 @section('title', 'Billing & Plan')
 
-@section('content_header')@stop
+@section('content_header') @stop
 
 @section('content')
 @include('partials.master-page-styles')

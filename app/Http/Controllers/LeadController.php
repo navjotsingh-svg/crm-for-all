@@ -420,8 +420,9 @@ public function bulkAssign(Request $request)
     }
 
     $request->validate([
-        'lead_ids' => 'required|array',
-        'user_id' => 'required|exists:users,id'
+        'lead_ids' => 'required|array|min:1',
+        'lead_ids.*' => 'integer|exists:leads,id',
+        'user_id' => 'required|exists:users,id',
     ]);
 
     $assignee = User::where('id', $request->user_id)

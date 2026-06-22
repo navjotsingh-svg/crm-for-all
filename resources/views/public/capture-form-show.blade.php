@@ -95,21 +95,6 @@
                         </li>
                     </ul>
                 </div>
-
-                @if(($callUrl ?? null) || ($whatsappUrl ?? null))
-                <div class="cf-hero-contact">
-                    @if($whatsappUrl ?? null)
-                    <a href="{{ $whatsappUrl }}" class="cf-contact-chip" target="_blank" rel="noopener">
-                        <i class="fab fa-whatsapp"></i> WhatsApp
-                    </a>
-                    @endif
-                    @if($callUrl ?? null)
-                    <a href="{{ $callUrl }}" class="cf-contact-chip">
-                        <i class="fas fa-phone-alt"></i> Call us
-                    </a>
-                    @endif
-                </div>
-                @endif
             </aside>
 
             <main class="cf-form-panel">
@@ -120,18 +105,6 @@
                     </div>
                     <h2>You're all set!</h2>
                     <p>{{ $form->setting('success_message', 'Thank you! Our team will contact you shortly.') }}</p>
-                    <div class="cf-success-actions">
-                        @if($whatsappUrl ?? null)
-                        <a href="{{ $whatsappUrl }}" class="cf-btn-outline" target="_blank" rel="noopener">
-                            <i class="fab fa-whatsapp"></i> Chat on WhatsApp
-                        </a>
-                        @endif
-                        @if($callUrl ?? null)
-                        <a href="{{ $callUrl }}" class="cf-btn-outline">
-                            <i class="fas fa-phone"></i> Call now
-                        </a>
-                        @endif
-                    </div>
                 </div>
                 @else
                 <div class="cf-form-head">

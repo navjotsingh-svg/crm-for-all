@@ -31,10 +31,6 @@ class PublicLeadCaptureFormController extends Controller
                 ->all();
         }
 
-        $whatsappNumber = $this->whatsappDigits($company?->phone);
-        $inquiryMessage = rawurlencode('Hi, I submitted an enquiry on your website. Please share more details.');
-        $callUrl = $company?->phone ? 'tel:'.preg_replace('/\s+/', '', $company->phone) : null;
-
         $isEmbed = $request->boolean('embed') || $request->boolean('preview');
         $isPreview = $request->boolean('preview');
 
@@ -68,8 +64,6 @@ class PublicLeadCaptureFormController extends Controller
             'budgetOptions' => $leadService->budgets(),
             'propertyTypes' => $leadService->propertyTypes(),
             'projects' => $projects,
-            'whatsappUrl' => $whatsappNumber ? "https://wa.me/{$whatsappNumber}?text={$inquiryMessage}" : null,
-            'callUrl' => $callUrl,
             'design' => $design,
             'designKey' => $designKey,
             'heading' => $heading,
@@ -77,25 +71,6 @@ class PublicLeadCaptureFormController extends Controller
             'isEmbed' => $isEmbed,
             'isPreview' => $isPreview,
         ]);
-    }
-
-    private function whatsappDigits(?string $phone): ?string
-    {
-        if (! $phone) {
-            return null;
-        }
-
-        $digits = preg_replace('/\D+/', '', $phone);
-
-        if ($digits === '') {
-            return null;
-        }
-
-        if (strlen($digits) === 10) {
-            return '91'.$digits;
-        }
-
-        return $digits;
     }
 
     public function submit(

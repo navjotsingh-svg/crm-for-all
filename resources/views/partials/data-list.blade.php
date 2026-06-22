@@ -264,22 +264,15 @@
             @if($canConvertLeads)
             <div class="d-flex flex-wrap align-items-center gap-2 pt-2 border-top">
                 <span class="font-weight-bold small text-muted mr-2"><i class="fas fa-exchange-alt mr-1"></i> Convert to leads</span>
-                <form method="POST" action="{{ $bulkConvertRoute }}" id="dataBulkConvertForm" class="d-inline-flex flex-wrap align-items-center gap-2 mb-0">
-                    @csrf
-                    <button type="submit" name="convert_mode" value="selected" class="btn btn-outline-primary btn-sm btn-filter"
-                        onclick="return confirm('Convert selected interested data rows to hot leads?');">
-                        Convert selected
-                    </button>
-                </form>
-                <form method="POST" action="{{ $bulkConvertRoute }}" class="d-inline mb-0">
-                    @csrf
-                    <input type="hidden" name="convert_all" value="1">
-                    <button type="submit" class="btn btn-primary btn-sm btn-filter"
-                        {{ ($stats['interested'] ?? 0) < 1 ? 'disabled' : '' }}
-                        onclick="return confirm('Convert all {{ number_format($stats['interested'] ?? 0) }} interested data row(s) to hot leads?');">
-                        <i class="fas fa-star mr-1"></i> Convert all interested ({{ number_format($stats['interested'] ?? 0) }})
-                    </button>
-                </form>
+                <button type="submit" class="btn btn-outline-primary btn-sm btn-filter" form="dataBulkConvertForm"
+                    onclick="return confirm('Convert selected interested data rows to hot leads?');">
+                    Convert selected
+                </button>
+                <button type="submit" class="btn btn-primary btn-sm btn-filter" form="dataBulkConvertAllForm"
+                    {{ ($stats['interested'] ?? 0) < 1 ? 'disabled' : '' }}
+                    onclick="return confirm('Convert all {{ number_format($stats['interested'] ?? 0) }} interested data row(s) to hot leads?');">
+                    <i class="fas fa-star mr-1"></i> Convert all interested ({{ number_format($stats['interested'] ?? 0) }})
+                </button>
             </div>
             @endif
         </div>
@@ -348,6 +341,17 @@
         </table>
     </div>
     @if($canManageLeads)</form>@endif
+
+    @if($canConvertLeads)
+    <form method="POST" action="{{ $bulkConvertRoute }}" id="dataBulkConvertForm" class="d-none">
+        @csrf
+        <input type="hidden" name="convert_mode" value="selected">
+    </form>
+    <form method="POST" action="{{ $bulkConvertRoute }}" id="dataBulkConvertAllForm" class="d-none">
+        @csrf
+        <input type="hidden" name="convert_all" value="1">
+    </form>
+    @endif
 
     @if($leads->total() > 0)
     <div class="crm-pagination-wrap">

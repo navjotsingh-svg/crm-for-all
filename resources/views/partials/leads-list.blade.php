@@ -440,6 +440,8 @@
                 </div>
             </aside>
 
+    </form>
+
             <div class="crm-leads-main">
                 <div class="crm-leads-table-wrap">
                     <div class="crm-zoho-table-toolbar">
@@ -464,6 +466,11 @@
                         </div>
                     </div>
 
+        @if($canManageLeads)
+        <form method="POST" action="{{ $bulkAssignRoute }}" id="bulk-assign-leads">
+            @csrf
+        @endif
+
         <div class="crm-lead-selection-bar" id="leadSelectionBar" role="region" aria-label="Bulk actions">
             <div class="crm-selection-left">
                 <span class="crm-selection-badge" id="selectedLeadCount">0</span>
@@ -477,8 +484,7 @@
                 </button>
                 @if($canManageLeads)
                 <span class="crm-selection-divider" aria-hidden="true"></span>
-                <form method="POST" action="{{ $bulkAssignRoute }}" id="bulk-assign-leads" class="crm-selection-assign">
-                    @csrf
+                <div class="crm-selection-assign">
                     <label class="crm-selection-assign-label" for="bulkAssignUser">
                         <i class="fas fa-user-check"></i> Assign to
                     </label>
@@ -489,7 +495,7 @@
                         @endforeach
                     </select>
                     <button type="submit" class="crm-selection-btn crm-selection-btn--success">Apply</button>
-                </form>
+                </div>
                 @endif
             </div>
         </div>
@@ -544,11 +550,13 @@
                 </tbody>
             </table>
         </div>
+        @if($canManageLeads)
+        </form>
+        @endif
     </div>
             </div>
         </div>
         </div>
-    </form>
 </div>
 
 <script>
@@ -754,14 +762,10 @@
             alert('Select at least one lead.');
             return;
         }
-        bulkForm.querySelectorAll('input[name="lead_ids[]"]').forEach(function (el) { el.remove(); });
-        ids.forEach(function (id) {
-            var input = document.createElement('input');
-            input.type = 'hidden';
-            input.name = 'lead_ids[]';
-            input.value = id;
-            bulkForm.appendChild(input);
-        });
+        if (!bulkForm.querySelector('select[name="user_id"]')?.value) {
+            e.preventDefault();
+            alert('Select an agent to assign.');
+        }
     });
 
     syncSelectionUi();
