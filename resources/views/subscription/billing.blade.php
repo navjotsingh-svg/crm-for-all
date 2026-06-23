@@ -100,7 +100,7 @@
                 <p class="kpi-value text-capitalize">{{ $company?->subscription_status ?? '—' }}</p>
                 <p class="kpi-sub">
                     <span class="crm-billing-status-pill {{ $statusClass }}">
-                        @if($company?->hasActiveSubscription())<i class="fas fa-check-circle"></i>@endif
+                        @if($company?->hasActiveSubscription()) <i class="fas fa-check-circle"></i> @endif
                         {{ $company?->hasActiveSubscription() ? 'Active' : ucfirst($company?->subscription_status ?? 'inactive') }}
                     </span>
                 </p>

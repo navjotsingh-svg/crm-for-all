@@ -11,18 +11,29 @@ use Laravel\Socialite\Facades\Socialite;
 
 class MetaOAuthController extends Controller
 {
+    // public function redirect(): RedirectResponse
+    // {
+    //     $scopes = [
+    //         'pages_show_list',
+    //         'pages_read_engagement',
+    //         'leads_retrieval',
+    //     ];
+
+    //     return Socialite::driver('facebook')
+    //         ->scopes($scopes)
+    //         ->redirect();
+    // }
+
     public function redirect(): RedirectResponse
     {
-        // Permissions needed to list Pages and subscribe leadgen webhooks.
-        $scopes = [
-            'pages_show_list',
-            'pages_read_engagement',
-            'leads_retrieval',
-            // 'pages_manage_metadata' may be required for some webhook operations in some setups.
-        ];
-
         return Socialite::driver('facebook')
-            ->scopes($scopes)
+            ->scopes([]) // Clear default Facebook scope (email)
+            ->setScopes([
+                'pages_show_list',
+                'pages_read_engagement',
+                'leads_retrieval',
+                'business_management',
+            ])
             ->redirect();
     }
 
