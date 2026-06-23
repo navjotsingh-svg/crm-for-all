@@ -49,10 +49,11 @@ class MetaOAuthController extends Controller
 
         try {
             $socialUser = Socialite::driver('facebook')->stateless()->user();
-        } catch (\Throwable) {
+        } catch (\Throwable $e) {
             dd([
                 'message' => $e->getMessage(),
-                'trace' => $e->getTraceAsString(),
+                'file' => $e->getFile(),
+                'line' => $e->getLine(),
             ]);
 
            // return redirect()->route('integrations.meta')->with('error', 'Facebook login failed. Please try again.');
