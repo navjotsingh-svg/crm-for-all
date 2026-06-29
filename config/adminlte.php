@@ -371,12 +371,6 @@ return [
         'can'  => 'receptionist',
     ],
     [
-        'text' => 'Reception',
-        'url'  => 'reception',
-        'icon' => 'fas fa-concierge-bell',
-        'can'  => 'admin',
-    ],
-    [
         'text' => 'Reports',
         'url'  => 'reports',
         'icon' => 'fas fa-chart-bar',
@@ -488,6 +482,12 @@ return [
         'text' => 'Status',
         'url'  => 'status',
         'icon' => 'fas fa-info-circle',
+        'can'  => 'admin',
+    ],
+    [
+        'text' => 'Reception',
+        'url'  => 'reception',
+        'icon' => 'fas fa-concierge-bell',
         'can'  => 'admin',
     ],
     [
