@@ -104,6 +104,26 @@ class User extends Authenticatable
         return $this->isStaff() && $this->staff_level === 'senior';
     }
 
+    public function isReceptionist(): bool
+    {
+        return $this->isStaff() && $this->staff_level === 'receptionist';
+    }
+
+    public function isSalesAgent(): bool
+    {
+        return $this->isStaff() && ! $this->isReceptionist();
+    }
+
+    public function canAccessReception(): bool
+    {
+        return $this->isTenantAdmin() || $this->isReceptionist();
+    }
+
+    public function canManageReception(): bool
+    {
+        return $this->isTenantAdmin();
+    }
+
     /** Agency admin / sales manager / senior staff — full lead pipeline for the company. */
     public function canManageAllLeads(): bool
     {
@@ -125,6 +145,52 @@ class User extends Authenticatable
         return config('staff.levels.'.$this->staff_level, ucfirst($this->staff_level ?? 'agent'));
     }
 
+    public function staffTypeKey(): string
+    {
+        if ($this->isSalesManager()) {
+            return 'sales_manager';
+        }
+
+        if ($this->isReceptionist()) {
+            return 'receptionist';
+        }
+
+        if ($this->isSeniorStaff()) {
+            return 'senior_agent';
+        }
+
+        return 'sales_agent';
+    }
+
+    public function staffTypeLabel(): string
+    {
+        if ($this->isSalesManager()) {
+            return config('staff.types.sales_manager.label', 'Sales Manager');
+        }
+
+        return config('staff.types.'.$this->staffTypeKey().'.label', $this->staffLevelLabel() ?? 'Staff');
+    }
+
+    public static function staffTypeFromRoleLevel(string $role, ?string $staffLevel): string
+    {
+        if ($role === 'sales_manager') {
+            return 'sales_manager';
+        }
+
+        return match ($staffLevel) {
+            'senior' => 'senior_agent',
+            'receptionist' => 'receptionist',
+            default => 'sales_agent',
+        };
+    }
+
+    public static function resolveStaffType(string $type): array
+    {
+        $types = config('staff.types', []);
+
+        return $types[$type] ?? $types[config('staff.default_type', 'sales_agent')];
+    }
+
     public function isSuperAdmin(): bool
     {
         return $this->role === 'super_admin';
@@ -142,7 +208,9 @@ class User extends Authenticatable
             'organization' => 'Channel Partner',
             'admin' => 'Agency Administrator',
             'sales_manager' => 'Sales Manager',
-            'staff' => $this->isSeniorStaff() ? 'Senior Agent' : 'Sales Agent',
+            'staff' => $this->isReceptionist()
+                ? 'Receptionist'
+                : ($this->isSeniorStaff() ? 'Senior Agent' : 'Sales Agent'),
             default => ucfirst(str_replace('_', ' ', $this->role ?? 'user')),
         };
     }

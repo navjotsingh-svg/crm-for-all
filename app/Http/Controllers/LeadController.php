@@ -43,7 +43,12 @@ class LeadController extends Controller
             $query->where('company_id', auth()->user()->company_id);
         }
 
-        return $query->where('role', 'staff')->where('is_active', true);
+        return $query->where('role', 'staff')
+            ->where('is_active', true)
+            ->where(function ($q) {
+                $q->whereNull('staff_level')
+                    ->orWhereIn('staff_level', ['agent', 'senior']);
+            });
     }
 
     private function leadFormData(bool $canManageLeads): array

@@ -1,3 +1,14 @@
+@php
+    $staff = $staff ?? null;
+    $staffTypes = config('staff.types', []);
+    $selectedType = old('staff_type');
+    if ($selectedType === null && $staff) {
+        $selectedType = \App\Models\User::staffTypeFromRoleLevel($staff->role, $staff->staff_level);
+    }
+    $selectedType = $selectedType ?? config('staff.default_type', 'sales_agent');
+    $selectedDescription = $staffTypes[$selectedType]['description'] ?? '';
+@endphp
+
 <div class="row">
     <div class="col-md-6 form-group mb-3">
         <label>Name *</label>
@@ -5,7 +16,7 @@
     </div>
     <div class="col-md-6 form-group mb-3">
         <label>Email *</label>
-        <input name="email" type="email" class="form-control" value="{{ old('email', $staff->email ?? '') }}" required>
+        <input type="email" name="email" class="form-control" value="{{ old('email', $staff->email ?? '') }}" required>
     </div>
     @include('partials.password-field-with-generate', [
         'fieldName' => 'password',
@@ -13,21 +24,18 @@
         'label' => 'Password',
         'staff' => $staff ?? null,
     ])
-    <div class="col-md-6 form-group mb-3">
-        <label>Role</label>
-        <select name="role" class="form-control custom-select" required>
-            <option value="staff" @selected(old('role', $staff->role ?? 'staff') === 'staff')>Sales Executive</option>
-            <option value="sales_manager" @selected(old('role', $staff->role ?? 'staff') === 'sales_manager')>Sales Manager (manage all leads)</option>
-        </select>
-    </div>
-    <div class="col-md-6 form-group mb-3">
-        <label>Permission level</label>
-        <select name="staff_level" class="form-control custom-select">
-            @foreach(config('staff.levels', []) as $key => $label)
-            <option value="{{ $key }}" @selected(old('staff_level', $staff->staff_level ?? config('staff.default_level', 'agent')) === $key)>{{ $label }}</option>
+    <div class="col-md-12 form-group mb-3">
+        <label>Staff type <span class="text-danger">*</span></label>
+        <select name="staff_type" id="staffTypeSelect" class="form-control custom-select" required>
+            @foreach($staffTypes as $key => $type)
+            <option value="{{ $key }}"
+                data-description="{{ $type['description'] ?? '' }}"
+                @selected($selectedType === $key)>
+                {{ $type['label'] ?? $key }}
+            </option>
             @endforeach
         </select>
-        <small class="text-muted">Senior staff can view and assign all company leads.</small>
+        <small class="text-muted d-block mt-2" id="staffTypeDescription">{{ $selectedDescription }}</small>
     </div>
     @if(isset($staff))
     <div class="col-md-6 form-group mb-3 d-flex align-items-end">
@@ -38,3 +46,15 @@
     </div>
     @endif
 </div>
+
+@once
+<script>
+document.getElementById('staffTypeSelect')?.addEventListener('change', function () {
+    var option = this.options[this.selectedIndex];
+    var desc = document.getElementById('staffTypeDescription');
+    if (desc) {
+        desc.textContent = option.getAttribute('data-description') || '';
+    }
+});
+</script>
+@endonce

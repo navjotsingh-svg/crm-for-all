@@ -21,7 +21,7 @@
             <tr>
                 <th>Name</th>
                 <th>Email</th>
-                <th>Level</th>
+                <th>Staff type</th>
                 <th>Status</th>
                 <th></th>
             </tr>
@@ -31,7 +31,7 @@
         <tr>
             <td>{{ $s->name }}</td>
             <td>{{ $s->email }}</td>
-            <td>{{ $s->staffLevelLabel() }}</td>
+            <td>{{ $s->staffTypeLabel() }}</td>
             <td>{{ $s->is_active ? 'Active' : 'Inactive' }}</td>
             <td><a href="{{ route('organization.companies.staff.edit', [$company, $s]) }}" class="btn btn-sm btn-primary">Edit</a></td>
         </tr>

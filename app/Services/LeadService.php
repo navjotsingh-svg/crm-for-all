@@ -151,7 +151,7 @@ class LeadService
         }
 
         $assigneeId = ! empty($data['user_id']) ? (int) $data['user_id'] : null;
-        if ($user?->isStaff() && ! $user->canManageAllLeads()) {
+        if ($user?->isStaff() && ! $user->canManageAllLeads() && ! $user->isReceptionist()) {
             $assigneeId = $user->id;
         }
 

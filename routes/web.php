@@ -199,6 +199,20 @@ Route::middleware(['auth', 'tenant'])->group(function () {
     Route::post('/tasks/{task}/complete', [\App\Http\Controllers\LeadTaskController::class, 'complete'])->name('tasks.complete');
     Route::get('/tasks/reminders/pending', [\App\Http\Controllers\LeadTaskController::class, 'pendingReminders'])->name('tasks.reminders.pending');
     Route::post('/tasks/{task}/reminders/ack', [\App\Http\Controllers\LeadTaskController::class, 'acknowledgeReminder'])->name('tasks.reminders.ack');
+
+    Route::middleware('can:reception_access')->group(function () {
+        Route::get('/reception', [\App\Http\Controllers\ReceptionController::class, 'index'])->name('reception.index');
+        Route::post('/reception', [\App\Http\Controllers\ReceptionController::class, 'store'])->name('reception.store');
+        Route::patch('/reception/{visit}/status', [\App\Http\Controllers\ReceptionController::class, 'updateStatus'])->name('reception.update-status');
+        Route::post('/reception/{visit}/convert', [\App\Http\Controllers\ReceptionController::class, 'convert'])->name('reception.convert');
+        Route::get('/reception/{visit}/edit-form', [\App\Http\Controllers\ReceptionController::class, 'editForm'])->name('reception.edit-form');
+        Route::post('/reception/{visit}', [\App\Http\Controllers\ReceptionController::class, 'update'])->name('reception.update');
+        Route::get('/reception/lookup-phone', [\App\Http\Controllers\ReceptionController::class, 'lookupPhone'])->name('reception.lookup-phone');
+    });
+
+    Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
+    Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
+    Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 });
 
 /* Tenant CRM — agents */
@@ -218,10 +232,7 @@ Route::middleware(['auth', 'staff', 'tenant'])->group(function () {
     Route::get('new-leads', [LeadController::class, 'allNewLeads'])->name('new-leads');
     Route::get('staff-project-leads/{id}', [LeadController::class, 'projectLeads'])->name('staff-project-leads');
     Route::get('staff-status-leads/{id}', [LeadController::class, 'statusLeads'])->name('staff-status-leads');
-    Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::get('/complete-follow-up/{id}', [LeadController::class, 'completeFollowUp'])->name('complete-follow-up');
-    Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
-    Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
     Route::get('/my-activity', [StaffActivityController::class, 'index'])->name('my-activity');
     Route::get('/staff/property-links', [ProjectShareController::class, 'index'])->name('staff.property-links.index');
     Route::post('staff/leads/{id}/calls', [LeadActivityController::class, 'storeCall'])->name('leads.calls.store');

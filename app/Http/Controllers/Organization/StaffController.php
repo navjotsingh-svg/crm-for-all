@@ -43,7 +43,7 @@ class StaffController extends Controller
             'password' => 'nullable|string|min:8',
             'generate_password' => 'sometimes|boolean',
             'send_credentials_email' => 'sometimes|boolean',
-            'staff_level' => 'nullable|in:'.implode(',', array_keys(config('staff.levels', ['agent' => '', 'senior' => '']))),
+            'staff_type' => 'required|in:'.implode(',', array_keys(config('staff.types', []))),
         ]);
 
         try {
@@ -83,7 +83,7 @@ class StaffController extends Controller
             'password' => 'nullable|string|min:8',
             'send_credentials_email' => 'sometimes|boolean',
             'is_active' => 'boolean',
-            'staff_level' => 'nullable|in:'.implode(',', array_keys(config('staff.levels', ['agent' => '', 'senior' => '']))),
+            'staff_type' => 'required|in:'.implode(',', array_keys(config('staff.types', []))),
         ]);
 
         $staff = $staffService->updateStaff($staff, array_merge($request->all(), [

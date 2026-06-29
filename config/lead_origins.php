@@ -35,5 +35,6 @@ return [
         'linkedin' => 'LinkedIn',
         'whatsapp' => 'WhatsApp',
         'capture_form' => 'Lead Capture Form',
+        'walk_in' => 'Walk-in',
     ],
 ];

@@ -36,6 +36,10 @@ class AuthenticatedSessionController extends Controller
             return redirect()->intended(route('organization.dashboard', absolute: false));
         }
 
+        if (auth()->user()->isReceptionist()) {
+            return redirect()->intended(route('reception.index', absolute: false));
+        }
+
         if (in_array(auth()->user()->role, ['staff', 'sales_manager'], true)) {
             return redirect()->intended(route('company-dashboard', absolute: false));
         }

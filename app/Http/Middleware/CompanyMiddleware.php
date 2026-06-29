@@ -9,7 +9,11 @@ class CompanyMiddleware
 {
     public function handle(Request $request, Closure $next)
     {
-        if (!auth()->check() || ! in_array(auth()->user()->role, ['staff', 'sales_manager'], true)) {
+        if (! auth()->check() || ! in_array(auth()->user()->role, ['staff', 'sales_manager'], true)) {
+            abort(403, 'Unauthorized');
+        }
+
+        if (auth()->user()->isReceptionist()) {
             abort(403, 'Unauthorized');
         }
 

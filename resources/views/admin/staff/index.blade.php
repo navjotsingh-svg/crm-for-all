@@ -105,8 +105,7 @@
                 <tr>
                     <th>Name</th>
                     <th>Email</th>
-                    <th>Role</th>
-                    <th>Level</th>
+                    <th>Staff type</th>
                     <th>Status</th>
                     <th class="text-right">Actions</th>
                 </tr>
@@ -117,20 +116,10 @@
                     <td class="font-weight-bold">{{ $s->name }}</td>
                     <td>{{ $s->email }}</td>
                     <td>
-                        @if($s->role === 'sales_manager')
-                        <span class="badge badge-primary">Sales Manager</span>
-                        @else
-                        <span class="text-muted">Sales Executive</span>
-                        @endif
-                    </td>
-                    <td>
-                        @if($s->role === 'sales_manager')
-                        <span class="text-muted">—</span>
-                        @elseif($s->isSeniorStaff())
-                        <span class="badge badge-info">{{ $s->staffLevelLabel() }}</span>
-                        @else
-                        <span class="text-muted">{{ $s->staffLevelLabel() }}</span>
-                        @endif
+                        @php $typeKey = $s->staffTypeKey(); @endphp
+                        <span class="badge {{ $typeKey === 'sales_manager' ? 'badge-primary' : ($typeKey === 'receptionist' ? 'badge-secondary' : ($typeKey === 'senior_agent' ? 'badge-info' : 'badge-light')) }}">
+                            {{ $s->staffTypeLabel() }}
+                        </span>
                     </td>
                     <td>
                         @if($s->is_active)<span class="crm-badge-active">Active</span>

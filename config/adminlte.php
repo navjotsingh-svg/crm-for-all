@@ -363,6 +363,19 @@ return [
     ['header' => 'CRM', 'can' => 'admin'],
     ['header' => 'CRM', 'can' => 'sales_manager'],
     ['header' => 'CRM', 'can' => 'staff'],
+    ['header' => 'RECEPTION', 'can' => 'receptionist'],
+    [
+        'text' => 'Visitor desk',
+        'url'  => 'reception',
+        'icon' => 'fas fa-concierge-bell',
+        'can'  => 'receptionist',
+    ],
+    [
+        'text' => 'Reception',
+        'url'  => 'reception',
+        'icon' => 'fas fa-concierge-bell',
+        'can'  => 'admin',
+    ],
     [
         'text' => 'Reports',
         'url'  => 'reports',

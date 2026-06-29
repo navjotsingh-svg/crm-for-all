@@ -45,15 +45,7 @@ class StaffService
             throw new RuntimeException('Staff seat limit reached. Purchase an extra seat to add another team member.');
         }
 
-        $role = $data['role'] ?? 'staff';
-        if (! in_array($role, ['staff', 'sales_manager'], true)) {
-            $role = 'staff';
-        }
-
-        $level = $data['staff_level'] ?? config('staff.default_level', 'agent');
-        if (! array_key_exists($level, config('staff.levels', []))) {
-            $level = config('staff.default_level', 'agent');
-        }
+        [$role, $level] = $this->resolveRoleAndLevel($data);
 
         $plainPassword = $this->resolvePlainPassword($data);
 
@@ -62,7 +54,7 @@ class StaffService
             'email' => $data['email'],
             'password' => Hash::make($plainPassword),
             'role' => $role,
-            'staff_level' => $role === 'staff' ? $level : config('staff.default_level', 'agent'),
+            'staff_level' => $level,
             'company_id' => $company->id,
             'organization_id' => null,
             'is_active' => $data['is_active'] ?? true,
@@ -83,22 +75,14 @@ class StaffService
             'email' => $data['email'],
         ]);
 
-        if (array_key_exists('role', $data) && in_array($data['role'], ['staff', 'sales_manager'], true)) {
-            $staff->role = $data['role'];
-            if ($staff->role === 'sales_manager') {
-                $staff->staff_level = config('staff.default_level', 'agent');
-            }
+        if (array_key_exists('staff_type', $data) || array_key_exists('role', $data)) {
+            [$role, $level] = $this->resolveRoleAndLevel($data);
+            $staff->role = $role;
+            $staff->staff_level = $level;
         }
 
         if (array_key_exists('is_active', $data)) {
             $staff->is_active = (bool) $data['is_active'];
-        }
-
-        if (array_key_exists('staff_level', $data) && $staff->isStaff()) {
-            $level = $data['staff_level'];
-            if (array_key_exists($level, config('staff.levels', []))) {
-                $staff->staff_level = $level;
-            }
         }
 
         if (! empty($data['password'])) {
@@ -177,6 +161,35 @@ class StaffService
     private function shouldSendCredentialsEmail(array $data): bool
     {
         return filter_var($data['send_credentials_email'] ?? false, FILTER_VALIDATE_BOOLEAN);
+    }
+
+    /**
+     * @return array{0: string, 1: string} role, staff_level
+     */
+    private function resolveRoleAndLevel(array $data): array
+    {
+        $typeKey = $data['staff_type'] ?? null;
+        if ($typeKey && array_key_exists($typeKey, config('staff.types', []))) {
+            $mapped = User::resolveStaffType($typeKey);
+
+            return [$mapped['role'], $mapped['staff_level']];
+        }
+
+        $role = $data['role'] ?? 'staff';
+        if (! in_array($role, ['staff', 'sales_manager'], true)) {
+            $role = 'staff';
+        }
+
+        $level = $data['staff_level'] ?? config('staff.default_level', 'agent');
+        if (! array_key_exists($level, config('staff.levels', []))) {
+            $level = config('staff.default_level', 'agent');
+        }
+
+        if ($role === 'sales_manager') {
+            $level = config('staff.default_level', 'agent');
+        }
+
+        return [$role, $level];
     }
 
     public function staffForCompany(Company $company)

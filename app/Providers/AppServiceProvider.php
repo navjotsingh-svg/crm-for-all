@@ -62,7 +62,7 @@ class AppServiceProvider extends ServiceProvider
         });
 
         Gate::define('staff', function ($user) {
-            return in_array($user->role, ['staff', 'sales_manager'], true);
+            return in_array($user->role, ['staff', 'sales_manager'], true) && ! $user->isReceptionist();
         });
 
         Gate::define('convert_leads', function ($user) {
@@ -70,7 +70,15 @@ class AppServiceProvider extends ServiceProvider
         });
 
         Gate::define('agent', function ($user) {
-            return $user->role === 'staff';
+            return $user->isSalesAgent();
+        });
+
+        Gate::define('receptionist', function ($user) {
+            return $user->isReceptionist();
+        });
+
+        Gate::define('reception_access', function ($user) {
+            return $user->canAccessReception();
         });
     }
 
