@@ -240,6 +240,17 @@ class LeadController extends Controller
 
 public function index(Request $request)
 {
+    $viewData = $this->leadIndexViewData($request);
+
+    if ($request->ajax()) {
+        return response()->view('partials.leads-list-ajax', $viewData);
+    }
+
+    return view($viewData['isAdmin'] ? 'admin_leads.index' : 'leads.index', $viewData);
+}
+
+private function leadIndexViewData(Request $request): array
+{
     $canManageLeads = $this->canManageLeads();
     $isAdmin = auth()->user()->role === 'admin';
     $perPage = (int) $request->input('per_page', 15);
@@ -292,12 +303,12 @@ public function index(Request $request)
     $columnCatalog = array_values($columnService->catalog($canManageLeads));
     $taskAssignableUsers = app(\App\Services\LeadTaskService::class)->assignableUsers(auth()->user());
 
-    return view($isAdmin ? 'admin_leads.index' : 'leads.index', compact(
+    return compact(
         'leads', 'users', 'projects', 'cities', 'sourceOptions', 'originOptions', 'statusOptions',
         'stateOptions', 'budgetOptions', 'stageOptions', 'propertyTypeOptions',
         'stats', 'statusBreakdown', 'filteredTotal', 'isAdmin', 'canManageLeads',
         'listColumns', 'columnCatalog', 'taskAssignableUsers', 'captureFormOptions'
-    ));
+    );
 }
 
 public function projectLeads($id)
