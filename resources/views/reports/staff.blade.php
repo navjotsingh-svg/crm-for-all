@@ -14,7 +14,7 @@
         <div class="hero-inner d-flex flex-wrap justify-content-between align-items-center gap-3">
             <div>
                 <h2>Staff performance</h2>
-                <p class="mb-0">Compare calls, WhatsApp, follow-ups, and site visits across your team.</p>
+                <p class="mb-0">Compare calls, WhatsApp, follow-ups, and meetings across your team.</p>
             </div>
             <div class="crm-dash-date text-end">
                 <i class="fas fa-calendar-alt mr-1"></i>

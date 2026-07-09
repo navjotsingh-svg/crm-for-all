@@ -20,6 +20,14 @@
                 <input name="company_name" class="form-control" value="{{ old('company_name') }}" required>
             </div>
             <div class="col-md-6 form-group mb-3">
+                <label>Industry *</label>
+                <select name="industry" class="form-control" required>
+                    @foreach($industries as $key => $profile)
+                    <option value="{{ $key }}" @selected(old('industry', $defaultIndustry) === $key)>{{ $profile['name'] }}</option>
+                    @endforeach
+                </select>
+            </div>
+            <div class="col-md-6 form-group mb-3">
                 <label>Plan</label>
                 <select name="plan_slug" class="form-control">
                     @foreach($plans as $plan)

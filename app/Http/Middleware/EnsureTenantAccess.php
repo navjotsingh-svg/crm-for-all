@@ -21,13 +21,13 @@ class EnsureTenantAccess
         }
 
         if (! $user->company_id) {
-            abort(403, 'Your account is not linked to an agency. Contact support.');
+            abort(403, 'Your account is not linked to a company. Contact support.');
         }
 
         $company = $user->company;
 
         if (! $company || ! $company->is_active) {
-            abort(403, 'Your agency account is inactive.');
+            abort(403, 'Your company account is inactive.');
         }
 
         if (! $company->hasActiveSubscription()) {

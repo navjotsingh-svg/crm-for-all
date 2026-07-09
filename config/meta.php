@@ -3,7 +3,7 @@
 return [
     'graph_version' => env('META_GRAPH_VERSION', 'v21.0'),
 
-    'verify_token' => env('META_VERIFY_TOKEN', 'realstate_crm_verify'),
+    'verify_token' => env('META_VERIFY_TOKEN', 'genalcrm_verify'),
 
     'access_token' => env('META_PAGE_ACCESS_TOKEN'),
 

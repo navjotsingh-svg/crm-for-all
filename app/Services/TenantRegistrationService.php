@@ -22,6 +22,7 @@ class TenantRegistrationService
             $company = Company::create([
                 'name' => $data['company_name'],
                 'slug' => $slug,
+                'industry' => $data['industry'] ?? config('industries.default', 'general'),
                 'email' => $data['email'],
                 'phone' => $data['phone'] ?? null,
                 'plan_id' => $plan?->id,

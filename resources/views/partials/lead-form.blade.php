@@ -132,7 +132,7 @@
             </select>
         </div>
         <div class="col-md-4 crm-form-field mb-3">
-            <label>Property type</label>
+            <label>{{ config('crm.labels.property_type', 'Category') }}</label>
             <select name="property_type" class="form-control custom-select">
                 <option value="">Select type</option>
                 @foreach($propertyTypes as $type)
@@ -182,7 +182,7 @@
         </div>
         <div class="col-md-8 crm-form-field mb-3">
             <label>Remark</label>
-            <input type="text" name="remark" class="form-control" value="{{ old('remark') }}" placeholder="e.g. Call back about site visit">
+            <input type="text" name="remark" class="form-control" value="{{ old('remark') }}" placeholder="e.g. Call back about meeting">
         </div>
     </div>
 </div>

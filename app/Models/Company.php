@@ -12,6 +12,7 @@ class Company extends Model
         'organization_id',
         'name',
         'slug',
+        'industry',
         'domain',
         'email',
         'phone',
@@ -113,5 +114,15 @@ class Company extends Model
     public function getRouteKeyName(): string
     {
         return 'slug';
+    }
+
+    public function hasModule(string $module): bool
+    {
+        return app(\App\Services\IndustryService::class)->companyHasModule($this, $module);
+    }
+
+    public function industryName(): string
+    {
+        return app(\App\Services\IndustryService::class)->profileFor($this)['name'] ?? 'General';
     }
 }

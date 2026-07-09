@@ -3,7 +3,7 @@
 return [
     'purposes' => [
         'enquiry' => 'General enquiry',
-        'site_visit' => 'Site visit',
+        'site_visit' => 'Meeting',
         'meeting' => 'Meeting with agent',
         'document' => 'Document / paperwork',
         'other' => 'Other',

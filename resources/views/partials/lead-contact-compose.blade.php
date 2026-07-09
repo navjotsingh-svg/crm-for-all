@@ -3,7 +3,7 @@
     $whatsappPrimary = $lead->phone ? $leadService->whatsappIntlNumber($lead->phone) : null;
     $whatsappAlt = $lead->alternate_phone ? $leadService->whatsappIntlNumber($lead->alternate_phone) : null;
     $defaultWaGreeting = "Hi {$lead->name},\n\n";
-    $defaultEmailSubject = 'Regarding your property inquiry' . ($lead->project ? ' — '.$lead->project : '');
+    $defaultEmailSubject = config('crm.labels.email_inquiry_subject', 'Regarding your inquiry') . ($lead->project ? ' — '.$lead->project : '');
     $defaultEmailBody = "Hi {$lead->name},\n\n";
 @endphp
 

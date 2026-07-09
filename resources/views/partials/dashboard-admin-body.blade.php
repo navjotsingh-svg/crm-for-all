@@ -74,7 +74,7 @@
                 <a href="{{ route('reports.index') }}" class="crm-stat-card crm-stat-card--compact crm-gradient-teal d-block">
                     <span class="stat-glow"></span>
                     <div class="stat-body">
-                        <div class="stat-label">Site visits</div>
+                        <div class="stat-label">Meetings</div>
                         <p class="stat-value">{{ number_format($todayMetrics['visits'] ?? 0) }}</p>
                         <div class="stat-sub">{{ $todayMetrics['visits_completed'] ?? 0 }} completed</div>
                     </div>
@@ -244,7 +244,7 @@
                                 <span class="lbl">WhatsApp today</span>
                             </div>
                         </a>
-                        <a href="{{ route('reports.activity-today', ['type' => 'visits']) }}" class="crm-report-metric crm-report-metric--link" title="View today's site visits">
+                        <a href="{{ route('reports.activity-today', ['type' => 'visits']) }}" class="crm-report-metric crm-report-metric--link" title="View today's meetings">
                             <i class="fas fa-map-marker-alt"></i>
                             <div>
                                 <span class="val">{{ $reportTotals['visits_today'] ?? 0 }}</span>
@@ -306,7 +306,7 @@
             <div class="crm-activity-card tone-visits">
                 <div class="tile-icon-wrap"><i class="fas fa-map-marker-alt"></i></div>
                 <div class="tile-count">{{ $teamToday['visits'] }}</div>
-                <div class="tile-sub">Site visits today</div>
+                <div class="tile-sub">Meetings today</div>
             </div>
         </div>
         <div class="col-6 col-md-3 mb-3">

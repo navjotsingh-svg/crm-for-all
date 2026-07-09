@@ -2,12 +2,11 @@
 
 return [
     'stages' => [
-        'Requirement',
+        'Discovery',
         'Qualification',
-        'Options shared',
-        'Site visit',
+        'Proposal',
+        'Meeting',
         'Negotiation',
-        'Booking',
         'Closed won',
         'Closed lost',
     ],

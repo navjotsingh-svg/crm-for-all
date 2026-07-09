@@ -681,11 +681,11 @@
                     </span>
                 </a>
                 <h1>Your <em>{{ config('saas.tagline') }}</em></h1>
-                <p class="lead">Sign in to manage leads, follow-ups, site visits, and your sales team — all in one place.</p>
+                <p class="lead">Sign in to manage leads, follow-ups, meetings, and your sales team — all in one place.</p>
                 <ul class="auth-features">
                     <li>
                         <span class="feat-icon"><i class="fas fa-building"></i></span>
-                        <span>Multi-agency workspaces with role-based access</span>
+                        <span>Multi-company workspaces with role-based access</span>
                     </li>
                     <li>
                         <span class="feat-icon"><i class="fab fa-meta"></i></span>

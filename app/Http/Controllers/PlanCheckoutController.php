@@ -17,7 +17,7 @@ class PlanCheckoutController extends Controller
     {
         $company = auth()->user()->company;
 
-        abort_unless($company, 403, 'Your account is not linked to an agency.');
+        abort_unless($company, 403, 'Your account is not linked to a company.');
 
         return $this->billingView($company, $limits, $checkout, null);
     }

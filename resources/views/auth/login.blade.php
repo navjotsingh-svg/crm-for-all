@@ -5,7 +5,7 @@
 @section('content')
 <div class="auth-card">
     <h2>Welcome back</h2>
-    <p class="auth-sub">Sign in to your agency workspace to continue.</p>
+    <p class="auth-sub">Sign in to your workspace to continue.</p>
 
     @if(session('status'))
     <div class="auth-alert auth-alert-success">
@@ -34,7 +34,7 @@
                     id="email"
                     value="{{ old('email') }}"
                     class="{{ $errors->has('email') ? 'is-invalid' : '' }}"
-                    placeholder="you@agency.com"
+                    placeholder="you@company.com"
                     required
                     autofocus
                     autocomplete="username"
@@ -85,7 +85,7 @@
     <div class="auth-divider">or</div>
 
     <div class="auth-footer-links">
-        New agency? Start your {{ config('saas.trial_days') }}-day free trial
+        New here? Start your {{ config('saas.trial_days') }}-day free trial
         <a href="{{ route('tenant.register') }}" class="auth-trial-cta">
             <i class="fas fa-rocket"></i> Create your workspace
         </a>

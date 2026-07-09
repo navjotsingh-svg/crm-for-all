@@ -2,10 +2,10 @@
 
 return [
     /** Statuses counted as successful / high-quality outcome */
-    'won_statuses' => ['Booked', 'Ready to Invest'],
+    'won_statuses' => ['Closed Won', 'Qualified'],
 
     /** Strong pipeline — likely to close */
-    'hot_statuses' => ['Negotiation', 'Site Visit', 'Interested', 'Ready to Invest'],
+    'hot_statuses' => ['Negotiation', 'Meeting', 'Interested', 'Qualified'],
 
     /** Low intent */
     'cold_statuses' => ['Dead', 'Cold', 'Not connected', 'On Hold'],
@@ -17,10 +17,10 @@ return [
         'Cold' => 8,
         'Exploring' => 18,
         'Interested' => 32,
-        'Ready to Invest' => 48,
-        'Site Visit' => 40,
+        'Qualified' => 48,
+        'Meeting' => 40,
         'Negotiation' => 45,
-        'Booked' => 55,
+        'Closed Won' => 55,
         'On Hold' => 12,
         'Dead' => 0,
     ],

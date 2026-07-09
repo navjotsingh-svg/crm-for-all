@@ -12,10 +12,10 @@ class AdminUserSeeder extends Seeder
      */
     public function run(): void
     {
-        $company = \App\Models\Company::where('slug', 'default-agency')->first();
+        $company = \App\Models\Company::where('slug', 'default-company')->first();
 
         \App\Models\User::updateOrCreate(
-            ['email' => 'admin@girafe.com'],
+            ['email' => 'admin@genalcrm.local'],
             [
                 'name' => 'Admin',
                 'password' => bcrypt('admin123'),

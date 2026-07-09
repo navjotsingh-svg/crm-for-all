@@ -152,7 +152,7 @@
                     </div>
                     <p class="small text-muted mb-0 mt-3 text-center">
                         <i class="fas fa-calendar-check mr-1"></i>
-                        {{ $s['visits_scheduled'] }} site visit(s) scheduled from today onward
+                        {{ $s['visits_scheduled'] }} meeting(s) scheduled from today onward
                     </p>
                 </div>
             </div>
@@ -245,7 +245,7 @@
                     'showNotes' => false,
                 ])
             @empty
-            <p class="text-muted text-center py-4 mb-0">No site visits in this date range.</p>
+            <p class="text-muted text-center py-4 mb-0">No meetings in this date range.</p>
             @endforelse
         </div>
     </div>

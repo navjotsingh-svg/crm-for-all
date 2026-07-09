@@ -62,7 +62,7 @@
             </div>
             <div class="crm-field-group">
                 <label class="crm-field-label" for="follow_remark_{{ $lead->id }}">Remark</label>
-                <input type="text" name="remark" id="follow_remark_{{ $lead->id }}" class="form-control form-control-sm" placeholder="e.g. Call back about site visit">
+                <input type="text" name="remark" id="follow_remark_{{ $lead->id }}" class="form-control form-control-sm" placeholder="e.g. Call back about meeting">
             </div>
             <button type="submit" class="btn btn-sm btn-block crm-lead-submit tone-followup-btn">Schedule</button>
         </form>

@@ -1,5 +1,8 @@
 <?php
 
+$crmSaasName = env('SAAS_NAME', 'GenalCRM');
+$crmSaasLogo = '/' . ltrim(env('SAAS_LOGO_PATH', 'img/realtyiq-logo.png'), '/');
+
 $crmThemeCss = 'css/crm-adminlte.css';
 $crmThemeCssFile = public_path($crmThemeCss);
 if (is_readable($crmThemeCssFile)) {
@@ -20,7 +23,7 @@ return [
     |
     */
 
-    'title' => 'RealtyIQ',
+    'title' => $crmSaasName,
     'title_prefix' => '',
     'title_postfix' => '',
 
@@ -69,11 +72,11 @@ return [
     |
     */
 
-    'logo_img' => '/img/realtyiq-logo.png',
+    'logo_img' => $crmSaasLogo,
     'logo_img_class' => 'brand-image crm-brand-img-full',
     'logo_img_xl' => null,
     'logo_img_xl_class' => 'brand-image-xs',
-    'logo_img_alt' => 'RealtyIQ',
+    'logo_img_alt' => $crmSaasName,
 
     /*
     |--------------------------------------------------------------------------
@@ -91,8 +94,8 @@ return [
     'auth_logo' => [
         'enabled' => false,
         'img' => [
-            'path' => 'img/realtyiq-logo.png',
-            'alt' => 'RealtyIQ',
+            'path' => ltrim($crmSaasLogo, '/'),
+            'alt' => $crmSaasName,
             'class' => '',
             'width' => 50,
             'height' => 50,
@@ -118,8 +121,8 @@ return [
         'enabled' => true,
         'mode' => 'fullscreen',
         'img' => [
-            'path' => 'img/realtyiq-logo.png',
-            'alt' => 'RealtyIQ',
+            'path' => ltrim($crmSaasLogo, '/'),
+            'alt' => $crmSaasName,
             'effect' => 'animation__shake',
             'width' => 60,
             'height' => 60,
@@ -369,12 +372,14 @@ return [
         'url'  => 'reception',
         'icon' => 'fas fa-concierge-bell',
         'can'  => 'receptionist',
+        'industry_module' => 'reception',
     ],
     [
         'text' => 'Reports',
         'url'  => 'reports',
         'icon' => 'fas fa-chart-bar',
         'can'  => 'admin',
+        'industry_module' => 'reports',
     ],
     [
         'text' => 'Billing',
@@ -393,6 +398,7 @@ return [
         'url'  => 'admin/lead-distribution',
         'icon' => 'fas fa-random',
         'can'  => 'admin',
+        'industry_module' => 'lead_distribution',
     ],
     [
         'text' => 'Dashboard',
@@ -423,6 +429,7 @@ return [
         'url'  => 'my-data',
         'icon' => 'fas fa-database',
         'can'  => 'agent',
+        'industry_module' => 'data',
     ],
     [
         'text' => 'Tasks',
@@ -441,30 +448,35 @@ return [
         'url'  => 'admin/data',
         'icon' => 'fas fa-file-import',
         'can'  => 'admin',
+        'industry_module' => 'data',
     ],
     [
         'text' => 'Data distribution',
         'url'  => 'admin/data-distribution',
         'icon' => 'fas fa-random',
         'can'  => 'admin',
+        'industry_module' => 'data',
     ],
     [
         'text' => 'View data',
         'url'  => 'view-data',
         'icon' => 'fas fa-table',
         'can'  => 'sales_manager',
+        'industry_module' => 'data',
     ],
     [
         'text' => 'Integrations',
         'url'  => 'admin/integrations',
         'icon' => 'fas fa-plug',
         'can'  => 'admin',
+        'industry_module' => 'integrations',
     ],
     [
         'text' => 'Capture forms',
         'url'  => 'capture-forms',
         'icon' => 'fas fa-clipboard-list',
         'can'  => 'admin',
+        'industry_module' => 'capture_forms',
     ],
     [
         'text' => 'Follow Up',
@@ -473,10 +485,11 @@ return [
         'can'  => 'admin',
     ],
     [
-        'text' => 'Projects',
+        'text' => 'Products',
         'url'  => 'projects',
         'icon' => 'fas fa-building',
         'can'  => 'admin',
+        'industry_module' => 'products',
     ],
     [
         'text' => 'Status',
@@ -489,12 +502,14 @@ return [
         'url'  => 'reception',
         'icon' => 'fas fa-concierge-bell',
         'can'  => 'admin',
+        'industry_module' => 'reception',
     ],
     [
-        'text' => 'Property links',
+        'text' => 'Catalog links',
         'url'  => 'staff/property-links',
         'icon' => 'fas fa-link',
         'can'  => 'staff',
+        'industry_module' => 'catalog_links',
     ],
     [
         'text' => 'My Activity',
@@ -526,6 +541,7 @@ return [
 
     'filters' => [
         JeroenNoten\LaravelAdminLte\Menu\Filters\GateFilter::class,
+        App\Menu\Filters\IndustryModuleFilter::class,
         JeroenNoten\LaravelAdminLte\Menu\Filters\HrefFilter::class,
         JeroenNoten\LaravelAdminLte\Menu\Filters\SearchFilter::class,
         JeroenNoten\LaravelAdminLte\Menu\Filters\ActiveFilter::class,

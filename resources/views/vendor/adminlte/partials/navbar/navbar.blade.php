@@ -34,6 +34,16 @@
             </span>
         </li>
 
+        @auth
+        @if(auth()->user()->role === 'admin' && auth()->user()->company_id)
+        <li class="nav-item d-flex align-items-center">
+            <button type="button" class="crm-bella-nav-btn" id="crmBellaNavBtn" title="Ask Bella" aria-label="Ask Bella AI assistant">
+                <i class="fas fa-robot"></i>
+            </button>
+        </li>
+        @endif
+        @endauth
+
         @each('adminlte::partials.navbar.menu-item', $adminlte->menu('navbar-right'), 'item')
 
         @if(Auth::user())
@@ -50,3 +60,9 @@
     </ul>
 
 </nav>
+
+@auth
+@if(auth()->user()->role === 'admin' && auth()->user()->company_id)
+    @include('partials.bella-chat-widget')
+@endif
+@endauth

@@ -268,10 +268,10 @@
     <div class="container text-center">
         <div class="mb-3">
             <span class="badge text-bg-light border" style="border-radius:999px;font-weight:800;">
-                <i class="fas fa-shield-alt me-1 text-primary"></i> Built for real estate teams
+                <i class="fas fa-shield-alt me-1 text-primary"></i> Built for sales teams in any industry
             </span>
         </div>
-        <h1 class="hero-title display-5 mb-2">Turn Real Estate Leads Into Revenue Faster</h1>
+        <h1 class="hero-title display-5 mb-2">Turn Leads Into Revenue Faster</h1>
         <p class="hero-sub lead mb-0">{{ $tagline }}</p>
 
         <div class="hero-form text-start">
@@ -291,16 +291,16 @@
             <div class="d-flex flex-wrap justify-content-between align-items-center mt-3 small text-muted">
                 <span><i class="fas fa-check-circle text-success me-1"></i>No credit card required</span>
                 <span><i class="fas fa-bolt text-warning me-1"></i>Setup in 2 minutes</span>
-                <span><i class="fas fa-lock text-primary me-1"></i>Secure workspace per agency</span>
+                <span><i class="fas fa-lock text-primary me-1"></i>Secure workspace per company</span>
             </div>
         </div>
 
         <div class="hero-badges">
             <span class="hero-badge"><i class="fab fa-facebook"></i> Meta</span>
-            <span class="hero-badge"><i class="fas fa-building"></i> 99acres</span>
-            <span class="hero-badge"><i class="fas fa-home"></i> MagicBricks</span>
             <span class="hero-badge"><i class="fab fa-google"></i> Google Ads</span>
+            <span class="hero-badge"><i class="fab fa-linkedin"></i> LinkedIn</span>
             <span class="hero-badge"><i class="fab fa-whatsapp"></i> WhatsApp</span>
+            <span class="hero-badge"><i class="fas fa-globe"></i> Website</span>
         </div>
     </div>
 </section>
@@ -310,13 +310,13 @@
         <div class="text-center mb-4">
             <div class="text-uppercase small fw-bold" style="letter-spacing:.14em;color:#b8921f;">Everything your sales team needs</div>
             <h2 class="section-title mt-2 mb-2">One CRM. One powerful action plan.</h2>
-            <p class="section-sub mb-0">Capture leads from every source, assign instantly, follow-up on time, and convert more site visits to bookings.</p>
+            <p class="section-sub mb-0">Capture leads from every source, assign instantly, follow up on time, and convert more meetings to closed deals.</p>
         </div>
 
         <div class="circle-wrap">
             <div class="row align-items-center g-4">
                 <div class="col-lg-5">
-                    <h4 class="fw-bold mb-3">From enquiry to booking — fully tracked</h4>
+                    <h4 class="fw-bold mb-3">From enquiry to close — fully tracked</h4>
                     <div class="d-grid gap-3">
                         <div class="d-flex gap-3">
                             <div class="feature-grid-icon" style="background:#ecfeff;color:#0e7490;"><i class="fas fa-inbox"></i></div>
@@ -336,14 +336,14 @@
                             <div class="feature-grid-icon" style="background:#fff7ed;color:#c2410c;"><i class="fas fa-calendar-check"></i></div>
                             <div>
                                 <div class="fw-bold">Follow-up &amp; activity timeline</div>
-                                <div class="text-muted small">Calls, WhatsApp, site visits and notes in one place.</div>
+                                <div class="text-muted small">Calls, WhatsApp, meetings and notes in one place.</div>
                             </div>
                         </div>
                         <div class="d-flex gap-3">
                             <div class="feature-grid-icon" style="background:#eef2ff;color:#4338ca;"><i class="fas fa-chart-line"></i></div>
                             <div>
                                 <div class="fw-bold">Reports that matter</div>
-                                <div class="text-muted small">Source-wise, executive-wise, project-wise conversion.</div>
+                                <div class="text-muted small">Source-wise, executive-wise, and product-wise conversion.</div>
                             </div>
                         </div>
                     </div>
@@ -356,11 +356,11 @@
                         </div>
                         <div class="orbit-pill orbit-1"><i class="fas fa-user-plus"></i><div>Leads</div></div>
                         <div class="orbit-pill orbit-2"><i class="fas fa-sitemap"></i><div>Pipeline</div></div>
-                        <div class="orbit-pill orbit-3"><i class="fas fa-calendar-alt"></i><div>Visits</div></div>
-                        <div class="orbit-pill orbit-4"><i class="fas fa-rupee-sign"></i><div>Bookings</div></div>
+                        <div class="orbit-pill orbit-3"><i class="fas fa-calendar-alt"></i><div>Meetings</div></div>
+                        <div class="orbit-pill orbit-4"><i class="fas fa-handshake"></i><div>Deals</div></div>
                         <div class="orbit-pill orbit-5"><i class="fas fa-users-cog"></i><div>Team</div></div>
                     </div>
-                    <p class="text-center text-muted small mt-3 mb-0">Designed specifically for Indian real estate agencies and builders.</p>
+                    <p class="text-center text-muted small mt-3 mb-0">Designed for sales teams across retail, services, B2B, and more.</p>
                 </div>
             </div>
         </div>
@@ -370,8 +370,8 @@
 <section class="section">
     <div class="container">
         <div class="text-center mb-4">
-            <h2 class="section-title mb-2">Built specially for real estate</h2>
-            <p class="section-sub mb-0">Not a generic CRM. Everything is tuned for property sales workflows.</p>
+            <h2 class="section-title mb-2">Built for how sales teams actually work</h2>
+            <p class="section-sub mb-0">Not bloated enterprise software. Everything is tuned for lead-to-close workflows.</p>
         </div>
 
         <div class="row g-3">
@@ -379,13 +379,13 @@
                 <div class="compare-card">
                     <div class="compare-head">
                         <div class="fw-bold"><i class="fas fa-layer-group text-primary me-2"></i>{{ $appName }} CRM</div>
-                        <span class="tag">Real estate ready</span>
+                        <span class="tag">Sales ready</span>
                     </div>
                     <ul class="compare-list">
                         <li><i class="fas fa-check-circle text-success"></i><span>Lead assignment, bulk assign &amp; senior/manager permissions</span></li>
                         <li><i class="fas fa-check-circle text-success"></i><span>Follow-up reminders + calls/WhatsApp/visits activity timeline</span></li>
                         <li><i class="fas fa-check-circle text-success"></i><span>Import from Excel / paste + Meta lead ads sync</span></li>
-                        <li><i class="fas fa-check-circle text-success"></i><span>Project-wise pipeline, reports and performance dashboards</span></li>
+                        <li><i class="fas fa-check-circle text-success"></i><span>Product-wise pipeline, reports and performance dashboards</span></li>
                     </ul>
                 </div>
             </div>
@@ -396,10 +396,10 @@
                         <span class="tag">Needs customization</span>
                     </div>
                     <ul class="compare-list">
-                        <li><i class="fas fa-times-circle text-danger"></i><span>Complex setup for real estate lead sources &amp; assignment</span></li>
-                        <li><i class="fas fa-times-circle text-danger"></i><span>Requires extra modules for visits, booking stages and reports</span></li>
+                        <li><i class="fas fa-times-circle text-danger"></i><span>Complex setup for lead sources &amp; assignment rules</span></li>
+                        <li><i class="fas fa-times-circle text-danger"></i><span>Requires extra modules for meetings, pipeline stages and reports</span></li>
                         <li><i class="fas fa-times-circle text-danger"></i><span>Multiple tools for WhatsApp, follow-ups and staff activity</span></li>
-                        <li><i class="fas fa-times-circle text-danger"></i><span>Hard to track project-wise funnels without custom work</span></li>
+                        <li><i class="fas fa-times-circle text-danger"></i><span>Hard to track product-wise funnels without custom work</span></li>
                     </ul>
                 </div>
             </div>
@@ -425,8 +425,8 @@
             <div class="col-6 col-lg-3">
                 <div class="feature-grid-card">
                     <div class="feature-grid-icon" style="background:#f0fdf4;color:#16a34a;"><i class="fas fa-building"></i></div>
-                    <div class="feature-grid-title">Projects</div>
-                    <p class="feature-grid-desc">Project-wise filters, reports, pipeline views.</p>
+                    <div class="feature-grid-title">Products</div>
+                    <p class="feature-grid-desc">Product-wise filters, reports, pipeline views.</p>
                 </div>
             </div>
             <div class="col-6 col-lg-3">
@@ -447,7 +447,7 @@
 
         <div class="cta-strip mt-4">
             <div>
-                <div class="fw-bold">Ready to transform your real estate sales operations?</div>
+                <div class="fw-bold">Ready to transform your sales operations?</div>
                 <div class="text-muted small">Start your free trial and set up your team in minutes.</div>
             </div>
             <div class="d-flex gap-2 flex-wrap">
@@ -471,7 +471,7 @@
                     <div class="testimonial-top">
                         <div class="avatar">A</div>
                         <div>
-                            <div class="fw-bold">Agency Owner</div>
+                            <div class="fw-bold">Business Owner</div>
                             <div class="text-muted small">Mumbai</div>
                         </div>
                     </div>
@@ -487,7 +487,7 @@
                             <div class="text-muted small">Pune</div>
                         </div>
                     </div>
-                    <div class="text-muted">“We can track calls, WhatsApp and visits. No more missing hot leads.”</div>
+                    <div class="text-muted">“We can track calls, WhatsApp and meetings. No more missing hot leads.”</div>
                 </div>
             </div>
             <div class="col-lg-4">
@@ -499,7 +499,7 @@
                             <div class="text-muted small">Delhi NCR</div>
                         </div>
                     </div>
-                    <div class="text-muted">“Project-wise lead tracking is clean, and importing from portals is quick.”</div>
+                    <div class="text-muted">“Product-wise lead tracking is clean, and importing from multiple sources is quick.”</div>
                 </div>
             </div>
         </div>
@@ -532,7 +532,7 @@
                         @if($ppu = $plan->pricePerUserDisplay())
                         <li class="mb-2"><i class="fas fa-check text-success me-2"></i>{{ inr($ppu) }} per staff / month</li>
                         @endif
-                        <li><i class="fas fa-check text-success me-2"></i>Unlimited leads &amp; projects</li>
+                        <li><i class="fas fa-check text-success me-2"></i>Unlimited leads &amp; products</li>
                     </ul>
                     <a href="{{ route('tenant.register', ['plan' => $plan->slug]) }}" class="btn btn-outline-primary w-100 mt-3">Get started</a>
                 </div>

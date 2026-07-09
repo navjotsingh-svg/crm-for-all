@@ -28,6 +28,7 @@ class OrganizationCompanyService
                 'organization_id' => $organization->id,
                 'name' => $data['company_name'],
                 'slug' => $this->uniqueCompanySlug($data['company_name']),
+                'industry' => $data['industry'] ?? config('industries.default', 'general'),
                 'email' => $data['company_email'] ?? $data['admin_email'],
                 'phone' => $data['company_phone'] ?? null,
                 'plan_id' => $plan?->id,

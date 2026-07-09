@@ -94,6 +94,12 @@ return new class extends Migration
             DB::statement("ALTER TABLE `{$tableName}` ADD INDEX `{$tableName}_company_id_index` (`company_id`)");
         }
 
+        if (Schema::hasTable('users') && ! Schema::hasColumn('users', 'company_id')) {
+            Schema::table('users', function (Blueprint $table) {
+                $table->foreignId('company_id')->nullable()->after('id')->constrained()->nullOnDelete();
+            });
+        }
+
         if (Schema::hasTable('plans') && ! DB::table('plans')->exists()) {
             $this->seedPlansAndDefaultTenant();
         } elseif (Schema::hasTable('companies')) {
@@ -122,7 +128,7 @@ return new class extends Migration
             return;
         }
 
-        if (Schema::hasTable('users')) {
+        if (Schema::hasTable('users') && Schema::hasColumn('users', 'company_id')) {
             DB::table('users')->whereNull('company_id')->where('role', '!=', 'super_admin')->update(['company_id' => $companyId]);
         }
         foreach (['leads', 'projects', 'statuses'] as $table) {
@@ -159,7 +165,7 @@ return new class extends Migration
             [
                 'name' => 'Professional',
                 'slug' => 'professional',
-                'description' => 'Growing real estate teams',
+                'description' => 'Growing sales teams',
                 'price_monthly' => 79,
                 'price_yearly' => 790,
                 'max_users' => 15,
@@ -213,7 +219,7 @@ return new class extends Migration
         }
 
         if ($companyId) {
-            if (Schema::hasTable('users')) {
+            if (Schema::hasTable('users') && Schema::hasColumn('users', 'company_id')) {
                 DB::table('users')->whereNull('company_id')->update(['company_id' => $companyId]);
             }
             foreach (['leads', 'projects', 'statuses'] as $table) {

@@ -624,7 +624,7 @@ body.crm-lead-drawer-open {
                     </div>
                     <div class="form-group mb-0">
                         <label>Notes</label>
-                        <textarea name="notes" rows="2" class="form-control" placeholder="Budget, BHK, referral…">{{ old('notes') }}</textarea>
+                        <textarea name="notes" rows="2" class="form-control" placeholder="Budget, category, referral…">{{ old('notes') }}</textarea>
                     </div>
                     <button type="submit" class="btn btn-primary btn-block mt-3 crm-btn-save text-white" style="border-radius:10px;">
                         <i class="fas fa-check mr-1"></i> Check in visitor
@@ -807,7 +807,7 @@ body.crm-lead-drawer-open {
                     </div>
                     <div class="form-group mb-0">
                         <label>Notes</label>
-                        <textarea name="notes" rows="3" class="form-control" placeholder="Budget, BHK, referral…">{{ old('notes') }}</textarea>
+                        <textarea name="notes" rows="3" class="form-control" placeholder="Budget, category, referral…">{{ old('notes') }}</textarea>
                     </div>
                 </div>
                 <div class="modal-footer">

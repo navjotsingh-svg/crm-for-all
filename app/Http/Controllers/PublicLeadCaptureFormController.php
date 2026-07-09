@@ -43,7 +43,7 @@ class PublicLeadCaptureFormController extends Controller
         }
         $design = config('capture_forms.designs.'.$designKey, $form->designConfig());
 
-        $heading = $form->setting('heading', 'Get property details');
+        $heading = $form->setting('heading', config('crm.labels.capture_heading', 'Get in touch'));
         $subheading = $form->setting('subheading') ?: $form->description;
         if ($isPreview) {
             if ($request->filled('heading')) {

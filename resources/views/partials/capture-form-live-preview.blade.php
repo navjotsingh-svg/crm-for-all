@@ -1,7 +1,7 @@
 @php
     $form = $form ?? null;
     $selectedDesign = $selectedDesign ?? config('capture_forms.default_design', 'ocean');
-    $previewHeading = $previewHeading ?? 'Get property details';
+    $previewHeading = $previewHeading ?? config('crm.labels.capture_heading', 'Get in touch');
     $previewSubheading = $previewSubheading ?? 'Share your requirements with our team';
     $designOptions = $designOptions ?? config('capture_forms.designs', []);
     $selectedDesignMeta = $designOptions[$selectedDesign] ?? [];
@@ -11,7 +11,7 @@
         $previewUrl = route('capture-forms.public.show', $form->public_token).'?'.http_build_query(array_filter([
             'preview' => 1,
             'design' => $selectedDesign,
-            'heading' => $previewHeading !== 'Get property details' ? $previewHeading : null,
+            'heading' => $previewHeading !== config('crm.labels.capture_heading', 'Get in touch') ? $previewHeading : null,
             'subheading' => $previewSubheading,
         ]));
     }

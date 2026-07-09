@@ -3,7 +3,7 @@
 return [
     'categories' => [
         'social' => 'Social & paid ads',
-        'portals' => 'Property portals',
+        'portals' => 'Lead portals',
         'website' => 'Website & forms',
         'messaging' => 'Messaging',
         'offline' => 'Offline & partners',
@@ -68,7 +68,7 @@ return [
             'lead_source' => '99acres',
             'type' => 'portal',
             'status' => 'setup',
-            'description' => 'Import or sync buyer leads from 99acres.',
+            'description' => 'Import or sync leads from 99acres.',
         ],
         'magicbricks' => [
             'name' => 'MagicBricks',
@@ -108,7 +108,7 @@ return [
             'lead_source' => 'OLX',
             'type' => 'portal',
             'status' => 'setup',
-            'description' => 'OLX property listing enquiries.',
+            'description' => 'OLX listing enquiries.',
         ],
         'justdial' => [
             'name' => 'Justdial',

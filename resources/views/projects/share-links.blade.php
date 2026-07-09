@@ -1,6 +1,6 @@
 @extends('adminlte::page')
 
-@section('title', 'Property links')
+@section('title', 'Catalog links')
 
 @section('content_header')@stop
 
@@ -11,12 +11,12 @@
     <div class="crm-master-hero">
         <div class="hero-inner">
             <div>
-                <h1><i class="fas fa-link mr-2"></i>Property links</h1>
-                <p class="hero-sub">Share beautiful project pages with buyers on WhatsApp or email</p>
+                <h1><i class="fas fa-link mr-2"></i>Catalog links</h1>
+                <p class="hero-sub">Share product pages with prospects on WhatsApp or email</p>
             </div>
             @if($isAdmin)
             <a href="{{ route('projects.index') }}" class="btn btn-hero btn-hero-outline">
-                <i class="fas fa-cog mr-1"></i> Manage projects
+                <i class="fas fa-cog mr-1"></i> Manage products
             </a>
             @endif
         </div>
@@ -27,7 +27,7 @@
             <div class="row align-items-end">
                 <div class="col-md-6 mb-2 mb-md-0">
                     <label class="filter-label">Search</label>
-                    <input type="text" name="search" value="{{ request('search') }}" class="form-control" placeholder="Project name, city, location">
+                    <input type="text" name="search" value="{{ request('search') }}" class="form-control" placeholder="Product name, city, location">
                 </div>
                 <div class="col-md-6 text-md-right">
                     <button type="submit" class="btn btn-primary btn-filter"><i class="fas fa-search mr-1"></i> Search</button>

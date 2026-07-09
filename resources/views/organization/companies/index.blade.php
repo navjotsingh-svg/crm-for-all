@@ -22,7 +22,7 @@
             <tbody>
             @foreach($companies as $company)
             <tr>
-                <td>{{ $company->name }}</td>
+                <td>{{ $company->name }}<br><small class="text-muted">{{ $company->industryName() }}</small></td>
                 <td>{{ $company->email }}</td>
                 <td>{{ $company->plan?->name }}</td>
                 <td>{{ $company->staff_count }}</td>

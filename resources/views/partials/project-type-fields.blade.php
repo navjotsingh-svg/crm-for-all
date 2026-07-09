@@ -8,7 +8,7 @@
 </div>
 
 <div class="mb-4">
-    <label class="form-label fw-semibold">Property type <span class="text-danger">*</span></label>
+    <label class="form-label fw-semibold">{{ config('crm.labels.property_type', 'Category') }} <span class="text-danger">*</span></label>
     <div class="d-flex flex-wrap gap-3">
         @foreach($projectTypes as $value => $label)
         <div class="form-check">

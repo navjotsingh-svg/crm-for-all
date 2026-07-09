@@ -19,7 +19,7 @@
         <div class="hero-inner d-flex flex-wrap justify-content-between align-items-center gap-3">
             <div>
                 <h1><i class="fas fa-plug mr-2"></i>Lead source integrations</h1>
-                <p class="hero-sub mb-0">Connect Facebook, 99acres, Google Ads, portals, website forms, and more for <strong>{{ $company?->name }}</strong></p>
+                <p class="hero-sub mb-0">Connect Facebook, Google Ads, LinkedIn, website forms, messaging apps, and more for <strong>{{ $company?->name }}</strong></p>
             </div>
             <a href="{{ route('all-leads.index') }}" class="btn btn-hero"><i class="fas fa-arrow-left mr-1"></i> Leads</a>
         </div>
@@ -77,7 +77,7 @@
 
     <div class="crm-panel p-4 mt-2">
         <h5 class="font-weight-bold mb-2"><i class="fas fa-file-excel text-success mr-2"></i>Manual import</h5>
-        <p class="text-muted mb-2 small">Until an API is connected, import leads from any portal using <strong>Excel</strong> or <strong>Paste import</strong> on the Add lead page — set source to match the integration (e.g. 99acres, MagicBricks).</p>
+        <p class="text-muted mb-2 small">Until an API is connected, import leads from any source using <strong>Excel</strong> or <strong>Paste import</strong> on the Add lead page — set source to match the integration (e.g. Website, Meta, Google Ads).</p>
         <a href="{{ route('all-leads.create') }}" class="btn btn-outline-primary btn-sm"><i class="fas fa-plus mr-1"></i> Add / import leads</a>
     </div>
 </div>

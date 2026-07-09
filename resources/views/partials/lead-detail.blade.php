@@ -83,9 +83,11 @@
                     <i class="fas fa-headset"></i> Qualify
                 </button>
                 @else
+                @if(!empty($showAiMatching))
                 <button type="button" class="crm-lead-related-link" data-lead-tab="overview" data-lead-scroll="#ai-property-matching">
-                    <i class="fas fa-home"></i> AI properties
+                    <i class="fas fa-robot"></i> {{ crm_label('ai_matching') }}
                 </button>
+                @endif
                 <button type="button" class="crm-lead-related-link" data-lead-tab="overview" data-lead-scroll="#lead-activity-section">
                     <i class="fas fa-bolt"></i> Log activity
                 </button>
@@ -132,11 +134,13 @@
                     ])
                 </div>
                 @else
+                @if(!empty($showAiMatching))
                 @include('partials.ai-property-matching', [
                     'aiPropertyMatches' => $aiPropertyMatches ?? [],
                     'aiPropertyRequirements' => $aiPropertyRequirements ?? ['has_criteria' => false],
                     'isAdmin' => $isAdmin,
                 ])
+                @endif
                 <div class="row crm-lead-bottom-row mb-3">
                     <div class="col-lg-6 mb-3" id="lead-compose-section">
                         <div class="crm-panel crm-lead-side-panel h-100">

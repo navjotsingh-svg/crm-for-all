@@ -18,7 +18,7 @@
     <div class="crm-dash-hero" style="background: linear-gradient(135deg, #0d9488 0%, #14b8a6 100%);">
         <div class="hero-inner">
             <h2>My activity</h2>
-            <p class="mb-0">Today &amp; tomorrow — calls, follow-ups, and site visits.</p>
+            <p class="mb-0">Today &amp; tomorrow — calls, follow-ups, and meetings.</p>
         </div>
     </div>
 
@@ -82,7 +82,7 @@
 
     <div class="crm-panel crm-panel-elevated mb-4">
         <div class="crm-panel-header">
-            <h5><i class="fas fa-map-marker-alt text-success mr-2"></i>Site visits — today &amp; tomorrow</h5>
+            <h5><i class="fas fa-map-marker-alt text-success mr-2"></i>Meetings — today &amp; tomorrow</h5>
             <span class="small text-muted">Set status and add notes when you complete a visit</span>
         </div>
         <div class="p-3">
@@ -93,7 +93,7 @@
                     'showNotes' => false,
                 ])
             @empty
-            <p class="text-muted text-center py-4 mb-0">No site visits scheduled for today or tomorrow.</p>
+            <p class="text-muted text-center py-4 mb-0">No meetings scheduled for today or tomorrow.</p>
             @endforelse
         </div>
     </div>

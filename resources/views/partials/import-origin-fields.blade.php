@@ -23,7 +23,7 @@
             id="{{ $fieldId }}_custom"
             class="form-control"
             value="{{ $customOrigin }}"
-            placeholder="e.g. Property portal, Exhibition 2026"
+            placeholder="e.g. Website, Exhibition 2026"
             maxlength="120"
             {{ $selectedOrigin === '__custom__' ? 'required' : '' }}>
     </div>

@@ -9,17 +9,24 @@ class LeadStatusService
 {
     public function defaultNames(): array
     {
+        $company = auth()->user()?->company;
+
+        if ($company) {
+            return app(IndustryService::class)->leadStatuses($company);
+        }
+
         return config('lead_statuses.defaults', []);
     }
 
     /**
      * Ensure all default statuses exist for a company. Safe to run multiple times.
      */
-    public function seedForCompany(Company $company): int
+    public function seedForCompany(Company $company, ?array $statusNames = null): int
     {
+        $names = $statusNames ?? app(IndustryService::class)->leadStatuses($company);
         $created = 0;
 
-        foreach ($this->defaultNames() as $name) {
+        foreach ($names as $name) {
             $status = Status::withoutGlobalScopes()->firstOrCreate(
                 [
                     'company_id' => $company->id,

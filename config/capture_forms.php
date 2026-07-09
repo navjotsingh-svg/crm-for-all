@@ -10,8 +10,8 @@ return [
         'city' => ['label' => 'City', 'default' => true, 'required_default' => false],
         'location' => ['label' => 'Location / area', 'default' => true, 'required_default' => false],
         'budget' => ['label' => 'Budget', 'default' => true, 'required_default' => false],
-        'property_type' => ['label' => 'Property type', 'default' => true, 'required_default' => false],
-        'project' => ['label' => 'Interested project', 'default' => false, 'required_default' => false],
+        'property_type' => ['label' => 'Category', 'default' => true, 'required_default' => false],
+        'project' => ['label' => 'Interested product', 'default' => false, 'required_default' => false],
         'notes' => ['label' => 'Message / requirements', 'default' => true, 'required_default' => false],
     ],
 
@@ -33,7 +33,7 @@ return [
         ],
         'emerald' => [
             'label' => 'Emerald',
-            'description' => 'Fresh green for luxury homes',
+            'description' => 'Fresh green professional theme',
             'hero' => 'linear-gradient(145deg, #065f46 0%, #059669 45%, #34d399 100%)',
             'primary' => '#059669',
             'primary_light' => '#10b981',
@@ -73,7 +73,7 @@ return [
         ],
         'rose' => [
             'label' => 'Rose',
-            'description' => 'Elegant pink for boutique projects',
+            'description' => 'Elegant pink premium look',
             'hero' => 'linear-gradient(145deg, #9f1239 0%, #e11d48 45%, #fb7185 100%)',
             'primary' => '#e11d48',
             'primary_light' => '#f43f5e',

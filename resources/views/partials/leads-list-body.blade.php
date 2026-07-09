@@ -17,7 +17,7 @@
     $leadPipelineSteps = [
         ['label' => 'Req', 'stages' => ['Requirement', 'Qualification']],
         ['label' => 'Options', 'stages' => ['Options shared']],
-        ['label' => 'Visit', 'stages' => ['Site visit', 'Negotiation']],
+        ['label' => 'Meeting', 'stages' => ['Meeting', 'Negotiation']],
         ['label' => 'Book', 'stages' => ['Booking', 'Closed won']],
         ['label' => 'Lost', 'stages' => ['Closed lost'], 'tone' => 'lost'],
     ];
@@ -55,7 +55,7 @@
         'state' => 'State',
         'budget' => 'Budget',
         'stage' => 'Stage',
-        'property_type' => 'Property type',
+        'property_type' => config('crm.labels.property_type', 'Category'),
         'city' => 'City',
         'lead_origin' => 'Origin',
         'date_from' => 'From',

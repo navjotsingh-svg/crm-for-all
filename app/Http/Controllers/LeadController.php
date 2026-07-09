@@ -622,8 +622,14 @@ public function show($id)
     $isInDataPool = $lead->isInDataPool();
 
     $propertyMatcher = app(\App\Services\AiPropertyMatchingService::class);
-    $aiPropertyRequirements = $propertyMatcher->requirements($lead);
-    $aiPropertyMatches = $isInDataPool ? [] : $propertyMatcher->matches($lead);
+    $showAiMatching = auth()->user()->company?->hasModule('ai_matching') ?? false;
+    $aiPropertyRequirements = ['has_criteria' => false];
+    $aiPropertyMatches = [];
+
+    if ($showAiMatching && ! $isInDataPool) {
+        $aiPropertyRequirements = $propertyMatcher->requirements($lead);
+        $aiPropertyMatches = $propertyMatcher->matches($lead);
+    }
 
     return view($isAdmin ? 'admin_leads.show' : 'leads.show', compact(
         'lead',
@@ -632,6 +638,7 @@ public function show($id)
         'timelineByDate',
         'scoreService',
         'isInDataPool',
+        'showAiMatching',
         'aiPropertyRequirements',
         'aiPropertyMatches'
     ));

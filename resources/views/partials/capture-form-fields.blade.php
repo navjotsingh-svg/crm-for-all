@@ -10,7 +10,7 @@
     $settings = $form?->settings ?? [];
     $selectedDesign = old('design', $form?->designKey() ?? config('capture_forms.default_design', 'ocean'));
     $logoUrl = $form?->logoUrl();
-    $previewHeading = old('heading', $settings['heading'] ?? '') ?: 'Get property details';
+    $previewHeading = old('heading', $settings['heading'] ?? '') ?: config('crm.labels.capture_heading', 'Get in touch');
     $previewSubheading = old('subheading', $settings['subheading'] ?? '') ?: ($form?->description ?? 'Share your requirements with our team');
     $selectedDesignMeta = $designOptions[$selectedDesign] ?? [];
 @endphp
@@ -396,7 +396,7 @@
             <div class="form-group">
                 <label>Heading</label>
                 <input type="text" name="heading" class="form-control js-cf-preview-heading-input"
-                    value="{{ old('heading', $settings['heading'] ?? '') }}" placeholder="Get property details">
+                    value="{{ old('heading', $settings['heading'] ?? '') }}" placeholder="{{ config('crm.labels.capture_heading', 'Get in touch') }}">
             </div>
             <div class="form-group">
                 <label>Subheading</label>

@@ -1,5 +1,5 @@
 @php
-    $heading = $heading ?? $form->setting('heading', 'Get property details');
+    $heading = $heading ?? $form->setting('heading', config('crm.labels.capture_heading', 'Get in touch'));
     $subheading = $subheading ?? ($form->setting('subheading') ?: $form->description);
     $design = $design ?? $form->designConfig();
     $isEmbed = $isEmbed ?? false;
@@ -77,7 +77,7 @@
                     @if($subheading)
                     <p class="cf-hero-desc">{{ $subheading }}</p>
                     @else
-                    <p class="cf-hero-desc">Share your requirements and our property experts will reach out with the best options for you.</p>
+                    <p class="cf-hero-desc">Share your requirements and our team will reach out with the best options for you.</p>
                     @endif
 
                     <ul class="cf-trust-list">
@@ -217,7 +217,7 @@
                         @endif
                         @if($form->isFieldEnabled('property_type'))
                         <div class="cf-field">
-                            <label>Property type @if($req('property_type'))<span class="req">*</span>@endif</label>
+                            <label>{{ config('crm.labels.property_type', 'Category') }} @if($req('property_type'))<span class="req">*</span>@endif</label>
                             <div class="cf-input-wrap">
                                 <i class="fas fa-building"></i>
                                 <select name="property_type" @if($req('property_type')) required @endif>
@@ -249,7 +249,7 @@
                         @endif
                         @if($form->isFieldEnabled('property_type'))
                         <div class="cf-field">
-                            <label>Property type @if($req('property_type'))<span class="req">*</span>@endif</label>
+                            <label>{{ config('crm.labels.property_type', 'Category') }} @if($req('property_type'))<span class="req">*</span>@endif</label>
                             <div class="cf-input-wrap">
                                 <i class="fas fa-building"></i>
                                 <select name="property_type" @if($req('property_type')) required @endif>
@@ -285,7 +285,7 @@
                         <label>Your requirements @if($req('notes'))<span class="req">*</span>@endif</label>
                         <div class="cf-input-wrap">
                             <i class="fas fa-comment-alt cf-icon-top"></i>
-                            <textarea name="notes" rows="3" @if($req('notes')) required @endif placeholder="2BHK near Airport Road, possession by 2026…">{{ old('notes') }}</textarea>
+                            <textarea name="notes" rows="3" @if($req('notes')) required @endif placeholder="Tell us what you're looking for…">{{ old('notes') }}</textarea>
                         </div>
                         @error('notes')<div class="cf-error"><i class="fas fa-exclamation-circle"></i> {{ $message }}</div>@enderror
                     </div>

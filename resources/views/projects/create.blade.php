@@ -1,11 +1,11 @@
 @extends('adminlte::page')
-@section('title', 'Add Project')
+@section('title', 'Add Product')
 
 @section('content_header')
 <div class="d-flex justify-content-between align-items-center">
-    <h3 class="fw-bold mb-0">Add Project</h3>
+    <h3 class="fw-bold mb-0">Add Product</h3>
     <a href="{{ route('projects.index') }}" class="btn btn-outline-primary shadow-sm">
-        <i class="fas fa-list me-1"></i> All Projects
+        <i class="fas fa-list me-1"></i> All Products
     </a>
 </div>
 @stop
@@ -23,7 +23,7 @@
             @csrf
 
             <div class="mb-4">
-                <label class="form-label fw-semibold">Project name <span class="text-danger">*</span></label>
+                <label class="form-label fw-semibold">Product name <span class="text-danger">*</span></label>
                 <input type="text" name="name" class="form-control form-control-lg @error('name') is-invalid @enderror"
                     placeholder="e.g. Sunrise Heights / City Center Plaza"
                     value="{{ old('name') }}" required>
@@ -45,7 +45,7 @@
             <div class="d-flex justify-content-end gap-2">
                 <a href="{{ route('projects.index') }}" class="btn btn-light border">Cancel</a>
                 <button type="submit" class="btn btn-primary px-4 shadow-sm" style="margin-left: 15px;">
-                    <i class="fas fa-save me-1"></i> Save Project
+                    <i class="fas fa-save me-1"></i> Save Product
                 </button>
             </div>
         </form>

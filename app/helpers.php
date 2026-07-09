@@ -1,5 +1,21 @@
 <?php
 
+if (! function_exists('crm_label')) {
+    function crm_label(string $key): string
+    {
+        $company = auth()->user()?->company;
+
+        return app(\App\Services\IndustryService::class)->label($key, $company);
+    }
+}
+
+if (! function_exists('company_has_module')) {
+    function company_has_module(string $module): bool
+    {
+        return app(\App\Services\IndustryService::class)->currentCompanyHasModule($module);
+    }
+}
+
 if (! function_exists('inr')) {
     /**
      * Format an amount in Indian Rupees (INR).

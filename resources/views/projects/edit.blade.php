@@ -1,12 +1,12 @@
 @extends('adminlte::page')
 
-@section('title', 'Edit Project')
+@section('title', 'Edit Product')
 
 @section('content_header')
 <div class="d-flex justify-content-between align-items-center">
-    <h3 class="fw-bold mb-0">Edit Project</h3>
+    <h3 class="fw-bold mb-0">Edit Product</h3>
     <a href="{{ route('projects.index') }}" class="btn btn-outline-primary shadow-sm">
-        <i class="fas fa-list me-1"></i> All Projects
+        <i class="fas fa-list me-1"></i> All Products
     </a>
 </div>
 @stop
@@ -21,7 +21,7 @@
             @method('PUT')
 
             <div class="mb-4">
-                <label class="form-label fw-semibold">Project name <span class="text-danger">*</span></label>
+                <label class="form-label fw-semibold">Product name <span class="text-danger">*</span></label>
                 <input type="text" name="name" class="form-control form-control-lg @error('name') is-invalid @enderror"
                     value="{{ old('name', $project->name) }}" required>
                 @error('name')<div class="invalid-feedback">{{ $message }}</div>@enderror
@@ -34,7 +34,7 @@
             <div class="alert alert-light border mb-4">
                 <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
                     <div>
-                        <strong class="d-block mb-1"><i class="fas fa-link text-primary mr-1"></i> Public property link</strong>
+                        <strong class="d-block mb-1"><i class="fas fa-link text-primary mr-1"></i> Public catalog link</strong>
                         <span class="text-muted small">Share this page with buyers</span>
                     </div>
                     <div class="input-group input-group-sm" style="max-width: 420px;">
@@ -67,13 +67,13 @@
                         Allow staff to share this project via public link
                     </label>
                 </div>
-                <p class="text-muted small mb-0 mt-1">When off, the link is hidden from Property links and cannot be opened publicly.</p>
+                <p class="text-muted small mb-0 mt-1">When off, the link is hidden from Catalog links and cannot be opened publicly.</p>
             </div>
 
             <div class="d-flex justify-content-end gap-2">
                 <a href="{{ route('projects.index') }}" class="btn btn-light border">Cancel</a>
                 <button type="submit" class="btn btn-primary px-4 shadow-sm" style="margin-left:15px;">
-                    <i class="fas fa-save me-1"></i> Update Project
+                    <i class="fas fa-save me-1"></i> Update Product
                 </button>
             </div>
         </form>

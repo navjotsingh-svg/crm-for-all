@@ -42,7 +42,7 @@ return [
             'mobile' => true,
         ],
         'project' => [
-            'label' => 'Project',
+            'label' => 'Product',
             'manager_only' => true,
             'mobile' => true,
         ],
@@ -71,7 +71,7 @@ return [
             'mobile' => true,
         ],
         'property_type' => [
-            'label' => 'Property type',
+            'label' => 'Category',
             'mobile' => true,
         ],
         'business_name' => [

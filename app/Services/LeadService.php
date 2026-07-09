@@ -104,22 +104,24 @@ class LeadService
 
     public function stages(): array
     {
+        $company = auth()->user()?->company;
+
+        if ($company) {
+            return app(\App\Services\IndustryService::class)->leadStages($company);
+        }
+
         return config('lead_stages.stages', []);
     }
 
     public function propertyTypes(): array
     {
-        return [
-            'Residential',
-            'Commercial',
-            'Plot / Land',
-            'Villa',
-            'Apartment',
-            'Office',
-            'Retail',
-            'Warehouse',
-            'Mixed use',
-        ];
+        $company = auth()->user()?->company;
+
+        if ($company) {
+            return app(\App\Services\IndustryService::class)->leadCategories($company);
+        }
+
+        return config('crm.lead_categories', []);
     }
 
     public function states(): array

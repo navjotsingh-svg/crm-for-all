@@ -106,7 +106,7 @@ class ReportController extends Controller
             'calls' => ['key' => 'calls_today', 'label' => 'Calls today'],
             'whatsapp' => ['key' => 'whatsapp_today', 'label' => 'WhatsApp today'],
             'follow_ups' => ['key' => 'follow_ups_today', 'label' => 'Follow-ups today'],
-            'visits' => ['key' => 'visits_today', 'label' => 'Site visits today'],
+            'visits' => ['key' => 'visits_today', 'label' => 'Meetings today'],
             'overdue' => ['key' => 'overdue_follow_ups', 'label' => 'Overdue follow-ups'],
         ];
 

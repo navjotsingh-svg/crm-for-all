@@ -1,6 +1,6 @@
 @extends('adminlte::page')
 
-@section('title', 'Projects')
+@section('title', 'Products')
 
 @section('content_header')@stop
 
@@ -21,15 +21,15 @@
     <div class="crm-master-hero">
         <div class="hero-inner">
             <div>
-                <h1><i class="fas fa-building mr-2"></i>Projects</h1>
-                <p class="hero-sub">Properties and developments you sell</p>
+                <h1><i class="fas fa-box mr-2"></i>Products</h1>
+                <p class="hero-sub">Items and offerings in your sales catalog</p>
             </div>
             <div class="d-flex flex-wrap gap-2">
                 <a href="{{ route('property-links.index') }}" class="btn btn-hero btn-hero-outline">
-                    <i class="fas fa-link mr-1"></i> Property links
+                    <i class="fas fa-link mr-1"></i> Catalog links
                 </a>
                 <a href="{{ route('projects.create') }}" class="btn btn-hero">
-                    <i class="fas fa-plus mr-1"></i> Add project
+                    <i class="fas fa-plus mr-1"></i> Add product
                 </a>
             </div>
         </div>
@@ -79,7 +79,7 @@
             <table class="table">
                 <thead>
                     <tr>
-                        <th>Project</th>
+                        <th>Product</th>
                         <th>Location</th>
                         <th>Specs</th>
                         <th>Type</th>

@@ -18,9 +18,9 @@ class SaasPlansSeeder extends Seeder
                     'is_active' => $tier['is_active'] ?? true,
                     'features' => $tier['features'] ?? [
                         $tier['description'] ?? 'Staff tier package',
-                        'Unlimited leads & projects',
+                        'Unlimited leads & products',
                         'Tasks & follow-ups',
-                        'Property share links',
+                        'Catalog share links',
                     ],
                 ])
             );

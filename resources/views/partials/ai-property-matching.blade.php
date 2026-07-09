@@ -13,9 +13,9 @@
         <div>
             <h5 class="mb-1">
                 <span class="crm-ai-badge"><i class="fas fa-robot"></i> AI</span>
-                Property Matching
+                {{ config('crm.labels.ai_matching', 'Product matching') }}
             </h5>
-            <p class="crm-panel-sub mb-0">Searches your project database and ranks the best fits for this lead</p>
+            <p class="crm-panel-sub mb-0">Searches your product catalog and ranks the best fits for this lead</p>
         </div>
         @if(count($aiPropertyMatches) > 0)
         <span class="badge badge-primary">{{ count($aiPropertyMatches) }} matches</span>

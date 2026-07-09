@@ -21,7 +21,7 @@ class SaasSeeder extends Seeder
         $starter = Plan::where('slug', 'starter')->first();
 
         User::updateOrCreate(
-            ['email' => 'superadmin@realstatecrm.local'],
+            ['email' => 'superadmin@genalcrm.local'],
             [
                 'name' => 'Platform Admin',
                 'password' => Hash::make('superadmin123'),
@@ -34,14 +34,14 @@ class SaasSeeder extends Seeder
             ['slug' => 'default-partner'],
             [
                 'name' => 'Default Channel Partner',
-                'email' => 'partner@realstatecrm.local',
+                'email' => 'partner@genalcrm.local',
                 'max_companies' => 50,
                 'is_active' => true,
             ]
         );
 
         User::updateOrCreate(
-            ['email' => 'partner@realstatecrm.local'],
+            ['email' => 'partner@genalcrm.local'],
             [
                 'name' => 'Channel Partner Admin',
                 'password' => Hash::make('partner123'),
@@ -53,11 +53,12 @@ class SaasSeeder extends Seeder
         );
 
         $company = Company::firstOrCreate(
-            ['slug' => 'default-agency'],
+            ['slug' => 'default-company'],
             [
                 'organization_id' => $organization->id,
-                'name' => 'Default Agency',
-                'email' => 'admin@realstatecrm.local',
+                'name' => 'Default Company',
+                'industry' => 'general',
+                'email' => 'admin@genalcrm.local',
                 'plan_id' => $starter?->id,
                 'subscription_status' => 'active',
                 'trial_ends_at' => now()->addYear(),
@@ -71,9 +72,9 @@ class SaasSeeder extends Seeder
         }
 
         User::updateOrCreate(
-            ['email' => 'admin@girafe.com'],
+            ['email' => 'admin@genalcrm.local'],
             [
-                'name' => 'Agency Admin',
+                'name' => 'Company Admin',
                 'password' => Hash::make('admin123'),
                 'role' => 'admin',
                 'company_id' => $company->id,
@@ -82,7 +83,7 @@ class SaasSeeder extends Seeder
         );
 
         User::updateOrCreate(
-            ['email' => 'staff@realstatecrm.local'],
+            ['email' => 'staff@genalcrm.local'],
             [
                 'name' => 'Demo Staff',
                 'password' => Hash::make('staff123'),

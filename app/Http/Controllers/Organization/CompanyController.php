@@ -5,9 +5,11 @@ namespace App\Http\Controllers\Organization;
 use App\Http\Controllers\Controller;
 use App\Models\Company;
 use App\Models\Plan;
+use App\Services\IndustryService;
 use App\Services\OrganizationCompanyService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class CompanyController extends Controller
@@ -26,7 +28,7 @@ class CompanyController extends Controller
         ]);
     }
 
-    public function create(): View
+    public function create(IndustryService $industries): View
     {
         $organization = auth()->user()->organization;
 
@@ -34,10 +36,12 @@ class CompanyController extends Controller
             'organization' => $organization,
             'plans' => Plan::active()->get(),
             'canAdd' => $organization->canAddCompany(),
+            'industries' => $industries->allProfiles(),
+            'defaultIndustry' => $industries->defaultKey(),
         ]);
     }
 
-    public function store(Request $request, OrganizationCompanyService $service): RedirectResponse
+    public function store(Request $request, OrganizationCompanyService $service, IndustryService $industries): RedirectResponse
     {
         $organization = auth()->user()->organization;
 
@@ -47,6 +51,7 @@ class CompanyController extends Controller
 
         $request->validate([
             'company_name' => 'required|string|max:255',
+            'industry' => ['required', 'string', Rule::in($industries->validKeys())],
             'company_email' => 'nullable|email',
             'company_phone' => 'nullable|string|max:30',
             'plan_slug' => 'nullable|exists:plans,slug',

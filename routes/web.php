@@ -12,6 +12,7 @@ use App\Http\Controllers\PublicProjectController;
 use App\Http\Controllers\StatusController;
 use App\Http\Controllers\PlanCheckoutController;
 use App\Http\Controllers\SubscriptionController;
+use App\Http\Controllers\TenantRegistrationController;
 use App\Http\Controllers\SuperAdmin\BillingController as SuperAdminBillingController;
 use App\Http\Controllers\SuperAdmin\DashboardController as SuperAdminDashboardController;
 use App\Http\Controllers\SuperAdmin\PlanController as SuperAdminPlanController;
@@ -20,6 +21,7 @@ use App\Http\Controllers\Admin\LeadCaptureFormController;
 use App\Http\Controllers\Admin\LeadDistributionController;
 use App\Http\Controllers\Admin\LeadIntegrationController;
 use App\Http\Controllers\Admin\ReportController;
+use App\Http\Controllers\Admin\BellaChatController;
 use App\Http\Controllers\Admin\StaffController as AdminStaffController;
 use App\Http\Controllers\LeadActivityController;
 use App\Http\Controllers\Staff\ActivityController as StaffActivityController;
@@ -108,18 +110,18 @@ Route::middleware(['auth', 'super_admin'])->prefix('superadmin')->name('superadm
 });
 
 /* Tenant CRM — agency admin */
-Route::middleware(['auth', 'admin', 'tenant'])->group(function () {
+Route::middleware(['auth', 'admin', 'tenant', 'industry.context'])->group(function () {
     Route::get('/admin/dashboard', [ProfileController::class, 'companyDashboard'])->name('dashboard');
-    Route::get('/admin/data', [\App\Http\Controllers\Admin\DataController::class, 'index'])->name('data.index');
-    Route::get('/admin/data/create', [\App\Http\Controllers\Admin\DataController::class, 'create'])->name('data.create');
-    Route::post('/admin/data/create', [\App\Http\Controllers\Admin\DataController::class, 'store'])->name('data.store');
-    Route::get('/admin/data-distribution', [DataDistributionController::class, 'index'])->name('data-distribution.index');
-    Route::put('/admin/data-distribution', [DataDistributionController::class, 'update'])->name('data-distribution.update');
-    Route::post('/admin/data-distribution/run', [DataDistributionController::class, 'runNow'])->name('data-distribution.run');
-    Route::get('/admin/lead-distribution', [LeadDistributionController::class, 'index'])->name('lead-distribution.index');
-    Route::put('/admin/lead-distribution', [LeadDistributionController::class, 'update'])->name('lead-distribution.update');
-    Route::post('/admin/lead-distribution/run', [LeadDistributionController::class, 'runNow'])->name('lead-distribution.run');
-    Route::get('/admin/integrations', [LeadIntegrationController::class, 'index'])->name('integrations.index');
+    Route::get('/admin/data', [\App\Http\Controllers\Admin\DataController::class, 'index'])->name('data.index')->middleware('industry.module:data');
+    Route::get('/admin/data/create', [\App\Http\Controllers\Admin\DataController::class, 'create'])->name('data.create')->middleware('industry.module:data');
+    Route::post('/admin/data/create', [\App\Http\Controllers\Admin\DataController::class, 'store'])->name('data.store')->middleware('industry.module:data');
+    Route::get('/admin/data-distribution', [DataDistributionController::class, 'index'])->name('data-distribution.index')->middleware('industry.module:data');
+    Route::put('/admin/data-distribution', [DataDistributionController::class, 'update'])->name('data-distribution.update')->middleware('industry.module:data');
+    Route::post('/admin/data-distribution/run', [DataDistributionController::class, 'runNow'])->name('data-distribution.run')->middleware('industry.module:data');
+    Route::get('/admin/lead-distribution', [LeadDistributionController::class, 'index'])->name('lead-distribution.index')->middleware('industry.module:lead_distribution');
+    Route::put('/admin/lead-distribution', [LeadDistributionController::class, 'update'])->name('lead-distribution.update')->middleware('industry.module:lead_distribution');
+    Route::post('/admin/lead-distribution/run', [LeadDistributionController::class, 'runNow'])->name('lead-distribution.run')->middleware('industry.module:lead_distribution');
+    Route::get('/admin/integrations', [LeadIntegrationController::class, 'index'])->name('integrations.index')->middleware('industry.module:integrations');
     Route::get('/admin/integrations/meta/connect', [\App\Http\Controllers\Admin\MetaOAuthController::class, 'redirect'])->name('integrations.meta.connect');
     Route::get('/admin/integrations/meta/connect/callback', [\App\Http\Controllers\Admin\MetaOAuthController::class, 'callback'])->name('integrations.meta.connect.callback');
     Route::get('/admin/integrations/meta', [LeadIntegrationController::class, 'meta'])->name('integrations.meta');
@@ -141,12 +143,14 @@ Route::middleware(['auth', 'admin', 'tenant'])->group(function () {
     Route::post('/admin/integrations/linkedin/sync', [LeadIntegrationController::class, 'linkedinSync'])->name('integrations.linkedin.sync');
     Route::get('/admin/integrations/{integration}', [LeadIntegrationController::class, 'show'])->name('integrations.show');
     Route::put('/admin/integrations/{integration}', [LeadIntegrationController::class, 'update'])->name('integrations.update');
-    Route::resource('capture-forms', LeadCaptureFormController::class)->except(['show']);
+    Route::resource('capture-forms', LeadCaptureFormController::class)->except(['show'])->middleware('industry.module:capture_forms');
     Route::get('all-follow-up', [LeadController::class, 'followUp'])->name('all-follow-up');
     Route::get('all-leads/{lead}/edit-form', [LeadController::class, 'editForm'])->name('all-leads.edit-form');
     Route::resource('all-leads', LeadController::class);
-    Route::resource('projects', ProjectController::class);
-    Route::get('/property-links', [ProjectShareController::class, 'index'])->name('property-links.index');
+    Route::middleware('industry.module:products')->group(function () {
+        Route::resource('projects', ProjectController::class);
+        Route::get('/property-links', [ProjectShareController::class, 'index'])->name('property-links.index');
+    });
     Route::resource('status', StatusController::class);
     Route::post('admin/all-leads/{id}/status', [LeadController::class, 'updateStatus'])->name('all-leads.update-status');
     Route::post('admin/all-leads/{id}/follow-up', [LeadController::class, 'storeFollowUp'])->name('all-leads.followup');
@@ -167,12 +171,15 @@ Route::middleware(['auth', 'admin', 'tenant'])->group(function () {
     Route::post('/staff/extra-seat/verify', [PlanCheckoutController::class, 'verifyExtraSeat'])->name('staff.extra-seat.verify');
     Route::get('/staff/{staff}/edit', [AdminStaffController::class, 'edit'])->name('staff.edit');
     Route::put('/staff/{staff}', [AdminStaffController::class, 'update'])->name('staff.update');
-    Route::get('/reports', [ReportController::class, 'index'])->name('reports.index');
-    Route::get('/reports/leads', [ReportController::class, 'leads'])->name('reports.leads');
-    Route::get('/reports/platform-quality', [ReportController::class, 'platforms'])->name('reports.platforms');
-    Route::get('/reports/staff', [ReportController::class, 'staff'])->name('reports.staff');
-    Route::get('/reports/staff/{staff}', [ReportController::class, 'staffShow'])->name('reports.staff.show');
-    Route::get('/reports/activity-today', [ReportController::class, 'activityToday'])->name('reports.activity-today');
+    Route::get('/reports', [ReportController::class, 'index'])->name('reports.index')->middleware('industry.module:reports');
+    Route::get('/reports/leads', [ReportController::class, 'leads'])->name('reports.leads')->middleware('industry.module:reports');
+    Route::get('/reports/platform-quality', [ReportController::class, 'platforms'])->name('reports.platforms')->middleware('industry.module:reports');
+    Route::get('/reports/staff', [ReportController::class, 'staff'])->name('reports.staff')->middleware('industry.module:reports');
+    Route::get('/reports/staff/{staff}', [ReportController::class, 'staffShow'])->name('reports.staff.show')->middleware('industry.module:reports');
+    Route::get('/reports/activity-today', [ReportController::class, 'activityToday'])->name('reports.activity-today')->middleware('industry.module:reports');
+    Route::get('/admin/bella', [BellaChatController::class, 'index'])->name('bella.index');
+    Route::post('/admin/bella/ask', [BellaChatController::class, 'ask'])->name('bella.ask');
+    Route::post('/admin/bella/clear', [BellaChatController::class, 'clear'])->name('bella.clear');
     Route::post('admin/all-leads/{id}/calls', [LeadActivityController::class, 'storeCall'])->name('all-leads.calls.store');
     Route::post('admin/all-leads/{id}/whatsapp', [LeadActivityController::class, 'logWhatsapp'])->name('all-leads.whatsapp.log');
     Route::post('admin/all-leads/{id}/email', [LeadActivityController::class, 'logEmail'])->name('all-leads.email.log');
@@ -187,11 +194,11 @@ Route::middleware(['auth', 'admin', 'tenant'])->group(function () {
 });
 
 /* Tenant CRM — data pool (assign, review, convert) + tasks */
-Route::middleware(['auth', 'tenant'])->group(function () {
-    Route::get('/view-data', [\App\Http\Controllers\Admin\DataController::class, 'viewIndex'])->name('view-data.index');
-    Route::post('/data/bulk-assign', [\App\Http\Controllers\Admin\DataController::class, 'bulkAssign'])->name('data.bulk-assign');
-    Route::post('/data/bulk-status', [\App\Http\Controllers\Admin\DataController::class, 'bulkUpdateStatus'])->name('data.bulk-status');
-    Route::post('/data/convert-interested', [\App\Http\Controllers\Admin\DataController::class, 'bulkConvertInterested'])->name('data.bulk-convert-interested');
+Route::middleware(['auth', 'tenant', 'industry.context'])->group(function () {
+    Route::get('/view-data', [\App\Http\Controllers\Admin\DataController::class, 'viewIndex'])->name('view-data.index')->middleware('industry.module:data');
+    Route::post('/data/bulk-assign', [\App\Http\Controllers\Admin\DataController::class, 'bulkAssign'])->name('data.bulk-assign')->middleware('industry.module:data');
+    Route::post('/data/bulk-status', [\App\Http\Controllers\Admin\DataController::class, 'bulkUpdateStatus'])->name('data.bulk-status')->middleware('industry.module:data');
+    Route::post('/data/convert-interested', [\App\Http\Controllers\Admin\DataController::class, 'bulkConvertInterested'])->name('data.bulk-convert-interested')->middleware('industry.module:data');
 
     Route::get('/tasks', [\App\Http\Controllers\LeadTaskController::class, 'index'])->name('tasks.index');
     Route::post('/tasks', [\App\Http\Controllers\LeadTaskController::class, 'store'])->name('tasks.store');
@@ -200,7 +207,7 @@ Route::middleware(['auth', 'tenant'])->group(function () {
     Route::get('/tasks/reminders/pending', [\App\Http\Controllers\LeadTaskController::class, 'pendingReminders'])->name('tasks.reminders.pending');
     Route::post('/tasks/{task}/reminders/ack', [\App\Http\Controllers\LeadTaskController::class, 'acknowledgeReminder'])->name('tasks.reminders.ack');
 
-    Route::middleware('can:reception_access')->group(function () {
+    Route::middleware(['can:reception_access', 'industry.module:reception'])->group(function () {
         Route::get('/reception', [\App\Http\Controllers\ReceptionController::class, 'index'])->name('reception.index');
         Route::post('/reception', [\App\Http\Controllers\ReceptionController::class, 'store'])->name('reception.store');
         Route::patch('/reception/{visit}/status', [\App\Http\Controllers\ReceptionController::class, 'updateStatus'])->name('reception.update-status');
@@ -216,9 +223,9 @@ Route::middleware(['auth', 'tenant'])->group(function () {
 });
 
 /* Tenant CRM — agents */
-Route::middleware(['auth', 'staff', 'tenant'])->group(function () {
+Route::middleware(['auth', 'staff', 'tenant', 'industry.context'])->group(function () {
     Route::get('/staff/dashboard', [ProfileController::class, 'companyDashboard'])->name('company-dashboard');
-    Route::get('/my-data', [\App\Http\Controllers\Admin\DataController::class, 'staffIndex'])->name('my-data.index');
+    Route::get('/my-data', [\App\Http\Controllers\Admin\DataController::class, 'staffIndex'])->name('my-data.index')->middleware('industry.module:data');
     Route::get('leads/{lead}/edit-form', [LeadController::class, 'editForm'])->name('leads.edit-form');
     Route::resource('leads', LeadController::class);
     Route::post('staff/leads/{id}/status', [LeadController::class, 'updateStatus'])->name('leads.update-status');
@@ -234,7 +241,7 @@ Route::middleware(['auth', 'staff', 'tenant'])->group(function () {
     Route::get('staff-status-leads/{id}', [LeadController::class, 'statusLeads'])->name('staff-status-leads');
     Route::get('/complete-follow-up/{id}', [LeadController::class, 'completeFollowUp'])->name('complete-follow-up');
     Route::get('/my-activity', [StaffActivityController::class, 'index'])->name('my-activity');
-    Route::get('/staff/property-links', [ProjectShareController::class, 'index'])->name('staff.property-links.index');
+    Route::get('/staff/property-links', [ProjectShareController::class, 'index'])->name('staff.property-links.index')->middleware('industry.module:catalog_links');
     Route::post('staff/leads/{id}/calls', [LeadActivityController::class, 'storeCall'])->name('leads.calls.store');
     Route::post('staff/leads/{id}/whatsapp', [LeadActivityController::class, 'logWhatsapp'])->name('leads.whatsapp.log');
     Route::post('staff/leads/{id}/email', [LeadActivityController::class, 'logEmail'])->name('leads.email.log');

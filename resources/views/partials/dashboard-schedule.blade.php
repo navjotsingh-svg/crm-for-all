@@ -28,7 +28,7 @@
 <div class="crm-panel crm-panel-elevated crm-dashboard-schedule">
     <div class="crm-panel-header">
         <div>
-            <h5><i class="fas fa-calendar-alt text-primary mr-2"></i>Follow-ups &amp; site visits</h5>
+            <h5><i class="fas fa-calendar-alt text-primary mr-2"></i>Follow-ups &amp; meetings</h5>
             <p class="crm-panel-sub mb-0">Scheduled for today and tomorrow</p>
         </div>
         <div class="d-flex flex-wrap gap-2">
@@ -110,7 +110,7 @@
                                 </span>
                             </li>
                             @empty
-                            <li class="crm-schedule-empty">No site visits today</li>
+                            <li class="crm-schedule-empty">No meetings today</li>
                             @endforelse
                         </ul>
                     </div>
@@ -183,7 +183,7 @@
                                 </span>
                             </li>
                             @empty
-                            <li class="crm-schedule-empty">No site visits tomorrow</li>
+                            <li class="crm-schedule-empty">No meetings tomorrow</li>
                             @endforelse
                         </ul>
                     </div>

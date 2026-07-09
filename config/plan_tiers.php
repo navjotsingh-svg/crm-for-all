@@ -9,7 +9,7 @@ return [
         [
             'name' => '5 Staff',
             'slug' => 'staff-5',
-            'description' => 'Up to 5 active staff agents · unlimited leads & projects',
+            'description' => 'Up to 5 active staff agents · unlimited leads & products',
             'max_users' => 5,
             'unlimited_users' => false,
             'price_monthly' => 2499,
@@ -21,7 +21,7 @@ return [
         [
             'name' => '10 Staff',
             'slug' => 'staff-10',
-            'description' => 'Up to 10 active staff agents · unlimited leads & projects',
+            'description' => 'Up to 10 active staff agents · unlimited leads & products',
             'max_users' => 10,
             'unlimited_users' => false,
             'price_monthly' => 4499,
@@ -33,7 +33,7 @@ return [
         [
             'name' => '25 Staff',
             'slug' => 'staff-25',
-            'description' => 'Up to 25 active staff agents · unlimited leads & projects',
+            'description' => 'Up to 25 active staff agents · unlimited leads & products',
             'max_users' => 25,
             'unlimited_users' => false,
             'price_monthly' => 9999,
@@ -45,7 +45,7 @@ return [
         [
             'name' => '50 Staff',
             'slug' => 'staff-50',
-            'description' => 'Up to 50 active staff agents · unlimited leads & projects',
+            'description' => 'Up to 50 active staff agents · unlimited leads & products',
             'max_users' => 50,
             'unlimited_users' => false,
             'price_monthly' => 17999,
@@ -57,7 +57,7 @@ return [
         [
             'name' => 'Unlimited Staff',
             'slug' => 'staff-unlimited',
-            'description' => 'Unlimited staff agents · unlimited leads & projects',
+            'description' => 'Unlimited staff agents · unlimited leads & products',
             'max_users' => 9999,
             'unlimited_users' => true,
             'price_monthly' => 29999,

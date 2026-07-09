@@ -23,6 +23,8 @@ return Application::configure(basePath: dirname(__DIR__))
             'staff' => \App\Http\Middleware\CompanyMiddleware::class,
             'tenant' => \App\Http\Middleware\EnsureTenantAccess::class,
             'tenant.member' => \App\Http\Middleware\EnsureTenantMember::class,
+            'industry.context' => \App\Http\Middleware\SetIndustryContext::class,
+            'industry.module' => \App\Http\Middleware\EnsureIndustryModule::class,
             'super_admin' => \App\Http\Middleware\SuperAdminMiddleware::class,
             'organization' => \App\Http\Middleware\OrganizationMiddleware::class,
         ]);
