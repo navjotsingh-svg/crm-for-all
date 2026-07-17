@@ -23,7 +23,7 @@ class UserLoginCredentialsMail extends Mailable
 
     public function envelope(): Envelope
     {
-        $app = config('saas.name', 'GenalCRM');
+        $app = config('saas.name', 'Girafe IQ');
 
         return new Envelope(
             subject: "Your {$app} login details",

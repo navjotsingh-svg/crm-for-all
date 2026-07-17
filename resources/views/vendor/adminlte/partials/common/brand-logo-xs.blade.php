@@ -76,7 +76,7 @@
 
     <span class="crm-brand-logo-wrap">
         <img src="{{ $brandLogoUrl }}"
-             alt="{{ config('adminlte.logo_img_alt', config('saas.name', 'RealtyIQ')) }}"
+             alt="{{ config('adminlte.logo_img_alt', config('saas.name', 'Girafe IQ')) }}"
              class="crm-brand-img-full"
              width="260"
              height="76">

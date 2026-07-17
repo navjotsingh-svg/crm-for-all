@@ -1,0 +1,145 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="900" viewBox="0 0 1400 900">
+  <rect width="1400" height="900" fill="#f8fafc"/>
+  <text x="700" y="42" text-anchor="middle" font-family="Arial,sans-serif" font-size="22" font-weight="700" fill="#0f766e">GIRAFE IQ – CRM FLOW</text>
+
+  <text x="40" y="78" font-family="Arial,sans-serif" font-size="13" font-weight="700" fill="#0f766e">1. ONBOARDING FLOW</text>
+  <line x1="40" y1="88" x2="1360" y2="88" stroke="#99f6e4" stroke-width="2"/>
+
+  <!-- onboarding boxes -->
+  <g font-family="Arial,sans-serif">
+    <rect x="30" y="110" width="170" height="120" rx="10" fill="#fff" stroke="#14b8a6" stroke-width="2"/>
+    <text x="115" y="135" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">1. SIGN UP</text>
+    <text x="115" y="155" text-anchor="middle" font-size="10" fill="#64748b">Name</text>
+    <text x="115" y="170" text-anchor="middle" font-size="10" fill="#64748b">Email / Phone</text>
+    <text x="115" y="185" text-anchor="middle" font-size="10" fill="#64748b">Company</text>
+
+    <path d="M200 170 H220" stroke="#14b8a6" stroke-width="2" marker-end="url(#arrow)"/>
+
+    <rect x="220" y="110" width="170" height="120" rx="10" fill="#fff" stroke="#14b8a6" stroke-width="2"/>
+    <text x="305" y="135" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">2. INDUSTRY</text>
+    <text x="305" y="155" text-anchor="middle" font-size="9" fill="#64748b">Real Estate · Education</text>
+    <text x="305" y="170" text-anchor="middle" font-size="9" fill="#64748b">Healthcare · Immigration</text>
+    <text x="305" y="185" text-anchor="middle" font-size="9" fill="#64748b">Other</text>
+
+    <path d="M390 170 H410" stroke="#14b8a6" stroke-width="2"/>
+
+    <rect x="410" y="110" width="150" height="120" rx="10" fill="#fff" stroke="#14b8a6" stroke-width="2"/>
+    <text x="485" y="135" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">3. TEAM SIZE</text>
+    <text x="485" y="155" text-anchor="middle" font-size="9" fill="#64748b">Just me · 2-5</text>
+    <text x="485" y="170" text-anchor="middle" font-size="9" fill="#64748b">6-20 · 20+</text>
+
+    <path d="M560 170 H580" stroke="#14b8a6" stroke-width="2"/>
+
+    <rect x="580" y="110" width="170" height="120" rx="10" fill="#fff" stroke="#14b8a6" stroke-width="2"/>
+    <text x="665" y="132" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">4. LEAD SOURCES</text>
+    <text x="665" y="150" text-anchor="middle" font-size="8" fill="#64748b">FB Ads · Google Ads</text>
+    <text x="665" y="163" text-anchor="middle" font-size="8" fill="#64748b">Website · WhatsApp</text>
+    <text x="665" y="176" text-anchor="middle" font-size="8" fill="#64748b">Instagram · Referrals</text>
+    <text x="665" y="189" text-anchor="middle" font-size="8" fill="#64748b">Walk-ins · Excel/Other</text>
+
+    <path d="M750 170 H770" stroke="#14b8a6" stroke-width="2"/>
+
+    <rect x="770" y="110" width="180" height="120" rx="10" fill="#ecfdf5" stroke="#0f766e" stroke-width="2"/>
+    <text x="860" y="132" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">5. AUTO SETUP</text>
+    <text x="860" y="150" text-anchor="middle" font-size="8" fill="#64748b">Pipeline · Lead Fields</text>
+    <text x="860" y="163" text-anchor="middle" font-size="8" fill="#64748b">Follow-ups · Dashboard</text>
+    <text x="860" y="176" text-anchor="middle" font-size="8" fill="#64748b">Reports · Team Roles</text>
+
+    <path d="M950 170 H970" stroke="#14b8a6" stroke-width="2"/>
+
+    <rect x="970" y="110" width="170" height="120" rx="10" fill="#fff" stroke="#14b8a6" stroke-width="2"/>
+    <text x="1055" y="132" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">6. IMPORT LEADS</text>
+    <text x="1055" y="150" text-anchor="middle" font-size="8" fill="#64748b">Add First Enquiry</text>
+    <text x="1055" y="163" text-anchor="middle" font-size="8" fill="#64748b">Import · Connect Source</text>
+    <text x="1055" y="176" text-anchor="middle" font-size="8" fill="#64748b">Explore Sample Data</text>
+
+    <path d="M1140 170 H1160" stroke="#14b8a6" stroke-width="2"/>
+
+    <rect x="1160" y="110" width="200" height="120" rx="10" fill="#0f766e"/>
+    <text x="1260" y="145" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">7. DASHBOARD READY</text>
+    <text x="1260" y="165" text-anchor="middle" font-size="9" fill="#ccfbf1">Setup checklist</text>
+    <text x="1260" y="182" text-anchor="middle" font-size="9" fill="#ccfbf1">Start Using Girafe IQ</text>
+  </g>
+
+  <text x="40" y="280" font-family="Arial,sans-serif" font-size="13" font-weight="700" fill="#0f766e">2. CORE CRM FLOW</text>
+  <line x1="40" y1="290" x2="1360" y2="290" stroke="#99f6e4" stroke-width="2"/>
+
+  <g font-family="Arial,sans-serif">
+    <rect x="40" y="310" width="230" height="100" rx="10" fill="#fff" stroke="#0ea5e9" stroke-width="2"/>
+    <text x="155" y="345" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">1. MARKETING ENQUIRIES</text>
+    <text x="155" y="365" text-anchor="middle" font-size="9" fill="#64748b">Ads · Website · WhatsApp</text>
+    <text x="155" y="380" text-anchor="middle" font-size="9" fill="#64748b">Instagram · more</text>
+
+    <path d="M270 360 H300" stroke="#0ea5e9" stroke-width="2"/>
+
+    <rect x="300" y="310" width="230" height="100" rx="10" fill="#fff" stroke="#0ea5e9" stroke-width="2"/>
+    <text x="415" y="345" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">2. LEADS &amp; FOLLOW-UPS</text>
+    <text x="415" y="365" text-anchor="middle" font-size="9" fill="#64748b">Assign · Calls · Tasks</text>
+    <text x="415" y="380" text-anchor="middle" font-size="9" fill="#64748b">Next follow-up · Temperature</text>
+
+    <path d="M530 360 H560" stroke="#0ea5e9" stroke-width="2"/>
+
+    <rect x="560" y="310" width="250" height="100" rx="10" fill="#fff" stroke="#0ea5e9" stroke-width="2"/>
+    <text x="685" y="340" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">3. SALES PIPELINE</text>
+    <text x="685" y="360" text-anchor="middle" font-size="8" fill="#64748b">New → Contacted → Interested</text>
+    <text x="685" y="375" text-anchor="middle" font-size="8" fill="#64748b">→ Demo/Visit → Negotiation</text>
+    <text x="685" y="390" text-anchor="middle" font-size="8" fill="#64748b">→ Won / Lost</text>
+
+    <path d="M810 360 H840" stroke="#0ea5e9" stroke-width="2"/>
+
+    <rect x="840" y="310" width="230" height="100" rx="10" fill="#fff" stroke="#0ea5e9" stroke-width="2"/>
+    <text x="955" y="345" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">4. CUSTOMERS / CLIENTS</text>
+    <text x="955" y="365" text-anchor="middle" font-size="9" fill="#64748b">Purchases · Payments</text>
+    <text x="955" y="380" text-anchor="middle" font-size="9" fill="#64748b">Documents · Support · Upsell</text>
+
+    <path d="M1070 360 H1100" stroke="#0ea5e9" stroke-width="2"/>
+
+    <rect x="1100" y="310" width="240" height="100" rx="10" fill="#fff" stroke="#0ea5e9" stroke-width="2"/>
+    <text x="1220" y="345" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">5. TEAM PERFORMANCE</text>
+    <text x="1220" y="365" text-anchor="middle" font-size="9" fill="#64748b">Deals · Revenue · Conversion</text>
+    <text x="1220" y="380" text-anchor="middle" font-size="9" fill="#64748b">Response time</text>
+
+    <!-- feedback loop -->
+    <path d="M1220 410 L1220 440 L155 440 L155 410" fill="none" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="6 4"/>
+    <text x="700" y="460" text-anchor="middle" font-size="10" fill="#64748b">Feedback loop for continuous improvement</text>
+  </g>
+
+  <text x="40" y="510" font-family="Arial,sans-serif" font-size="13" font-weight="700" fill="#0f766e">3. DASHBOARD OVERVIEW</text>
+  <line x1="40" y1="520" x2="1360" y2="520" stroke="#99f6e4" stroke-width="2"/>
+
+  <g font-family="Arial,sans-serif">
+    <rect x="40" y="540" width="200" height="280" rx="10" fill="#0f172a"/>
+    <text x="140" y="570" text-anchor="middle" font-size="12" font-weight="700" fill="#5eead4">MAIN MENU</text>
+    <text x="60" y="600" font-size="11" fill="#e2e8f0">Dashboard</text>
+    <text x="60" y="622" font-size="11" fill="#e2e8f0">Enquiries</text>
+    <text x="60" y="644" font-size="11" fill="#e2e8f0">Leads</text>
+    <text x="60" y="666" font-size="11" fill="#e2e8f0">Pipeline</text>
+    <text x="60" y="688" font-size="11" fill="#e2e8f0">Customers</text>
+    <text x="60" y="710" font-size="11" fill="#e2e8f0">Tasks / Follow-ups</text>
+    <text x="60" y="732" font-size="11" fill="#e2e8f0">Team</text>
+    <text x="60" y="754" font-size="11" fill="#e2e8f0">Reports</text>
+    <text x="60" y="776" font-size="11" fill="#e2e8f0">Settings</text>
+
+    <rect x="260" y="540" width="1080" height="70" rx="10" fill="#fff" stroke="#cbd5e1"/>
+    <text x="280" y="565" font-size="11" font-weight="700" fill="#0f172a">TOP KPI CARDS</text>
+    <text x="280" y="585" font-size="10" fill="#64748b">New Enquiries · Leads Assigned · Follow-ups Due · Overdue · Deals Won · Pipeline Value</text>
+
+    <rect x="260" y="625" width="340" height="100" rx="10" fill="#fff" stroke="#cbd5e1"/>
+    <text x="280" y="650" font-size="11" font-weight="700" fill="#0f172a">PIPELINE BOARD</text>
+    <text x="280" y="670" font-size="10" fill="#64748b">Kanban: New Lead → … → Won/Lost</text>
+
+    <rect x="620" y="625" width="340" height="100" rx="10" fill="#fff" stroke="#cbd5e1"/>
+    <text x="640" y="650" font-size="11" font-weight="700" fill="#0f172a">TODAY&apos;S ACTIONS</text>
+    <text x="640" y="670" font-size="10" fill="#64748b">Tasks · Follow-ups · Hot Leads · Recent Enquiries</text>
+
+    <rect x="980" y="625" width="360" height="100" rx="10" fill="#fff" stroke="#cbd5e1"/>
+    <text x="1000" y="650" font-size="11" font-weight="700" fill="#0f172a">REPORTS SNAPSHOT</text>
+    <text x="1000" y="670" font-size="10" fill="#64748b">Team · Source · Campaign · Conversion · Lost Reasons</text>
+
+    <rect x="260" y="740" width="1080" height="80" rx="10" fill="#ecfdf5" stroke="#14b8a6"/>
+    <text x="280" y="770" font-size="11" font-weight="700" fill="#0f172a">QUICK LINKS</text>
+    <text x="280" y="790" font-size="10" fill="#64748b">Add Enquiry · Add Lead · Schedule Follow-up · Invite Team Member</text>
+  </g>
+
+  <text x="700" y="870" text-anchor="middle" font-family="Arial,sans-serif" font-size="12" font-weight="700" fill="#0f766e">EVERY ENQUIRY CAPTURED. EVERY FOLLOW-UP TRACKED. EVERY SALE MEASURED.</text>
+</svg>

@@ -1,4 +1,4 @@
-# GenalCRM (SaaS)
+# Girafe IQ (SaaS)
 
 Multi-tenant sales CRM built with **Laravel 12**, **AdminLTE**, and **MySQL**. Each company (tenant) gets an isolated workspace with leads, products, follow-ups, and team roles — suitable for any industry.
 
@@ -70,7 +70,7 @@ php artisan db:seed
 `config/saas.php`, `config/crm.php`, and `.env`:
 
 ```
-SAAS_NAME="GenalCRM"
+SAAS_NAME="Girafe IQ"
 SAAS_TAGLINE="Sales CRM for Every Industry"
 SAAS_TRIAL_DAYS=14
 SAAS_SUPPORT_EMAIL=support@example.com

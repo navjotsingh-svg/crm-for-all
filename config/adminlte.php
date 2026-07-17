@@ -1,6 +1,6 @@
 <?php
 
-$crmSaasName = env('SAAS_NAME', 'GenalCRM');
+$crmSaasName = env('SAAS_NAME', 'Girafe IQ');
 $crmSaasLogo = '/' . ltrim(env('SAAS_LOGO_PATH', 'img/realtyiq-logo.png'), '/');
 
 $crmThemeCss = 'css/crm-adminlte.css';
