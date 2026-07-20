@@ -27,6 +27,8 @@ type LeadDetail = {
     notes: string | null;
     next_follow_up_at: string | null;
     created_at: string | null;
+    account_id: number | null;
+    contact_id: number | null;
     status: { id: number; name: string; color: string } | null;
     source: { id: number; name: string } | null;
     assignee: { id: number; name: string } | null;
@@ -38,7 +40,11 @@ type LeadDetail = {
         currency: string;
         stage: { id: number; name: string; color: string } | null;
     } | null;
+    account: { id: number; name: string } | null;
+    contact: { id: number; name: string; email: string | null; phone: string | null } | null;
 };
+
+type ContactOption = { id: number; name: string; account_id: number | null; email: string | null };
 
 type FollowUpRow = {
     id: number;
@@ -67,12 +73,16 @@ export default function LeadShow({
     activities,
     statuses,
     taskTypes,
+    accounts,
+    contacts,
 }: {
     lead: LeadDetail;
     followUps: FollowUpRow[];
     activities: Activity[];
     statuses: Option[];
     taskTypes: Option[];
+    accounts: Option[];
+    contacts: ContactOption[];
     team: Option[];
 }) {
     const flash = (usePage().props as { flash?: { success?: string } }).flash;
@@ -91,7 +101,16 @@ export default function LeadShow({
         lead_status_id: lead.status?.id ?? '',
         temperature: lead.temperature,
         notes: lead.notes ?? '',
+        account_id: (lead.account_id ?? '') as string | number,
+        contact_id: (lead.contact_id ?? '') as string | number,
     });
+
+    const filteredContacts = contacts.filter(
+        (c) =>
+            !editData.account_id ||
+            !c.account_id ||
+            String(c.account_id) === String(editData.account_id),
+    );
 
     const fieldClass =
         'mt-1 block w-full rounded-xl border-slate-200 bg-slate-50 px-3 py-2 text-sm focus:border-emerald-500 focus:ring-emerald-500 dark:border-slate-700 dark:bg-slate-800';
@@ -180,6 +199,25 @@ export default function LeadShow({
                                         : '—'}
                                 </dd>
                             </div>
+                            <div>
+                                <dt className="text-slate-500">Company</dt>
+                                <dd className="font-medium">
+                                    {lead.account ? (
+                                        <Link
+                                            href={route('companies.show', lead.account.id)}
+                                            className="text-emerald-600 hover:underline"
+                                        >
+                                            {lead.account.name}
+                                        </Link>
+                                    ) : (
+                                        '—'
+                                    )}
+                                </dd>
+                            </div>
+                            <div>
+                                <dt className="text-slate-500">Contact</dt>
+                                <dd className="font-medium">{lead.contact?.name ?? '—'}</dd>
+                            </div>
                         </dl>
 
                         {lead.deal && (
@@ -248,6 +286,42 @@ export default function LeadShow({
                                     value={editData.notes}
                                     onChange={(e) => setEditData('notes', e.target.value)}
                                 />
+                            </div>
+                            <div>
+                                <InputLabel htmlFor="account_id" value="Link company" />
+                                <select
+                                    id="account_id"
+                                    className={fieldClass}
+                                    value={editData.account_id}
+                                    onChange={(e) => {
+                                        setEditData('account_id', e.target.value);
+                                        setEditData('contact_id', '');
+                                    }}
+                                >
+                                    <option value="">— None —</option>
+                                    {accounts.map((a) => (
+                                        <option key={a.id} value={a.id}>
+                                            {a.name}
+                                        </option>
+                                    ))}
+                                </select>
+                            </div>
+                            <div>
+                                <InputLabel htmlFor="contact_id" value="Link contact" />
+                                <select
+                                    id="contact_id"
+                                    className={fieldClass}
+                                    value={editData.contact_id}
+                                    onChange={(e) => setEditData('contact_id', e.target.value)}
+                                >
+                                    <option value="">— None —</option>
+                                    {filteredContacts.map((c) => (
+                                        <option key={c.id} value={c.id}>
+                                            {c.name}
+                                            {c.email ? ` (${c.email})` : ''}
+                                        </option>
+                                    ))}
+                                </select>
                             </div>
                         </div>
                         <button

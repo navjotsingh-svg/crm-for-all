@@ -120,11 +120,15 @@ Route::middleware(['auth', 'verified', 'tenant'])->group(function () {
         Route::post('/campaigns/{campaign}/launch', [CampaignController::class, 'launch'])->name('campaigns.launch');
 
         Route::get('/companies', [AccountController::class, 'index'])->name('companies.index');
-        Route::get('/companies/{account}', [AccountController::class, 'show'])->name('companies.show');
+        Route::get('/companies/sample.csv', [AccountController::class, 'sampleCsv'])->name('companies.sample');
+        Route::post('/companies/import', [AccountController::class, 'import'])->name('companies.import');
         Route::post('/companies', [AccountController::class, 'store'])->name('companies.store');
+        Route::get('/companies/{account}', [AccountController::class, 'show'])->name('companies.show');
         Route::patch('/companies/{account}', [AccountController::class, 'update'])->name('companies.update');
 
         Route::get('/contacts', [ContactController::class, 'index'])->name('contacts.index');
+        Route::get('/contacts/sample.csv', [ContactController::class, 'sampleCsv'])->name('contacts.sample');
+        Route::post('/contacts/import', [ContactController::class, 'import'])->name('contacts.import');
         Route::post('/contacts', [ContactController::class, 'store'])->name('contacts.store');
         Route::patch('/contacts/{contact}', [ContactController::class, 'update'])->name('contacts.update');
     });

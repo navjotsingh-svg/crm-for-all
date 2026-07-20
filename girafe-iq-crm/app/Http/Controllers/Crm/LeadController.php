@@ -3,19 +3,17 @@
 namespace App\Http\Controllers\Crm;
 
 use App\Http\Controllers\Controller;
+use App\Models\Account;
 use App\Models\ActivityLog;
+use App\Models\Contact;
 use App\Models\Deal;
 use App\Models\Enquiry;
 use App\Models\FollowUp;
 use App\Models\Lead;
 use App\Models\LeadSource;
 use App\Models\LeadStatus;
-use App\Models\Pipeline;
-use App\Models\PipelineStage;
 use App\Models\TaskType;
 use App\Models\User;
-use App\Services\Crm\DealService;
-use App\Services\Crm\FollowUpService;
 use App\Services\Crm\LeadService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -80,6 +78,8 @@ class LeadController extends Controller
             'assignee:id,name',
             'enquiry:id,name,status,created_at',
             'deal.stage:id,name,color',
+            'account:id,name',
+            'contact:id,first_name,last_name,email,phone',
             'followUps.taskType:id,name,color',
             'followUps.assignee:id,name',
         ]);
@@ -152,6 +152,18 @@ class LeadController extends Controller
                     'currency' => $lead->deal->currency,
                     'stage' => $lead->deal->stage,
                 ] : null,
+                'account' => $lead->account ? [
+                    'id' => $lead->account->id,
+                    'name' => $lead->account->name,
+                ] : null,
+                'contact' => $lead->contact ? [
+                    'id' => $lead->contact->id,
+                    'name' => $lead->contact->fullName(),
+                    'email' => $lead->contact->email,
+                    'phone' => $lead->contact->phone,
+                ] : null,
+                'account_id' => $lead->account_id,
+                'contact_id' => $lead->contact_id,
             ],
             'followUps' => $lead->followUps->map(fn (FollowUp $f) => [
                 'id' => $f->id,
@@ -167,6 +179,16 @@ class LeadController extends Controller
             'activities' => $activities,
             'statuses' => LeadStatus::query()->orderBy('sort_order')->get(['id', 'name', 'color']),
             'taskTypes' => TaskType::query()->orderBy('sort_order')->get(['id', 'name', 'color']),
+            'accounts' => Account::query()->orderBy('name')->get(['id', 'name']),
+            'contacts' => Contact::query()
+                ->orderBy('first_name')
+                ->get(['id', 'first_name', 'last_name', 'account_id', 'email'])
+                ->map(fn (Contact $c) => [
+                    'id' => $c->id,
+                    'name' => $c->fullName(),
+                    'account_id' => $c->account_id,
+                    'email' => $c->email,
+                ]),
             'team' => User::query()
                 ->where('company_id', $company->id)
                 ->where('is_active', true)
@@ -207,7 +229,29 @@ class LeadController extends Controller
             'next_follow_up_at' => 'nullable|date',
             'notes' => 'nullable|string|max:5000',
             'assigned_user_id' => 'nullable|exists:users,id',
+            'account_id' => 'nullable|exists:accounts,id',
+            'contact_id' => 'nullable|exists:contacts,id',
         ]);
+
+        if (! empty($data['account_id'])) {
+            $ownsAccount = Account::query()
+                ->where('company_id', $request->user()->company_id)
+                ->where('id', $data['account_id'])
+                ->exists();
+            if (! $ownsAccount) {
+                abort(403);
+            }
+        }
+
+        if (! empty($data['contact_id'])) {
+            $ownsContact = Contact::query()
+                ->where('company_id', $request->user()->company_id)
+                ->where('id', $data['contact_id'])
+                ->exists();
+            if (! $ownsContact) {
+                abort(403);
+            }
+        }
 
         $service->update($lead, $data);
 

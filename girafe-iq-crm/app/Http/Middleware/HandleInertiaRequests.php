@@ -49,6 +49,7 @@ class HandleInertiaRequests extends Middleware
                 'error' => fn () => $request->session()->get('error'),
                 'invite_password' => fn () => $request->session()->get('invite_password'),
                 'invite_email' => fn () => $request->session()->get('invite_email'),
+                'import_errors' => fn () => $request->session()->get('import_errors'),
             ],
         ];
     }

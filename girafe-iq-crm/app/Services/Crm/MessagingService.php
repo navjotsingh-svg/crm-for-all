@@ -163,15 +163,62 @@ class MessagingService
                 ];
             }
 
-            // Provider credentials saved — actual Graph API call can be wired when ready.
-            // For now we validate config and log the payload as a successful handoff.
-            Log::info('WhatsApp Meta (credentials present)', [
-                'phone_number_id' => $config['phone_number_id'],
-                'to' => $message->to_address,
-                'body' => $message->body,
-            ]);
+            $to = preg_replace('/\D+/', '', (string) $message->to_address);
+            if (! $to || strlen($to) < 8) {
+                return [
+                    'status' => OutboundMessage::STATUS_FAILED,
+                    'provider' => 'meta',
+                    'error' => 'Invalid WhatsApp phone number. Use international format (e.g. 919876543210).',
+                ];
+            }
 
-            return ['status' => OutboundMessage::STATUS_SENT, 'provider' => 'meta'];
+            $apiVersion = $config['api_version'] ?? 'v21.0';
+            $url = sprintf(
+                'https://graph.facebook.com/%s/%s/messages',
+                $apiVersion,
+                $config['phone_number_id']
+            );
+
+            try {
+                $response = \Illuminate\Support\Facades\Http::withToken($config['api_token'])
+                    ->acceptJson()
+                    ->timeout(20)
+                    ->post($url, [
+                        'messaging_product' => 'whatsapp',
+                        'recipient_type' => 'individual',
+                        'to' => $to,
+                        'type' => 'text',
+                        'text' => [
+                            'preview_url' => false,
+                            'body' => $message->body,
+                        ],
+                    ]);
+
+                if ($response->successful()) {
+                    Log::info('WhatsApp Meta sent', [
+                        'to' => $to,
+                        'message_id' => $response->json('messages.0.id'),
+                    ]);
+
+                    return ['status' => OutboundMessage::STATUS_SENT, 'provider' => 'meta'];
+                }
+
+                $error = $response->json('error.message')
+                    ?? $response->body()
+                    ?? 'Meta Graph API request failed';
+
+                return [
+                    'status' => OutboundMessage::STATUS_FAILED,
+                    'provider' => 'meta',
+                    'error' => is_string($error) ? $error : json_encode($error),
+                ];
+            } catch (\Throwable $e) {
+                return [
+                    'status' => OutboundMessage::STATUS_FAILED,
+                    'provider' => 'meta',
+                    'error' => $e->getMessage(),
+                ];
+            }
         }
 
         Log::info('WhatsApp (log driver)', [

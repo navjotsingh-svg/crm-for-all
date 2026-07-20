@@ -6,10 +6,12 @@ use App\Http\Controllers\Controller;
 use App\Models\Account;
 use App\Models\User;
 use App\Services\Crm\AccountService;
+use App\Services\Crm\CsvImportService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class AccountController extends Controller
 {
@@ -147,5 +149,40 @@ class AccountController extends Controller
         $service->update($account, $data);
 
         return back()->with('success', 'Company updated.');
+    }
+
+    public function import(Request $request, CsvImportService $import): RedirectResponse
+    {
+        $request->validate([
+            'file' => 'required|file|mimes:csv,txt|max:5120',
+        ]);
+
+        $result = $import->importAccounts(
+            $request->user()->company,
+            $request->user(),
+            $request->file('file')
+        );
+
+        $message = "Imported {$result['imported']} companies";
+        if ($result['skipped'] > 0) {
+            $message .= ", skipped {$result['skipped']}";
+        }
+
+        return redirect()
+            ->route('companies.index')
+            ->with('success', $message.'.')
+            ->with('import_errors', $result['errors']);
+    }
+
+    public function sampleCsv(): StreamedResponse
+    {
+        return response()->streamDownload(function () {
+            $out = fopen('php://output', 'w');
+            fputcsv($out, ['name', 'email', 'phone', 'website', 'industry', 'city', 'country', 'notes']);
+            fputcsv($out, ['Acme Corp', 'hello@acme.com', '+919876543210', 'https://acme.com', 'Manufacturing', 'Pune', 'India', 'Sample row']);
+            fclose($out);
+        }, 'companies-sample.csv', [
+            'Content-Type' => 'text/csv',
+        ]);
     }
 }

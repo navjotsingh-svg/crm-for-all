@@ -60,6 +60,12 @@ class LeadService
             'next_follow_up_at' => $data['next_follow_up_at'] ?? $lead->next_follow_up_at,
             'notes' => $data['notes'] ?? $lead->notes,
             'assigned_user_id' => $data['assigned_user_id'] ?? $lead->assigned_user_id,
+            'account_id' => array_key_exists('account_id', $data)
+                ? ($data['account_id'] ?: null)
+                : $lead->account_id,
+            'contact_id' => array_key_exists('contact_id', $data)
+                ? ($data['contact_id'] ?: null)
+                : $lead->contact_id,
         ]);
 
         $this->logger->log('lead.updated', $lead);

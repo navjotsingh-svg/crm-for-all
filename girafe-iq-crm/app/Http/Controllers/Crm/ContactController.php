@@ -7,10 +7,12 @@ use App\Models\Account;
 use App\Models\Contact;
 use App\Models\User;
 use App\Services\Crm\ContactService;
+use App\Services\Crm\CsvImportService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class ContactController extends Controller
 {
@@ -102,5 +104,40 @@ class ContactController extends Controller
         $service->update($contact, $data);
 
         return back()->with('success', 'Contact updated.');
+    }
+
+    public function import(Request $request, CsvImportService $import): RedirectResponse
+    {
+        $request->validate([
+            'file' => 'required|file|mimes:csv,txt|max:5120',
+        ]);
+
+        $result = $import->importContacts(
+            $request->user()->company,
+            $request->user(),
+            $request->file('file')
+        );
+
+        $message = "Imported {$result['imported']} contacts";
+        if ($result['skipped'] > 0) {
+            $message .= ", skipped {$result['skipped']}";
+        }
+
+        return redirect()
+            ->route('contacts.index')
+            ->with('success', $message.'.')
+            ->with('import_errors', $result['errors']);
+    }
+
+    public function sampleCsv(): StreamedResponse
+    {
+        return response()->streamDownload(function () {
+            $out = fopen('php://output', 'w');
+            fputcsv($out, ['first_name', 'last_name', 'email', 'phone', 'job_title', 'company', 'is_primary', 'notes']);
+            fputcsv($out, ['Riya', 'Shah', 'riya@acme.com', '+919811122233', 'Buyer', 'Acme Corp', 'yes', 'Sample contact']);
+            fclose($out);
+        }, 'contacts-sample.csv', [
+            'Content-Type' => 'text/csv',
+        ]);
     }
 }
